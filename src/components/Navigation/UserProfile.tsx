@@ -1,0 +1,230 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger,
+  DropdownMenuSeparator
+} from "@/components/ui/dropdown-menu";
+import { 
+  User, 
+  Trophy, 
+  Target, 
+  Settings, 
+  LogOut, 
+  Star,
+  Flame,
+  Award
+} from "lucide-react";
+
+interface UserProfileProps {
+  isAuthenticated: boolean;
+  onSignIn: () => void;
+  onSignOut: () => void;
+}
+
+// Mock user data
+const mockUser = {
+  name: "Alex Johnson",
+  email: "alex@example.com",
+  avatar: "",
+  level: 5,
+  xp: 2350,
+  xpToNextLevel: 2500,
+  totalChallenges: 15,
+  completedChallenges: 12,
+  badges: 8,
+  streak: 7,
+  joinedAt: "2024-01-01"
+};
+
+export const UserProfile = ({ isAuthenticated, onSignIn, onSignOut }: UserProfileProps) => {
+  const [showFullProfile, setShowFullProfile] = useState(false);
+
+  if (!isAuthenticated) {
+    return (
+      <Button onClick={onSignIn} className="shrink-0">
+        Sign In
+      </Button>
+    );
+  }
+
+  const xpProgress = (mockUser.xp / mockUser.xpToNextLevel) * 100;
+  const completionRate = (mockUser.completedChallenges / mockUser.totalChallenges) * 100;
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+            <Avatar className="h-10 w-10">
+              <AvatarImage src={mockUser.avatar} alt={mockUser.name} />
+              <AvatarFallback>{mockUser.name[0]}</AvatarFallback>
+            </Avatar>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="w-80 p-4" align="end">
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              <Avatar className="h-12 w-12">
+                <AvatarImage src={mockUser.avatar} alt={mockUser.name} />
+                <AvatarFallback>{mockUser.name[0]}</AvatarFallback>
+              </Avatar>
+              <div>
+                <h4 className="font-semibold">{mockUser.name}</h4>
+                <p className="text-sm text-muted-foreground">{mockUser.email}</p>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Star className="h-4 w-4 text-warning" />
+                  <span className="text-sm font-medium">Level {mockUser.level}</span>
+                </div>
+                <span className="text-sm text-muted-foreground">
+                  {mockUser.xp}/{mockUser.xpToNextLevel} XP
+                </span>
+              </div>
+              <Progress value={xpProgress} className="h-2" />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 text-center">
+              <div>
+                <div className="text-2xl font-bold text-primary">{mockUser.completedChallenges}</div>
+                <div className="text-xs text-muted-foreground">Completed</div>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-warning">{mockUser.badges}</div>
+                <div className="text-xs text-muted-foreground">Badges</div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 justify-center">
+              <Flame className="h-4 w-4 text-orange-500" />
+              <span className="text-sm font-medium">{mockUser.streak} day streak</span>
+            </div>
+          </div>
+
+          <DropdownMenuSeparator className="my-4" />
+          
+          <DropdownMenuItem 
+            onClick={() => setShowFullProfile(true)}
+            className="cursor-pointer"
+          >
+            <User className="mr-2 h-4 w-4" />
+            View Full Profile
+          </DropdownMenuItem>
+          
+          <DropdownMenuItem className="cursor-pointer">
+            <Settings className="mr-2 h-4 w-4" />
+            Settings
+          </DropdownMenuItem>
+          
+          <DropdownMenuSeparator />
+          
+          <DropdownMenuItem 
+            onClick={onSignOut}
+            className="cursor-pointer text-red-600"
+          >
+            <LogOut className="mr-2 h-4 w-4" />
+            Sign Out
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      {showFullProfile && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle>Profile</CardTitle>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowFullProfile(false)}
+                >
+                  ✕
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <Tabs defaultValue="overview" className="w-full">
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="overview">Overview</TabsTrigger>
+                  <TabsTrigger value="challenges">Challenges</TabsTrigger>
+                  <TabsTrigger value="badges">Badges</TabsTrigger>
+                </TabsList>
+                
+                <TabsContent value="overview" className="space-y-4">
+                  <div className="text-center space-y-4">
+                    <Avatar className="h-20 w-20 mx-auto">
+                      <AvatarImage src={mockUser.avatar} alt={mockUser.name} />
+                      <AvatarFallback className="text-2xl">{mockUser.name[0]}</AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <h3 className="text-xl font-semibold">{mockUser.name}</h3>
+                      <p className="text-muted-foreground">{mockUser.email}</p>
+                      <Badge variant="secondary" className="mt-2">
+                        Level {mockUser.level}
+                      </Badge>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4 text-center">
+                      <Card className="p-4">
+                        <Trophy className="h-8 w-8 mx-auto mb-2 text-warning" />
+                        <div className="text-2xl font-bold">{mockUser.completedChallenges}</div>
+                        <div className="text-sm text-muted-foreground">Challenges</div>
+                      </Card>
+                      <Card className="p-4">
+                        <Award className="h-8 w-8 mx-auto mb-2 text-primary" />
+                        <div className="text-2xl font-bold">{mockUser.badges}</div>
+                        <div className="text-sm text-muted-foreground">Badges</div>
+                      </Card>
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span>Challenge Completion</span>
+                        <span>{completionRate.toFixed(0)}%</span>
+                      </div>
+                      <Progress value={completionRate} />
+                    </div>
+                  </div>
+                </TabsContent>
+                
+                <TabsContent value="challenges">
+                  <div className="text-center py-8">
+                    <Target className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                    <h3 className="text-lg font-semibold mb-2">Challenge History</h3>
+                    <p className="text-muted-foreground">
+                      Your completed challenges will appear here
+                    </p>
+                  </div>
+                </TabsContent>
+                
+                <TabsContent value="badges">
+                  <div className="text-center py-8">
+                    <Award className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                    <h3 className="text-lg font-semibold mb-2">Badge Collection</h3>
+                    <p className="text-muted-foreground">
+                      Your earned badges will appear here
+                    </p>
+                  </div>
+                </TabsContent>
+              </Tabs>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+    </>
+  );
+};
