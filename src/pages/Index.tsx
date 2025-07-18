@@ -162,9 +162,30 @@ const Index = () => {
               variant="outline" 
               size="xl" 
               className="hover-lift"
-              onClick={() => setActiveTab("challenges")}
+              onClick={() => setActiveTab("lessons")}
             >
-              View Challenges
+              View Lessons
+            </Button>
+          </div>
+        )}
+
+        {isAuthenticated && (
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button 
+              variant="hero" 
+              size="xl" 
+              className="hover-lift"
+              onClick={() => setActiveTab("lessons")}
+            >
+              Continue Learning
+            </Button>
+            <Button 
+              variant="outline" 
+              size="xl" 
+              className="hover-lift"
+              onClick={() => setActiveTab("portfolio")}
+            >
+              View Portfolio
             </Button>
           </div>
         )}
@@ -412,15 +433,33 @@ const Index = () => {
         </>
       )}
 
-      {/* Challenge Categories */}
+      
+      {/* Challenge Categories - Only show if lessons are complete or as preview */}
       <div>
         <div className="text-center mb-8">
           <h2 className="text-3xl font-heading font-bold mb-2">Challenge Categories</h2>
-          <p className="text-muted-foreground">Choose your path to entrepreneurial growth</p>
+          <p className="text-muted-foreground">Your next step after completing all mini-lessons</p>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card className="card-challenge hover-lift">
+        {/* Completion status indicator */}
+        <div className="bg-warning/10 border border-warning/20 rounded-lg p-4 mb-6 max-w-3xl mx-auto">
+          <div className="flex items-center gap-2 mb-2">
+            <BookOpen className="h-5 w-5 text-warning" />
+            <p className="font-medium text-warning">Complete Mini-Lessons First</p>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Finish all 4 mini-lessons to unlock the full challenge library. You're currently 1/4 complete.
+          </p>
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 opacity-60">
+          <Card className="card-challenge relative">
+            <div className="absolute inset-0 bg-background/80 rounded-lg flex items-center justify-center z-10">
+              <div className="text-center">
+                <BookOpen className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                <p className="text-sm font-medium text-muted-foreground">Complete Lessons</p>
+              </div>
+            </div>
             <CardHeader>
               <div className="flex items-center gap-3">
                 <div className="p-3 rounded-full bg-primary/20">
@@ -437,13 +476,18 @@ const Index = () => {
                 Learn the fundamentals of selling and generating returns through real-world challenges.
               </p>
               <div className="flex items-center gap-2">
-                <Badge className="badge-earned">4 Complete</Badge>
-                <Badge className="badge-earned">Mastery</Badge>
+                <Badge className="badge-locked">Locked</Badge>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="card-challenge hover-lift">
+          <Card className="card-challenge relative">
+            <div className="absolute inset-0 bg-background/80 rounded-lg flex items-center justify-center z-10">
+              <div className="text-center">
+                <BookOpen className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                <p className="text-sm font-medium text-muted-foreground">Complete Lessons</p>
+              </div>
+            </div>
             <CardHeader>
               <div className="flex items-center gap-3">
                 <div className="p-3 rounded-full bg-secondary/20">
@@ -460,13 +504,18 @@ const Index = () => {
                 Master digital marketing and viral strategies through hands-on experiments.
               </p>
               <div className="flex items-center gap-2">
-                <Badge className="badge-earned">5 Complete</Badge>
-                <Badge className="badge-earned">Mastery</Badge>
+                <Badge className="badge-locked">Locked</Badge>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="card-challenge hover-lift">
+          <Card className="card-challenge relative">
+            <div className="absolute inset-0 bg-background/80 rounded-lg flex items-center justify-center z-10">
+              <div className="text-center">
+                <BookOpen className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                <p className="text-sm font-medium text-muted-foreground">Complete Lessons</p>
+              </div>
+            </div>
             <CardHeader>
               <div className="flex items-center gap-3">
                 <div className="p-3 rounded-full bg-success/20">
@@ -483,13 +532,18 @@ const Index = () => {
                 Build connections and negotiate like a pro through bold outreach challenges.
               </p>
               <div className="flex items-center gap-2">
-                <Badge className="badge-earned">3 Complete</Badge>
-                <Badge className="badge-earned">Mastery</Badge>
+                <Badge className="badge-locked">Locked</Badge>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="card-challenge hover-lift">
+          <Card className="card-challenge relative">
+            <div className="absolute inset-0 bg-background/80 rounded-lg flex items-center justify-center z-10">
+              <div className="text-center">
+                <BookOpen className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                <p className="text-sm font-medium text-muted-foreground">Complete Lessons</p>
+              </div>
+            </div>
             <CardHeader>
               <div className="flex items-center gap-3">
                 <div className="p-3 rounded-full bg-warning/20">
@@ -506,8 +560,7 @@ const Index = () => {
                 Solve problems creatively and think outside the box with innovative tasks.
               </p>
               <div className="flex items-center gap-2">
-                <Badge className="badge-locked">0 Complete</Badge>
-                <Badge className="badge-locked">3 Remaining</Badge>
+                <Badge className="badge-locked">Locked</Badge>
               </div>
             </CardContent>
           </Card>
@@ -517,19 +570,17 @@ const Index = () => {
       {/* Encouragement Section */}
       <div className="text-center bg-gradient-to-r from-primary/10 to-secondary/10 rounded-lg p-8 border border-primary/20">
         <h2 className="text-celebration font-heading text-2xl mb-4">
-          🚀 Ready to Fail Forward?
+          🎯 Start with Mini-Lessons!
         </h2>
         <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
-          Remember: Every successful entrepreneur has failed more times than most people have tried. 
-          Your willingness to experiment, reflect, and grow is what matters most.
+          Master the fundamentals first, then dive into bold challenges. Every expert was once a beginner who never gave up.
         </p>
         <Button 
-          variant="celebration" 
-          size="xl" 
+          size="lg" 
           className="hover-lift"
-          onClick={() => setActiveTab("challenges")}
+          onClick={() => setActiveTab("lessons")}
         >
-          Continue Your Journey
+          Begin Your Learning Journey
         </Button>
       </div>
     </div>
