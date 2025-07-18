@@ -273,6 +273,103 @@ const Index = () => {
             </div>
           </div>
 
+          {/* Mini-Lessons Progress */}
+          <div>
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-2xl font-heading font-bold mb-2">Mini-Lessons Progress</h2>
+                <p className="text-muted-foreground">Master the fundamentals before diving into challenges</p>
+              </div>
+              <Button 
+                variant="outline" 
+                onClick={() => setActiveTab("lessons")}
+                className="hover-lift"
+              >
+                View All Lessons
+              </Button>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+              <Card className="border-success/50 bg-success/5">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-full bg-success/20">
+                      <Target className="h-5 w-5 text-success" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-medium">Sales & ROI Fundamentals</h3>
+                        <CheckCircle className="h-4 w-4 text-success" />
+                      </div>
+                      <p className="text-sm text-muted-foreground">15 min • Completed</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border-primary/50 bg-primary/5">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-full bg-secondary/20">
+                      <Zap className="h-5 w-5 text-secondary" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-medium">Social Media Marketing</h3>
+                        <Badge className="badge-primary">Next</Badge>
+                      </div>
+                      <p className="text-sm text-muted-foreground">20 min • Ready to start</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border-border/30 bg-muted/20">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-full bg-muted/50">
+                      <Users className="h-5 w-5 text-muted-foreground" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-medium text-muted-foreground">Networking & Negotiation</h3>
+                        <Badge variant="outline" className="opacity-50">Locked</Badge>
+                      </div>
+                      <p className="text-sm text-muted-foreground">18 min • Complete previous lesson</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border-border/30 bg-muted/20">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-full bg-muted/50">
+                      <Heart className="h-5 w-5 text-muted-foreground" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-medium text-muted-foreground">Creativity & Problem-Solving</h3>
+                        <Badge variant="outline" className="opacity-50">Locked</Badge>
+                      </div>
+                      <p className="text-sm text-muted-foreground">12 min • Complete previous lessons</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="bg-gradient-to-r from-primary/10 to-secondary/10 rounded-lg p-6 border border-primary/20 text-center">
+              <h3 className="text-lg font-semibold mb-2">🎯 Next: Social Media Marketing</h3>
+              <p className="text-muted-foreground mb-4">
+                Learn how to create viral content and master digital marketing strategies
+              </p>
+              <Button onClick={() => setActiveTab("lessons")} className="hover-lift">
+                Continue Learning
+              </Button>
+            </div>
+          </div>
+          
           {/* Recent Activity */}
           <div>
             <h2 className="text-2xl font-heading font-bold mb-6">Recent Activity</h2>
