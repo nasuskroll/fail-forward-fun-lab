@@ -27,6 +27,7 @@ import { UserProfile } from "@/components/Navigation/UserProfile";
 import { PortfolioGrid } from "@/components/Portfolio/PortfolioGrid";
 import { BadgeShowcase } from "@/components/Badges/BadgeShowcase";
 import { SocialFeed } from "@/components/Social/SocialFeed";
+import { MiniLessonsSection } from "@/components/MiniLessons/MiniLessonsSection";
 import { useToast } from "@/hooks/use-toast";
 import heroImage from "@/assets/hero-image.jpg";
 
@@ -68,8 +69,9 @@ const Index = () => {
             </div>
             
             <div className="hidden md:block">
-              <TabsList className="grid w-full grid-cols-5">
+              <TabsList className="grid w-full grid-cols-6">
                 <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
+                <TabsTrigger value="lessons">Lessons</TabsTrigger>
                 <TabsTrigger value="challenges">Challenges</TabsTrigger>
                 <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
                 <TabsTrigger value="badges">Badges</TabsTrigger>
@@ -98,8 +100,9 @@ const Index = () => {
           {/* Mobile Menu */}
           {mobileMenuOpen && (
             <div className="md:hidden pb-4">
-              <TabsList className="grid w-full grid-cols-5">
+              <TabsList className="grid w-full grid-cols-6">
                 <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
+                <TabsTrigger value="lessons">Lessons</TabsTrigger>
                 <TabsTrigger value="challenges">Challenges</TabsTrigger>
                 <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
                 <TabsTrigger value="badges">Badges</TabsTrigger>
@@ -462,6 +465,10 @@ const Index = () => {
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsContent value="dashboard" className="mt-0">
             <DashboardContent />
+          </TabsContent>
+          
+          <TabsContent value="lessons" className="mt-0">
+            <MiniLessonsSection />
           </TabsContent>
           
           <TabsContent value="challenges" className="mt-0">

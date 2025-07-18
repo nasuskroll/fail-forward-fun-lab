@@ -1,0 +1,226 @@
+import { useState } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { 
+  Target, 
+  Zap, 
+  Users, 
+  Heart, 
+  Play, 
+  CheckCircle, 
+  Lock,
+  Clock,
+  BookOpen
+} from "lucide-react";
+
+const miniLessons = [
+  {
+    id: 1,
+    title: "Sales & ROI Fundamentals",
+    description: "Learn the basics of selling and measuring returns on investment",
+    icon: Target,
+    duration: "15 min",
+    completed: true,
+    color: "primary",
+    topics: ["Value Propositions", "ROI Calculations", "Customer Psychology", "Closing Techniques"]
+  },
+  {
+    id: 2,
+    title: "Social Media Marketing",
+    description: "Master digital marketing strategies and viral content creation",
+    icon: Zap,
+    duration: "20 min",
+    completed: false,
+    color: "secondary",
+    topics: ["Content Strategy", "Viral Mechanics", "Platform Optimization", "Analytics"]
+  },
+  {
+    id: 3,
+    title: "Networking & Negotiation",
+    description: "Build connections and negotiate effectively in any situation",
+    icon: Users,
+    duration: "18 min",
+    completed: false,
+    color: "success",
+    topics: ["Cold Outreach", "Active Listening", "Win-Win Solutions", "Follow-up Strategies"]
+  },
+  {
+    id: 4,
+    title: "Creativity & Problem-Solving",
+    description: "Think outside the box and solve problems innovatively",
+    icon: Heart,
+    duration: "12 min",
+    completed: false,
+    color: "warning",
+    topics: ["Design Thinking", "Brainstorming", "Constraints", "Iteration"]
+  }
+];
+
+export const MiniLessonsSection = () => {
+  const [selectedLesson, setSelectedLesson] = useState<number | null>(null);
+  
+  const completedCount = miniLessons.filter(lesson => lesson.completed).length;
+  const progressPercentage = (completedCount / miniLessons.length) * 100;
+
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="text-center">
+        <div className="flex items-center justify-center gap-2 mb-4">
+          <BookOpen className="h-8 w-8 text-primary" />
+          <h2 className="text-3xl font-heading font-bold">Mini-Lessons</h2>
+        </div>
+        <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
+          Complete these foundation lessons before diving into challenges. Each lesson provides essential knowledge for your entrepreneurial journey.
+        </p>
+        
+        {/* Progress Overview */}
+        <div className="bg-card rounded-lg p-6 border border-border/50 max-w-md mx-auto">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold">Your Progress</h3>
+            <span className="text-sm text-muted-foreground">{completedCount}/{miniLessons.length} Complete</span>
+          </div>
+          <Progress value={progressPercentage} className="h-3 mb-2" />
+          <p className="text-sm text-muted-foreground">
+            {completedCount === miniLessons.length 
+              ? "🎉 All lessons complete! Ready for challenges!" 
+              : `${miniLessons.length - completedCount} lessons remaining`}
+          </p>
+        </div>
+      </div>
+
+      {/* Lesson Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {miniLessons.map((lesson) => {
+          const IconComponent = lesson.icon;
+          const isLocked = lesson.id > 1 && !miniLessons[lesson.id - 2]?.completed;
+          
+          return (
+            <Card 
+              key={lesson.id} 
+              className={`relative overflow-hidden hover-lift cursor-pointer transition-all duration-300 ${
+                lesson.completed 
+                  ? 'border-success/50 bg-success/5' 
+                  : isLocked 
+                    ? 'border-border/30 bg-muted/20' 
+                    : 'border-border/50 hover:border-primary/50'
+              }`}
+              onClick={() => !isLocked && setSelectedLesson(lesson.id)}
+            >
+              {lesson.completed && (
+                <div className="absolute top-4 right-4">
+                  <div className="p-1 rounded-full bg-success">
+                    <CheckCircle className="h-4 w-4 text-success-foreground" />
+                  </div>
+                </div>
+              )}
+              
+              {isLocked && (
+                <div className="absolute top-4 right-4">
+                  <div className="p-1 rounded-full bg-muted">
+                    <Lock className="h-4 w-4 text-muted-foreground" />
+                  </div>
+                </div>
+              )}
+
+              <CardHeader className="pb-4">
+                <div className="flex items-start gap-4">
+                  <div className={`p-3 rounded-full ${
+                    lesson.completed 
+                      ? 'bg-success/20' 
+                      : isLocked 
+                        ? 'bg-muted/50' 
+                        : `bg-${lesson.color}/20`
+                  }`}>
+                    <IconComponent className={`h-6 w-6 ${
+                      lesson.completed 
+                        ? 'text-success' 
+                        : isLocked 
+                          ? 'text-muted-foreground' 
+                          : `text-${lesson.color}`
+                    }`} />
+                  </div>
+                  <div className="flex-1">
+                    <CardTitle className={`text-lg ${isLocked ? 'text-muted-foreground' : ''}`}>
+                      {lesson.title}
+                    </CardTitle>
+                    <CardDescription className="text-sm mt-1">
+                      {lesson.description}
+                    </CardDescription>
+                    <div className="flex items-center gap-2 mt-2">
+                      <Clock className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-sm text-muted-foreground">{lesson.duration}</span>
+                    </div>
+                  </div>
+                </div>
+              </CardHeader>
+
+              <CardContent className="pt-0">
+                <div className="space-y-4">
+                  {/* Topics */}
+                  <div className="flex flex-wrap gap-2">
+                    {lesson.topics.map((topic, index) => (
+                      <Badge 
+                        key={index} 
+                        variant={lesson.completed ? "default" : "outline"}
+                        className={`text-xs ${isLocked ? 'opacity-50' : ''}`}
+                      >
+                        {topic}
+                      </Badge>
+                    ))}
+                  </div>
+
+                  {/* Action Button */}
+                  <Button 
+                    className="w-full" 
+                    variant={lesson.completed ? "outline" : "default"}
+                    disabled={isLocked}
+                    size="sm"
+                  >
+                    {lesson.completed ? (
+                      <>
+                        <CheckCircle className="h-4 w-4 mr-2" />
+                        Review Lesson
+                      </>
+                    ) : isLocked ? (
+                      <>
+                        <Lock className="h-4 w-4 mr-2" />
+                        Complete Previous Lesson
+                      </>
+                    ) : (
+                      <>
+                        <Play className="h-4 w-4 mr-2" />
+                        Start Lesson
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+
+      {/* Next Steps */}
+      <div className="text-center bg-gradient-to-r from-primary/10 to-secondary/10 rounded-lg p-8 border border-primary/20">
+        <h3 className="text-xl font-heading font-bold mb-4">
+          {completedCount === miniLessons.length 
+            ? "🚀 Ready for Challenges!" 
+            : "🎯 Keep Learning!"}
+        </h3>
+        <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
+          {completedCount === miniLessons.length 
+            ? "You've mastered the fundamentals! Now dive into real-world challenges to apply your knowledge."
+            : "Complete all mini-lessons to unlock the full challenge library and start your entrepreneurial experiments."}
+        </p>
+        {completedCount === miniLessons.length && (
+          <Button size="lg" className="hover-lift">
+            View All Challenges
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+};
