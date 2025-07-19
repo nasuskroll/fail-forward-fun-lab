@@ -121,7 +121,7 @@ const Index = () => {
       <div className="text-center space-y-6">
         <div className="space-y-4">
           <h2 className="text-hero font-heading">
-            Learn Through Action
+            Learn Through Failure
           </h2>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             Master entrepreneurship through bold experiments, creative failure, and meaningful reflection.
