@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -59,10 +60,21 @@ const miniLessons = [
 ];
 
 export const MiniLessonsSection = () => {
+  const navigate = useNavigate();
   const [selectedLesson, setSelectedLesson] = useState<number | null>(null);
   
   const completedCount = miniLessons.filter(lesson => lesson.completed).length;
   const progressPercentage = (completedCount / miniLessons.length) * 100;
+
+  const getLessonPath = (lessonId: number) => {
+    switch (lessonId) {
+      case 1: return "/lessons/sales-roi";
+      case 2: return "/lessons/social-media";
+      case 3: return "/lessons/networking";
+      case 4: return "/lessons/creativity";
+      default: return "/";
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -107,7 +119,7 @@ export const MiniLessonsSection = () => {
                     ? 'border-border/30 bg-muted/20' 
                     : 'border-border/50 hover:border-primary/50'
               }`}
-              onClick={() => !isLocked && setSelectedLesson(lesson.id)}
+              onClick={() => !isLocked && navigate(getLessonPath(lesson.id))}
             >
               {lesson.completed && (
                 <div className="absolute top-4 right-4">
@@ -178,6 +190,10 @@ export const MiniLessonsSection = () => {
                     variant={lesson.completed ? "outline" : "default"}
                     disabled={isLocked}
                     size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (!isLocked) navigate(getLessonPath(lesson.id));
+                    }}
                   >
                     {lesson.completed ? (
                       <>
