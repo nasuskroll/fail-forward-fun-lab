@@ -43,13 +43,14 @@ export const InteractiveBadge = ({ topic, lessonId, completed, isLocked, onClick
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
-          <Badge 
-            variant={completed ? "default" : "outline"}
-            className={`text-xs cursor-help transition-all hover:scale-105 ${isLocked ? 'opacity-50' : ''}`}
-            onClick={onClick}
-          >
-            {topic}
-          </Badge>
+          <div>
+            <Badge 
+              variant={completed ? "default" : "outline"}
+              className={`text-xs cursor-help transition-all hover:scale-105 ${isLocked ? 'opacity-50' : ''}`}
+            >
+              {topic}
+            </Badge>
+          </div>
         </TooltipTrigger>
         <TooltipContent side="top" className="max-w-xs">
           <p className="text-sm">{definition}</p>

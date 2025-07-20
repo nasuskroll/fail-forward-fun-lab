@@ -108,7 +108,7 @@ export const MiniLessonsSection = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {miniLessons.map((lesson) => {
           const IconComponent = lesson.icon;
-          const isLocked = lesson.id > 1 && !miniLessons[lesson.id - 2]?.completed;
+          const isLocked = lesson.id > 1 && !miniLessons.find(l => l.id === lesson.id - 1)?.completed;
           
           return (
             <Card 
@@ -181,10 +181,6 @@ export const MiniLessonsSection = () => {
                         lessonId={lesson.id}
                         completed={lesson.completed}
                         isLocked={isLocked}
-                        onClick={(e) => {
-                          e?.stopPropagation();
-                          if (!isLocked) navigate(getLessonPath(lesson.id));
-                        }}
                       />
                     ))}
                   </div>
