@@ -25,7 +25,7 @@ const miniLessons = [
     duration: "15 min",
     completed: true,
     color: "primary",
-    topics: ["Value Propositions", "ROI Calculations", "Customer Psychology", "Closing Techniques"]
+    topics: ["ROI Thinking", "Small Profits Add Up", "Selling is Helping", "Speed Matters"]
   },
   {
     id: 2,

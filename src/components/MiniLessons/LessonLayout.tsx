@@ -38,7 +38,7 @@ export const LessonLayout = ({
               <Button 
                 variant="ghost" 
                 size="sm" 
-                onClick={() => navigate("/")}
+                onClick={() => navigate("/?tab=lessons")}
                 className="hover:bg-muted"
               >
                 <ArrowLeft className="h-4 w-4 mr-2" />

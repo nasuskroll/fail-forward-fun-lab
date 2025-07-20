@@ -36,7 +36,12 @@ const Index = () => {
   const [showCelebration, setShowCelebration] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState("dashboard");
+  
+  // Check URL for tab parameter
+  const urlParams = new URLSearchParams(window.location.search);
+  const initialTab = urlParams.get('tab') || "dashboard";
+  const [activeTab, setActiveTab] = useState(initialTab);
+  
   const { toast } = useToast();
 
   const handleSignIn = () => {
