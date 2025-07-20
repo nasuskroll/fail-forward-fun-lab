@@ -34,7 +34,7 @@ const miniLessons = [
     description: "Master digital marketing strategies and viral content creation",
     icon: Zap,
     duration: "20 min",
-    completed: false,
+    completed: true,
     color: "secondary",
     topics: ["Emotional Triggers", "Social Currency", "Practical Value", "Timing & Context"]
   },
