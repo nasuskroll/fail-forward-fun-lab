@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { InteractiveBadge } from "./InteractiveBadge";
 import { 
   Target, 
   Zap, 
@@ -35,7 +36,7 @@ const miniLessons = [
     duration: "20 min",
     completed: false,
     color: "secondary",
-    topics: ["Content Strategy", "Viral Mechanics", "Platform Optimization", "Analytics"]
+    topics: ["Emotional Triggers", "Social Currency", "Practical Value", "Timing & Context"]
   },
   {
     id: 3,
@@ -45,7 +46,7 @@ const miniLessons = [
     duration: "18 min",
     completed: false,
     color: "success",
-    topics: ["Cold Outreach", "Active Listening", "Win-Win Solutions", "Follow-up Strategies"]
+    topics: ["People Want to Help", "Fear is Normal", "Specific Requests Work", "No Means Not Now"]
   },
   {
     id: 4,
@@ -55,7 +56,7 @@ const miniLessons = [
     duration: "12 min",
     completed: false,
     color: "warning",
-    topics: ["Design Thinking", "Brainstorming", "Constraints", "Iteration"]
+    topics: ["Paradox of Choice", "Forced Innovation", "Resource Efficiency", "Creative Momentum"]
   }
 ];
 
@@ -174,13 +175,17 @@ export const MiniLessonsSection = () => {
                   {/* Topics */}
                   <div className="flex flex-wrap gap-2">
                     {lesson.topics.map((topic, index) => (
-                      <Badge 
-                        key={index} 
-                        variant={lesson.completed ? "default" : "outline"}
-                        className={`text-xs ${isLocked ? 'opacity-50' : ''}`}
-                      >
-                        {topic}
-                      </Badge>
+                      <InteractiveBadge
+                        key={index}
+                        topic={topic}
+                        lessonId={lesson.id}
+                        completed={lesson.completed}
+                        isLocked={isLocked}
+                        onClick={(e) => {
+                          e?.stopPropagation();
+                          if (!isLocked) navigate(getLessonPath(lesson.id));
+                        }}
+                      />
                     ))}
                   </div>
 
