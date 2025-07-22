@@ -1,10 +1,12 @@
-import { useState } from "react";
+
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle, Save, Send, BookOpen } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useLessonProgress } from "@/hooks/useLessonProgress";
 
 interface ReflectionQuestion {
   id: string;
@@ -15,22 +17,37 @@ interface ReflectionQuestion {
 
 interface LessonReflectionProps {
   questions: ReflectionQuestion[];
+  lessonId: number;
   onSubmit: (responses: Record<string, string>) => void;
-  onSave?: (responses: Record<string, string>) => void;
-  savedResponses?: Record<string, string>;
   isSubmitted?: boolean;
 }
 
 export const LessonReflection = ({
   questions,
+  lessonId,
   onSubmit,
-  onSave,
-  savedResponses = {},
   isSubmitted = false
 }: LessonReflectionProps) => {
-  const [responses, setResponses] = useState<Record<string, string>>(savedResponses);
+  const [responses, setResponses] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [loadingReflections, setLoadingReflections] = useState(true);
   const { toast } = useToast();
+  const { saveReflection, getReflections } = useLessonProgress();
+
+  useEffect(() => {
+    loadSavedReflections();
+  }, []);
+
+  const loadSavedReflections = async () => {
+    try {
+      const savedResponses = await getReflections(lessonId);
+      setResponses(savedResponses);
+    } catch (error) {
+      console.error('Error loading reflections:', error);
+    } finally {
+      setLoadingReflections(false);
+    }
+  };
 
   const handleResponseChange = (questionId: string, value: string) => {
     setResponses(prev => ({
@@ -39,12 +56,25 @@ export const LessonReflection = ({
     }));
   };
 
-  const handleSave = () => {
-    onSave?.(responses);
-    toast({
-      title: "Progress Saved",
-      description: "Your reflection has been saved as a draft.",
-    });
+  const handleSave = async () => {
+    try {
+      const savePromises = Object.entries(responses).map(([questionId, response]) => 
+        saveReflection(lessonId, questionId, response)
+      );
+      
+      await Promise.all(savePromises);
+      
+      toast({
+        title: "Progress Saved",
+        description: "Your reflection has been saved as a draft.",
+      });
+    } catch (error) {
+      toast({
+        title: "Save Failed",
+        description: "Failed to save your progress. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleSubmit = async () => {
@@ -65,16 +95,32 @@ export const LessonReflection = ({
 
     setIsSubmitting(true);
     
-    // Simulate submission delay
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    onSubmit(responses);
-    setIsSubmitting(false);
-    
-    toast({
-      title: "Reflection Submitted! 🎉",
-      description: "Great work completing this lesson reflection!",
-    });
+    try {
+      // Save all reflections to database
+      const savePromises = Object.entries(responses).map(([questionId, response]) => 
+        saveReflection(lessonId, questionId, response)
+      );
+      
+      await Promise.all(savePromises);
+      
+      // Simulate submission delay for UX
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      onSubmit(responses);
+      
+      toast({
+        title: "Reflection Submitted! 🎉",
+        description: "Great work completing this lesson reflection!",
+      });
+    } catch (error) {
+      toast({
+        title: "Submission Failed",
+        description: "Failed to submit your reflection. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const getResponseCount = (questionId: string) => {
@@ -85,6 +131,16 @@ export const LessonReflection = ({
     const response = responses[q.id]?.trim() || "";
     return response.length >= (q.minLength || 10);
   });
+
+  if (loadingReflections) {
+    return (
+      <Card>
+        <CardContent className="p-8 text-center">
+          <p className="text-muted-foreground">Loading your reflections...</p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   if (isSubmitted) {
     return (
@@ -158,16 +214,14 @@ export const LessonReflection = ({
         })}
 
         <div className="flex gap-3 pt-4 border-t border-border/50">
-          {onSave && (
-            <Button 
-              variant="outline" 
-              onClick={handleSave}
-              disabled={Object.keys(responses).length === 0}
-            >
-              <Save className="h-4 w-4 mr-2" />
-              Save Draft
-            </Button>
-          )}
+          <Button 
+            variant="outline" 
+            onClick={handleSave}
+            disabled={Object.keys(responses).length === 0}
+          >
+            <Save className="h-4 w-4 mr-2" />
+            Save Draft
+          </Button>
           
           <Button 
             onClick={handleSubmit} 

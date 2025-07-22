@@ -1,10 +1,12 @@
-import { useState } from "react";
+
+import { useState, useEffect } from "react";
 import { LessonLayout } from "./LessonLayout";
 import { LessonReflection } from "./LessonReflection";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Target, ExternalLink, Play, BookOpen, Lightbulb } from "lucide-react";
+import { useLessonProgress } from "@/hooks/useLessonProgress";
 
 const reflectionQuestions = [
   {
@@ -36,11 +38,19 @@ const reflectionQuestions = [
 export const SalesROILesson = () => {
   const [currentSection, setCurrentSection] = useState(1);
   const [completedSections, setCompletedSections] = useState<number[]>([]);
-  const [reflectionResponses, setReflectionResponses] = useState<Record<string, string>>({});
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const { markLessonComplete, isLessonComplete } = useLessonProgress();
 
+  const lessonId = 1;
   const totalSections = 4;
   const progress = (completedSections.length / totalSections) * 100;
+
+  useEffect(() => {
+    if (isLessonComplete(lessonId)) {
+      setIsSubmitted(true);
+      setCompletedSections([1, 2, 3, 4]);
+    }
+  }, [isLessonComplete]);
 
   const markSectionComplete = (section: number) => {
     if (!completedSections.includes(section)) {
@@ -51,14 +61,10 @@ export const SalesROILesson = () => {
     }
   };
 
-  const handleReflectionSubmit = (responses: Record<string, string>) => {
-    setReflectionResponses(responses);
+  const handleReflectionSubmit = async (responses: Record<string, string>) => {
     setIsSubmitted(true);
     markSectionComplete(4);
-  };
-
-  const handleReflectionSave = (responses: Record<string, string>) => {
-    setReflectionResponses(responses);
+    await markLessonComplete(lessonId);
   };
 
   const resources = [
@@ -246,9 +252,8 @@ export const SalesROILesson = () => {
         return (
           <LessonReflection
             questions={reflectionQuestions}
+            lessonId={lessonId}
             onSubmit={handleReflectionSubmit}
-            onSave={handleReflectionSave}
-            savedResponses={reflectionResponses}
             isSubmitted={isSubmitted}
           />
         );
