@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Heart, ExternalLink, Play, BookOpen, Lightbulb, Zap } from "lucide-react";
+import { useLessonProgress } from "@/hooks/useLessonProgress";
 
 const reflectionQuestions = [
   {
@@ -24,8 +25,8 @@ const reflectionQuestions = [
 export const CreativityLesson = () => {
   const [currentSection, setCurrentSection] = useState(1);
   const [completedSections, setCompletedSections] = useState<number[]>([]);
-  const [reflectionResponses, setReflectionResponses] = useState<Record<string, string>>({});
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const { markLessonComplete } = useLessonProgress();
 
   const totalSections = 4;
   const progress = (completedSections.length / totalSections) * 100;
@@ -39,14 +40,11 @@ export const CreativityLesson = () => {
     }
   };
 
-  const handleReflectionSubmit = (responses: Record<string, string>) => {
-    setReflectionResponses(responses);
+  const handleReflectionSubmit = async (responses: Record<string, string>) => {
     setIsSubmitted(true);
     markSectionComplete(4);
-  };
-
-  const handleReflectionSave = (responses: Record<string, string>) => {
-    setReflectionResponses(responses);
+    // Mark the lesson as complete in Supabase
+    await markLessonComplete(2); // Lesson ID 2 for Creativity
   };
 
   const resources = [
@@ -260,9 +258,8 @@ export const CreativityLesson = () => {
         return (
           <LessonReflection
             questions={reflectionQuestions}
+            lessonId={2}
             onSubmit={handleReflectionSubmit}
-            onSave={handleReflectionSave}
-            savedResponses={reflectionResponses}
             isSubmitted={isSubmitted}
           />
         );
