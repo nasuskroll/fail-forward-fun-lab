@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,78 +18,214 @@ import {
   Trophy,
   Lightbulb,
   DollarSign,
-  Rocket
+  Rocket,
+  Handshake,
+  TrendingUp,
+  Megaphone,
+  BookOpen,
+  Crown,
+  Cog
 } from "lucide-react";
 
-const challenges = [
-  {
-    id: 1,
-    title: "The $10 Challenge",
-    description: "Turn $10 into $50 in one week using creative strategies",
+const challengeCategories = {
+  sales: {
+    title: "Sales & Revenue",
+    description: "Master the art of selling and generating revenue",
     icon: DollarSign,
-    duration: "1 week",
-    difficulty: "Beginner",
     color: "success",
-    requiredLessons: [1, 2],
-    skills: ["ROI Thinking", "Creative Problem-Solving", "Sales Fundamentals"]
+    required: 2,
+    challenges: [
+      {
+        id: 1,
+        title: "The $10 Challenge",
+        description: "Turn $10 into $50 in one week using creative strategies",
+        icon: DollarSign,
+        duration: "1 week",
+        difficulty: "Beginner",
+        color: "success",
+        requiredLessons: [1],
+        skills: ["ROI Thinking", "Creative Problem-Solving", "Sales Fundamentals"]
+      },
+      {
+        id: 2,
+        title: "Service Sales Sprint",
+        description: "Sell a service to 3 customers in 5 days without spending money",
+        icon: Handshake,
+        duration: "5 days",
+        difficulty: "Intermediate",
+        color: "success",
+        requiredLessons: [1, 3],
+        skills: ["Sales Process", "Value Communication", "Customer Acquisition"]
+      },
+      {
+        id: 3,
+        title: "Revenue Optimization",
+        description: "Increase an existing business's profit margin by 20%",
+        icon: TrendingUp,
+        duration: "2 weeks",
+        difficulty: "Advanced",
+        color: "success",
+        requiredLessons: [1, 2],
+        skills: ["Financial Analysis", "Pricing Strategy", "Process Optimization"]
+      }
+    ]
   },
-  {
-    id: 2,
-    title: "Viral Content Creator",
-    description: "Create content that gets 1000+ views/shares using psychology principles",
-    icon: Zap,
-    duration: "3 days",
-    difficulty: "Intermediate",
+  marketing: {
+    title: "Marketing & Content",
+    description: "Create compelling content and marketing campaigns",
+    icon: Megaphone,
     color: "primary",
-    requiredLessons: [2, 4],
-    skills: ["Social Media Strategy", "Emotional Triggers", "Creative Content"]
+    required: 2,
+    challenges: [
+      {
+        id: 4,
+        title: "Viral Content Creator",
+        description: "Create content that gets 1000+ views/shares using psychology principles",
+        icon: Zap,
+        duration: "3 days",
+        difficulty: "Beginner",
+        color: "primary",
+        requiredLessons: [2],
+        skills: ["Social Media Strategy", "Emotional Triggers", "Creative Content"]
+      },
+      {
+        id: 5,
+        title: "Brand Story Campaign",
+        description: "Create a compelling brand story that resonates with your target audience",
+        icon: BookOpen,
+        duration: "1 week",
+        difficulty: "Intermediate",
+        color: "primary",
+        requiredLessons: [2, 4],
+        skills: ["Storytelling", "Brand Positioning", "Content Strategy"]
+      },
+      {
+        id: 6,
+        title: "Growth Hacking Experiment",
+        description: "Grow an audience by 500+ followers using creative growth tactics",
+        icon: Rocket,
+        duration: "2 weeks",
+        difficulty: "Advanced",
+        color: "primary",
+        requiredLessons: [2, 3],
+        skills: ["Growth Hacking", "Community Building", "Data Analysis"]
+      }
+    ]
   },
-  {
-    id: 3,
-    title: "Network Expansion",
-    description: "Make 5 meaningful professional connections in your target industry",
+  networking: {
+    title: "Networking & Communication",
+    description: "Build meaningful professional relationships",
     icon: Users,
-    duration: "2 weeks",
-    difficulty: "Intermediate",  
     color: "secondary",
-    requiredLessons: [3],
-    skills: ["Networking", "Communication", "Relationship Building"]
+    required: 1,
+    challenges: [
+      {
+        id: 7,
+        title: "Network Expansion",
+        description: "Make 5 meaningful professional connections in your target industry",
+        icon: Users,
+        duration: "2 weeks",
+        difficulty: "Beginner",
+        color: "secondary",
+        requiredLessons: [3],
+        skills: ["Networking", "Communication", "Relationship Building"]
+      },
+      {
+        id: 8,
+        title: "Mentor Connection",
+        description: "Find and connect with an industry mentor who agrees to monthly calls",
+        icon: Heart,
+        duration: "3 weeks",
+        difficulty: "Intermediate",
+        color: "secondary",
+        requiredLessons: [3],
+        skills: ["Relationship Building", "Value Proposition", "Long-term Thinking"]
+      },
+      {
+        id: 9,
+        title: "Community Leadership",
+        description: "Organize and host a networking event for 20+ professionals",
+        icon: Crown,
+        duration: "1 month",
+        difficulty: "Advanced",
+        color: "secondary",
+        requiredLessons: [3, 4],
+        skills: ["Event Planning", "Leadership", "Community Building"]
+      }
+    ]
   },
-  {
-    id: 4,
-    title: "Innovation Under Constraints",
-    description: "Solve a real problem using only free resources and tools",
+  innovation: {
+    title: "Innovation & Product",
+    description: "Create innovative solutions and build products",
     icon: Lightbulb,
-    duration: "1 week",
-    difficulty: "Advanced",
     color: "warning",
-    requiredLessons: [4, 1],
-    skills: ["Creative Constraints", "Resource Efficiency", "Innovation"]
-  },
-  {
-    id: 5,
-    title: "The MVP Launch",
-    description: "Build and launch a minimum viable product in 30 days",
-    icon: Rocket,
-    duration: "30 days",
-    difficulty: "Advanced",
-    color: "primary",
-    requiredLessons: [1, 2, 3, 4],
-    skills: ["Product Development", "Marketing", "Sales", "Problem-Solving"]
+    required: 1,
+    challenges: [
+      {
+        id: 10,
+        title: "Innovation Under Constraints",
+        description: "Solve a real problem using only free resources and tools",
+        icon: Lightbulb,
+        duration: "1 week",
+        difficulty: "Beginner",
+        color: "warning",
+        requiredLessons: [4],
+        skills: ["Creative Constraints", "Resource Efficiency", "Innovation"]
+      },
+      {
+        id: 11,
+        title: "The MVP Launch",
+        description: "Build and launch a minimum viable product in 30 days",
+        icon: Rocket,
+        duration: "30 days",
+        difficulty: "Intermediate",
+        color: "warning",
+        requiredLessons: [1, 2, 4],
+        skills: ["Product Development", "Marketing", "Sales", "Problem-Solving"]
+      },
+      {
+        id: 12,
+        title: "Patent & Prototype",
+        description: "Create a unique invention, build a prototype, and file a provisional patent",
+        icon: Cog,
+        duration: "6 weeks",
+        difficulty: "Advanced",
+        color: "warning",
+        requiredLessons: [1, 4],
+        skills: ["Invention", "Prototyping", "Intellectual Property", "Technical Skills"]
+      }
+    ]
   }
-];
+};
 
 export const ChallengesSection = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { completedLessons, loading } = useLessonProgress();
   
-  const unlockedChallenges = challenges.filter(challenge => 
-    challenge.requiredLessons.every(lessonId => completedLessons.includes(lessonId))
-  );
-  
-  const totalChallenges = challenges.length;
-  const unlockedCount = unlockedChallenges.length;
+  // Calculate unlocked challenges per category
+  const getCategoryStats = (categoryKey: string) => {
+    const category = challengeCategories[categoryKey as keyof typeof challengeCategories];
+    const unlockedChallenges = category.challenges.filter(challenge => 
+      challenge.requiredLessons.every(lessonId => completedLessons.includes(lessonId))
+    );
+    return {
+      total: category.challenges.length,
+      unlocked: unlockedChallenges.length,
+      required: category.required,
+      category
+    };
+  };
+
+  // Calculate stats for all categories
+  const categoryStats = Object.keys(challengeCategories).map(key => ({
+    key,
+    ...getCategoryStats(key)
+  }));
+
+  const totalChallenges = categoryStats.reduce((acc, stat) => acc + stat.total, 0);
+  const totalUnlocked = categoryStats.reduce((acc, stat) => acc + stat.unlocked, 0);
+  const totalRequired = categoryStats.reduce((acc, stat) => acc + stat.required, 0) + 2; // +2 for free choice
 
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
@@ -108,7 +243,7 @@ export const ChallengesSection = () => {
   const getRequiredLessonNames = (requiredLessons: number[]) => {
     const lessonNames = {
       1: "Sales & ROI",
-      2: "Social Media",
+      2: "Social Media", 
       3: "Networking",
       4: "Creativity"
     };
@@ -139,157 +274,209 @@ export const ChallengesSection = () => {
           <h2 className="text-3xl font-heading font-bold">Entrepreneurial Challenges</h2>
         </div>
         <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
-          Put your knowledge into action with real-world challenges. Each challenge unlocks as you complete the required mini-lessons.
+          Choose challenges to complete from each category, then explore additional challenges freely. You need to complete a minimum from each category plus 2 free choice challenges.
         </p>
         
-        {/* Progress Overview */}
+        {/* Overall Progress */}
         <div className="bg-card rounded-lg p-6 border border-border/50 max-w-md mx-auto">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold">Challenges Unlocked</h3>
-            <span className="text-sm text-muted-foreground">{unlockedCount}/{totalChallenges}</span>
+            <h3 className="text-lg font-semibold">Total Progress</h3>
+            <span className="text-sm text-muted-foreground">{totalUnlocked}/{totalChallenges} unlocked</span>
           </div>
-          <Progress value={(unlockedCount / totalChallenges) * 100} className="h-3 mb-2" />
+          <Progress value={(totalUnlocked / totalChallenges) * 100} className="h-3 mb-2" />
           <p className="text-sm text-muted-foreground">
-            {unlockedCount === totalChallenges 
-              ? "🎉 All challenges unlocked!" 
-              : `Complete more lessons to unlock ${totalChallenges - unlockedCount} more challenges`}
+            Complete lessons to unlock more challenges
           </p>
         </div>
       </div>
 
-      {/* Challenge Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {challenges.map((challenge) => {
-          const IconComponent = challenge.icon;
-          const locked = isLocked(challenge);
-          
+      {/* Category Progress Bars */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {categoryStats.map((stat) => {
+          const IconComponent = stat.category.icon;
           return (
-            <Card 
-              key={challenge.id} 
-              className={`relative overflow-hidden hover-lift transition-all duration-300 ${
-                locked 
-                  ? 'border-border/30 bg-muted/20' 
-                  : 'border-border/50 hover:border-primary/50 cursor-pointer'
-              }`}
-            >
-              {locked && (
-                <div className="absolute top-4 right-4">
-                  <div className="p-1 rounded-full bg-muted">
-                    <Lock className="h-4 w-4 text-muted-foreground" />
-                  </div>
+            <div key={stat.key} className="bg-card rounded-lg p-4 border border-border/50">
+              <div className="flex items-center gap-3 mb-3">
+                <div className={`p-2 rounded-full bg-${stat.category.color}/20`}>
+                  <IconComponent className={`h-5 w-5 text-${stat.category.color}`} />
                 </div>
-              )}
-
-              <CardHeader className="pb-4">
-                <div className="flex items-start gap-4">
-                  <div className={`p-3 rounded-full ${
-                    locked 
-                      ? 'bg-muted/50' 
-                      : `bg-${challenge.color}/20`
-                  }`}>
-                    <IconComponent className={`h-6 w-6 ${
-                      locked 
-                        ? 'text-muted-foreground' 
-                        : `text-${challenge.color}`
-                    }`} />
-                  </div>
-                  <div className="flex-1">
-                    <CardTitle className={`text-lg ${locked ? 'text-muted-foreground' : ''}`}>
-                      {challenge.title}
-                    </CardTitle>
-                    <CardDescription className="text-sm mt-1">
-                      {challenge.description}
-                    </CardDescription>
-                    <div className="flex items-center gap-4 mt-2">
-                      <div className="flex items-center gap-1">
-                        <Clock className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-sm text-muted-foreground">{challenge.duration}</span>
-                      </div>
-                      <Badge className={getDifficultyColor(challenge.difficulty)}>
-                        {challenge.difficulty}
-                      </Badge>
-                    </div>
-                  </div>
+                <div className="flex-1">
+                  <h4 className="font-semibold text-sm">{stat.category.title}</h4>
+                  <p className="text-xs text-muted-foreground">
+                    Need {stat.required} • {stat.unlocked}/{stat.total} unlocked
+                  </p>
                 </div>
-              </CardHeader>
-
-              <CardContent className="pt-0">
-                <div className="space-y-4">
-                  {/* Skills */}
-                  <div className="flex flex-wrap gap-2">
-                    {challenge.skills.map((skill, index) => (
-                      <Badge 
-                        key={index} 
-                        variant="outline" 
-                        className={locked ? "opacity-50" : ""}
-                      >
-                        {skill}
-                      </Badge>
-                    ))}
-                  </div>
-
-                  {/* Required Lessons */}
-                  {locked && (
-                    <div className="bg-muted/30 rounded-lg p-3">
-                      <p className="text-sm font-medium text-muted-foreground mb-1">
-                        Required Lessons:
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {getRequiredLessonNames(challenge.requiredLessons)}
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Action Button */}
-                  <Button 
-                    className="w-full" 
-                    variant={locked ? "outline" : "default"}
-                    disabled={locked}
-                    size="sm"
-                  >
-                    {locked ? (
-                      <>
-                        <Lock className="h-4 w-4 mr-2" />
-                        Complete Required Lessons
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-4 w-4 mr-2" />
-                        Start Challenge
-                      </>
-                    )}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+              </div>
+              <Progress value={(stat.unlocked / stat.total) * 100} className="h-2" />
+            </div>
           );
         })}
+        
+        {/* Free Choice Progress */}
+        <div className="bg-card rounded-lg p-4 border border-border/50 md:col-span-2">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="p-2 rounded-full bg-primary/20">
+              <Target className="h-5 w-5 text-primary" />
+            </div>
+            <div className="flex-1">
+              <h4 className="font-semibold text-sm">Free Choice</h4>
+              <p className="text-xs text-muted-foreground">
+                Complete 2 additional challenges from any category
+              </p>
+            </div>
+          </div>
+          <Progress value={0} className="h-2" />
+        </div>
       </div>
+
+      {/* Challenge Categories */}
+      {categoryStats.map((stat) => {
+        const IconComponent = stat.category.icon;
+        
+        return (
+          <div key={stat.key} className="space-y-4">
+            {/* Category Header */}
+            <div className="flex items-center gap-4">
+              <div className={`p-3 rounded-full bg-${stat.category.color}/20`}>
+                <IconComponent className={`h-6 w-6 text-${stat.category.color}`} />
+              </div>
+              <div>
+                <h3 className="text-xl font-heading font-bold">{stat.category.title}</h3>
+                <p className="text-muted-foreground text-sm">{stat.category.description}</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Complete {stat.required} challenge{stat.required > 1 ? 's' : ''} from this category
+                </p>
+              </div>
+            </div>
+
+            {/* Challenges Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {stat.category.challenges.map((challenge) => {
+                const ChallengeIcon = challenge.icon;
+                const locked = isLocked(challenge);
+                
+                return (
+                  <Card 
+                    key={challenge.id} 
+                    className={`relative overflow-hidden hover-lift transition-all duration-300 ${
+                      locked 
+                        ? 'border-border/30 bg-muted/20' 
+                        : 'border-border/50 hover:border-primary/50 cursor-pointer'
+                    }`}
+                  >
+                    {locked && (
+                      <div className="absolute top-3 right-3">
+                        <div className="p-1 rounded-full bg-muted">
+                          <Lock className="h-3 w-3 text-muted-foreground" />
+                        </div>
+                      </div>
+                    )}
+
+                    <CardHeader className="pb-3">
+                      <div className="flex items-start gap-3">
+                        <div className={`p-2 rounded-full ${
+                          locked 
+                            ? 'bg-muted/50' 
+                            : `bg-${challenge.color}/20`
+                        }`}>
+                          <ChallengeIcon className={`h-5 w-5 ${
+                            locked 
+                              ? 'text-muted-foreground' 
+                              : `text-${challenge.color}`
+                          }`} />
+                        </div>
+                        <div className="flex-1">
+                          <CardTitle className={`text-base ${locked ? 'text-muted-foreground' : ''}`}>
+                            {challenge.title}
+                          </CardTitle>
+                          <CardDescription className="text-sm mt-1 line-clamp-2">
+                            {challenge.description}
+                          </CardDescription>
+                          <div className="flex items-center gap-3 mt-2">
+                            <div className="flex items-center gap-1">
+                              <Clock className="h-3 w-3 text-muted-foreground" />
+                              <span className="text-xs text-muted-foreground">{challenge.duration}</span>
+                            </div>
+                            <Badge className={getDifficultyColor(challenge.difficulty)}>
+                              {challenge.difficulty}
+                            </Badge>
+                          </div>
+                        </div>
+                      </div>
+                    </CardHeader>
+
+                    <CardContent className="pt-0">
+                      <div className="space-y-3">
+                        {/* Skills */}
+                        <div className="flex flex-wrap gap-1">
+                          {challenge.skills.map((skill, index) => (
+                            <Badge 
+                              key={index} 
+                              variant="outline" 
+                              className={`text-xs ${locked ? "opacity-50" : ""}`}
+                            >
+                              {skill}
+                            </Badge>
+                          ))}
+                        </div>
+
+                        {/* Required Lessons */}
+                        {locked && (
+                          <div className="bg-muted/30 rounded-lg p-2">
+                            <p className="text-xs font-medium text-muted-foreground mb-1">
+                              Required Lessons:
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {getRequiredLessonNames(challenge.requiredLessons)}
+                            </p>
+                          </div>
+                        )}
+
+                        {/* Action Button */}
+                        <Button 
+                          className="w-full" 
+                          variant={locked ? "outline" : "default"}
+                          disabled={locked}
+                          size="sm"
+                        >
+                          {locked ? (
+                            <>
+                              <Lock className="h-3 w-3 mr-2" />
+                              Complete Lessons
+                            </>
+                          ) : (
+                            <>
+                              <Play className="h-3 w-3 mr-2" />
+                              Start Challenge
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
 
       {/* Encouragement Section */}
       <div className="text-center bg-gradient-to-r from-primary/10 to-secondary/10 rounded-lg p-8 border border-primary/20">
         <Trophy className="h-12 w-12 text-primary mx-auto mb-4" />
         <h3 className="text-xl font-heading font-bold mb-4">
-          {unlockedCount === 0 
-            ? "🎯 Complete Mini-Lessons to Unlock Challenges!" 
-            : unlockedCount === totalChallenges
-              ? "🚀 All Challenges Unlocked - Time to Build!"
-              : "🔥 Keep Learning to Unlock More Challenges!"}
+          🎯 Your Challenge Journey Awaits!
         </h3>
         <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
-          {unlockedCount === 0 
-            ? "Each challenge builds on the concepts from our mini-lessons. Complete the lessons first to unlock hands-on entrepreneurial experiments."
-            : unlockedCount === totalChallenges
-              ? "You've unlocked all challenges! Pick one that excites you and start building your entrepreneurial skills through real-world practice."
-              : `You have ${unlockedCount} challenges available. Complete more mini-lessons to unlock the remaining ${totalChallenges - unlockedCount} challenges.`}
+          Complete the required number of challenges from each category, then choose 2 additional challenges that interest you most. Each challenge builds real entrepreneurial skills through hands-on practice.
         </p>
-        {unlockedCount === 0 && (
+        {totalUnlocked === 0 && (
           <Button 
             size="lg" 
             className="hover-lift"
             onClick={() => navigate('/')}
           >
-            View Mini-Lessons
+            Complete Mini-Lessons First
           </Button>
         )}
       </div>

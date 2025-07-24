@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +23,7 @@ import {
 } from "lucide-react";
 
 const Index = () => {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { completedLessons, loading } = useLessonProgress();
   const [activeTab, setActiveTab] = useState("lessons");
@@ -67,7 +69,11 @@ const Index = () => {
               </div>
             </div>
             
-            <UserProfile />
+      <UserProfile 
+        isAuthenticated={!!user}
+        onSignIn={() => navigate('/auth')}
+        onSignOut={() => {}}
+      />
           </div>
         </div>
       </header>
