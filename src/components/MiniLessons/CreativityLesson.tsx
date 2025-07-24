@@ -43,8 +43,8 @@ export const CreativityLesson = () => {
   const handleReflectionSubmit = async (responses: Record<string, string>) => {
     setIsSubmitted(true);
     markSectionComplete(4);
-    // Mark the lesson as complete in Supabase
-    await markLessonComplete(2); // Lesson ID 2 for Creativity
+    // Mark the lesson as complete in Supabase - Fixed to use lesson ID 4
+    await markLessonComplete(4); // Lesson ID 4 for Creativity
   };
 
   const resources = [
@@ -258,7 +258,7 @@ export const CreativityLesson = () => {
         return (
           <LessonReflection
             questions={reflectionQuestions}
-            lessonId={2}
+            lessonId={4}
             onSubmit={handleReflectionSubmit}
             isSubmitted={isSubmitted}
           />
