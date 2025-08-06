@@ -4,6 +4,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLessonProgress } from "@/hooks/useLessonProgress";
 import { 
@@ -24,7 +29,13 @@ import {
   Megaphone,
   BookOpen,
   Crown,
-  Cog
+  Cog,
+  Upload,
+  X,
+  Camera,
+  Video,
+  FileText,
+  Share2
 } from "lucide-react";
 
 const challengeCategories = {
@@ -112,19 +123,78 @@ const challengeCategories = {
         requiredLessons: [1, 3],
         skills: ["Partnership", "Professional Sales", "Collaboration"]
       },
-      {
-        id: 8,
-        title: "Service for $50+",
-        description: "Offer a skill-based service and generate at least $50 in one week",
-        icon: DollarSign,
-        duration: "1 week",
-        difficulty: "Intermediate",
-        color: "success",
-        requiredLessons: [1],
-        skills: ["Service Delivery", "Time Management", "Customer Relations"]
-      }
-    ]
-  },
+        {
+          id: 8,
+          title: "Service for $50+",
+          description: "Offer a skill-based service and generate at least $50 in one week",
+          icon: DollarSign,
+          duration: "1 week",
+          difficulty: "Intermediate",
+          color: "success",
+          requiredLessons: [1],
+          skills: ["Service Delivery", "Time Management", "Customer Relations"],
+          mission: "Decide on a skill-based or labor-based service you can offer and earn at least $50 in a week.",
+          why: "Students learn how to monetize their time, skills, or effort. It encourages hard work, customer engagement, and service delivery — all central to entrepreneurship.",
+          document: "Submit a breakdown of hours, pricing, and marketing, along with customer testimonials if possible. Reflect on time vs. value."
+        },
+        {
+          id: 9,
+          title: "Food Donation Party",
+          description: "Collect as many food donations as possible in an hour and host a party",
+          icon: Heart,
+          duration: "Collect: 1 hour / Host: within 3 days",
+          difficulty: "Intermediate",
+          color: "success",
+          requiredLessons: [1],
+          skills: ["Resourcefulness", "Persuasion", "Community Building"],
+          mission: "Go door to door or use your network to collect non-perishable food donations for one hour. Use the collected food to host a mini-event or party.",
+          why: "Combines resourcefulness, persuasion, and community-building. Students learn that value can be created through connection and shared purpose, even without money.",
+          document: "Take a video tour of your donation haul, include photos from the event, and reflect on your pitch and ability to generate community support."
+        },
+        {
+          id: 10,
+          title: "Used Item Sale",
+          description: "Sell an item you own but no longer use, documenting how price negotiation played a role",
+          icon: TrendingUp,
+          duration: "48 hours",
+          difficulty: "Beginner",
+          color: "success",
+          requiredLessons: [1],
+          skills: ["Pricing Strategy", "Negotiation", "Value Framing"],
+          mission: "Choose something from your home that you no longer use and list it online or try to sell it in person. Engage in at least one negotiation.",
+          why: "Introduces core sales concepts like price anchoring, urgency, and value framing. It also encourages students to find value in overlooked resources.",
+          document: "Submit screenshots or videos from your listing and negotiation. Reflect on the pricing strategy and how the negotiation changed the final outcome."
+        },
+        {
+          id: 11,
+          title: "Digital Product Creation",
+          description: "Sell digital products (e.g., a guide, template, or printable)",
+          icon: Rocket,
+          duration: "Launch product within 1 week",
+          difficulty: "Intermediate",
+          color: "success",
+          requiredLessons: [1, 2],
+          skills: ["Digital Marketing", "Product Creation", "Scalability"],
+          mission: "Create something useful (resume template, printable planner, etc.) and sell it online through a digital platform.",
+          why: "Introduces students to passive income and scalable products. They learn how to identify a niche audience, create content of value, and sell it digitally.",
+          document: "Include screenshots of the product listing and any sales data. Reflect on digital value creation and scalability."
+        },
+        {
+          id: 12,
+          title: "Cause Donation Campaign",
+          description: "Try to get people to donate to a cause of your choice using only your pitch",
+          icon: Heart,
+          duration: "48 hours",
+          difficulty: "Advanced",
+          color: "success",
+          requiredLessons: [1, 2],
+          skills: ["Persuasive Communication", "Emotional Appeal", "Cause Marketing"],
+          mission: "Choose a cause you care about and create a compelling pitch. Convince others to donate using social media or in-person outreach.",
+          why: "This builds persuasive communication and emotional appeal. It shows that successful sales are often more about connection than the product itself.",
+          document: "Submit your pitch video or social media screenshots, along with donation proof. Reflect on persuasion and passion."
+        }
+      ]
+    },
   marketing: {
     title: "Social Media Marketing",
     description: "Create compelling content and marketing campaigns",
@@ -209,19 +279,92 @@ const challengeCategories = {
         requiredLessons: [2],
         skills: ["A/B Testing", "Video Production", "Marketing Psychology"]
       },
-      {
-        id: 16,
-        title: "100 Engagements in 24h",
-        description: "Generate 100 likes/comments on a single post within 24 hours",
-        icon: Heart,
-        duration: "24 hours",
-        difficulty: "Intermediate",
-        color: "primary",
-        requiredLessons: [2],
-        skills: ["Viral Content", "Timing", "Audience Engagement"]
-      }
-    ]
-  },
+        {
+          id: 16,
+          title: "100 Engagements in 24h",
+          description: "Generate 100 likes/comments on a single post within 24 hours",
+          icon: Heart,
+          duration: "24 hours",
+          difficulty: "Intermediate",
+          color: "primary",
+          requiredLessons: [2],
+          skills: ["Viral Content", "Timing", "Audience Engagement"],
+          mission: "Post something meaningful, funny, or controversial and try to hit 100 engagements in one day.",
+          why: "Teaches about timing, caption writing, platform algorithms, and audience engagement. Students must strategize to reach beyond their usual followers.",
+          document: "Submit screenshots and a reflection on post timing, topic, and approach."
+        },
+        {
+          id: 17,
+          title: "Shirt Trading Chain",
+          description: "Get people to trade shirts with you (goal: trade five times)",
+          icon: Users,
+          duration: "Complete in 1–2 hours",
+          difficulty: "Intermediate",
+          color: "primary",
+          requiredLessons: [2, 3],
+          skills: ["Confidence", "Negotiation", "Social Proof"],
+          mission: "Attempt to swap shirts with five different people. Bonus: document how you pitch each trade.",
+          why: "Tests confidence, negotiation, and storytelling. Also gives students a fun, visual way to generate social media buzz and show progress.",
+          document: "Submit before-and-after photos and a log of trades. Reflect on persuasion and comfort with awkward requests."
+        },
+        {
+          id: 18,
+          title: "Rapid Account Growth",
+          description: "Grow a brand-new social media account to 1000+ followers within a week",
+          icon: TrendingUp,
+          duration: "Within 7 days",
+          difficulty: "Advanced",
+          color: "primary",
+          requiredLessons: [2],
+          skills: ["Audience Targeting", "Content Strategy", "Growth Hacking"],
+          mission: "Start from 0 and hustle your way to 1k followers. Use hashtags, collaborations, and trends.",
+          why: "Teaches audience targeting, niche content creation, consistency, and promotional tactics. Highlights how much intentional effort it takes to grow a brand.",
+          document: "Screenshot growth metrics. Reflect on which strategies worked and how you attracted followers."
+        },
+        {
+          id: 19,
+          title: "Entrepreneur Interview Series",
+          description: "Interview a local entrepreneur and post it as a short-form video",
+          icon: Video,
+          duration: "Complete in 3 days",
+          difficulty: "Beginner",
+          color: "primary",
+          requiredLessons: [2, 3],
+          skills: ["Content Creation", "Storytelling", "Interviewing"],
+          mission: "Find someone who runs a business and ask them three questions about risk, failure, and success.",
+          why: "Develops content creation and storytelling through someone else's experience. Encourages authenticity and value-driven posts.",
+          document: "Record and post the video. Reflect on their insights and what surprised you."
+        },
+        {
+          id: 20,
+          title: "Daily Entrepreneur Tips",
+          description: "Create a series of 'entrepreneur tip of the day' posts for one week",
+          icon: Lightbulb,
+          duration: "7 days",
+          difficulty: "Beginner",
+          color: "primary",
+          requiredLessons: [2],
+          skills: ["Value Creation", "Consistency", "Educational Content"],
+          mission: "Share daily wisdom, quotes, or ideas to inspire entrepreneurs.",
+          why: "Teaches value-based content strategy. Students learn that giving advice or sharing lessons builds credibility and encourages follower engagement.",
+          document: "Submit your 7 posts and note which one had the most engagement. Reflect on consistency and your evolving message."
+        },
+        {
+          id: 21,
+          title: "Content A/B Testing",
+          description: "A/B test two pieces of content and compare the results",
+          icon: TrendingUp,
+          duration: "3 days (1 day per post + 1 day for analysis)",
+          difficulty: "Intermediate",
+          color: "primary",
+          requiredLessons: [2],
+          skills: ["Data Analysis", "Testing", "Marketing Psychology"],
+          mission: "Post two similar but slightly different pieces of content and compare performance.",
+          why: "Introduces real-world marketing experimentation. Students learn how small changes (image, caption, post time) can impact engagement, and how to use data to improve results.",
+          document: "Submit both posts and analyze the results. Reflect on audience behavior and messaging tweaks."
+        }
+      ]
+    },
   networking: {
     title: "Networking & Negotiation",
     description: "Build meaningful professional relationships and negotiation skills",
@@ -295,19 +438,36 @@ const challengeCategories = {
         requiredLessons: [3, 2],
         skills: ["Collaboration", "Brand Alignment", "Mutual Benefits"]
       },
-      {
-        id: 23,
-        title: "Mentor Interview",
-        description: "Find a mentor and document a 15-minute conversation about entrepreneurship",
-        icon: Heart,
-        duration: "3 days",
-        difficulty: "Beginner",
-        color: "secondary",
-        requiredLessons: [3],
-        skills: ["Mentorship", "Active Listening", "Professional Relationships"]
-      }
-    ]
-  },
+        {
+          id: 23,
+          title: "Mentor Interview",
+          description: "Find a mentor and document a 15-minute conversation about entrepreneurship",
+          icon: Heart,
+          duration: "3 days",
+          difficulty: "Beginner",
+          color: "secondary",
+          requiredLessons: [3],
+          skills: ["Mentorship", "Active Listening", "Professional Relationships"],
+          mission: "Reach out to someone you admire in business—a family friend, coach, teacher, or community leader. Ask if you can interview them for 15 minutes about lessons they've learned through failure.",
+          why: "Encourages students to seek wisdom and build authentic relationships. Highlights the role of mentorship in growth and the value of asking good questions and listening actively.",
+          document: "Record the conversation (with permission), or take detailed notes. Share key takeaways in a social post or journal entry."
+        },
+        {
+          id: 24,
+          title: "Platform Feature Pitch",
+          description: "Pitch yourself to be featured on someone else's platform (blog, podcast, YouTube channel)",
+          icon: Megaphone,
+          duration: "Pitch + post within 5 days",
+          difficulty: "Advanced",
+          color: "secondary",
+          requiredLessons: [3, 2],
+          skills: ["Pitching", "Personal Branding", "Media Outreach"],
+          mission: "Craft a brief pitch about why your entrepreneurial journey is worth featuring. Identify 2–3 platforms that accept guest content or interviews. Submit your pitch and follow up.",
+          why: "Teaches students to see themselves as valuable contributors. They learn how to write a compelling pitch, identify relevant platforms, and build professional confidence and visibility.",
+          document: "Share your pitch, any replies you received, and the final feature if accepted."
+        }
+      ]
+    },
   creativity: {
     title: "Creativity & Problem-Solving",
     description: "Unleash innovation and creative problem-solving skills",
@@ -381,25 +541,49 @@ const challengeCategories = {
         requiredLessons: [4],
         skills: ["Humor Marketing", "Video Production", "Creative Storytelling"]
       },
-      {
-        id: 30,
-        title: "Mini Escape Room",
-        description: "Build a mini escape room experience using items from your house",
-        icon: Cog,
-        duration: "2 days",
-        difficulty: "Intermediate",
-        color: "warning",
-        requiredLessons: [4],
-        skills: ["Experience Design", "Logical Thinking", "User Experience"]
-      }
+        {
+          id: 30,
+          title: "Mini Escape Room",
+          description: "Build a mini escape room experience using items from your house",
+          icon: Cog,
+          duration: "2 days",
+          difficulty: "Intermediate",
+          color: "warning",
+          requiredLessons: [4],
+          skills: ["Experience Design", "Logical Thinking", "User Experience"],
+          mission: "Create a simple escape room with 3–5 puzzles, a backstory, and a theme. Test it out with friends or classmates and time how long it takes them to escape.",
+          why: "Pushes problem-solving through physical and creative design. Students must think logically, engineer a narrative, and anticipate user experience — just like in product design or app creation.",
+          document: "Record participants trying it, take photos of your setup, and reflect on how they solved the puzzles."
+        }
     ]
   }
 };
+
+const reflectionQuestions = [
+  "What did you expect to happen, and what actually happened?",
+  "What did you learn from your mistakes or missteps?",
+  "What part of the challenge pushed you out of your comfort zone?",
+  "How did your plan change as the challenge went on?",
+  "What would you do differently next time — or not at all?",
+  "How did others react to your idea or approach?",
+  "What real-world skill did this challenge help you practice?",
+  "What surprised you most — about people, or yourself?",
+  "How did failure help you grow in this challenge?",
+  "What personal insight did you gain from this experience?"
+];
 
 export const ChallengesSection = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { completedLessons, loading } = useLessonProgress();
+  const [selectedChallenge, setSelectedChallenge] = useState<any>(null);
+  const [showSubmissionForm, setShowSubmissionForm] = useState(false);
+  const [submissionType, setSubmissionType] = useState('');
+  const [submissionData, setSubmissionData] = useState({
+    evidence: '',
+    reflections: [] as string[],
+    selectedQuestions: [] as number[]
+  });
   
   // Calculate unlocked challenges per category
   const getCategoryStats = (categoryKey: string) => {
@@ -630,12 +814,13 @@ export const ChallengesSection = () => {
                           </div>
                         )}
 
-                        {/* Action Button */}
+        {/* Action Button */}
                         <Button 
                           className="w-full" 
                           variant={locked ? "outline" : "default"}
                           disabled={locked}
                           size="sm"
+                          onClick={() => !locked && setSelectedChallenge(challenge)}
                         >
                           {locked ? (
                             <>
@@ -677,7 +862,239 @@ export const ChallengesSection = () => {
             Complete Mini-Lessons First
           </Button>
         )}
+        {totalUnlocked > 0 && (
+          <Button 
+            size="lg" 
+            className="hover-lift"
+            onClick={() => {
+              const element = document.getElementById('challenges-section');
+              element?.scrollIntoView({ behavior: 'smooth' });
+            }}
+          >
+            See All Challenges
+          </Button>
+        )}
       </div>
+
+      {/* Challenge Detail Modal */}
+      <Dialog open={!!selectedChallenge} onOpenChange={() => setSelectedChallenge(null)}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          {selectedChallenge && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-3">
+                  <selectedChallenge.icon className={`h-6 w-6 text-${selectedChallenge.color}`} />
+                  {selectedChallenge.title}
+                </DialogTitle>
+                <div className="flex items-center gap-3 mt-2">
+                  <Badge className={getDifficultyColor(selectedChallenge.difficulty)}>
+                    {selectedChallenge.difficulty}
+                  </Badge>
+                  <div className="flex items-center gap-1">
+                    <Clock className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-sm text-muted-foreground">{selectedChallenge.duration}</span>
+                  </div>
+                </div>
+              </DialogHeader>
+
+              <div className="space-y-6">
+                {/* Skills */}
+                <div>
+                  <h4 className="font-semibold mb-2">Skills You'll Practice:</h4>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedChallenge.skills.map((skill: string, index: number) => (
+                      <Badge key={index} variant="outline">{skill}</Badge>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Mission */}
+                <div>
+                  <h4 className="font-semibold mb-2">Mission:</h4>
+                  <p className="text-muted-foreground">{selectedChallenge.mission || selectedChallenge.description}</p>
+                </div>
+
+                {/* Why */}
+                {selectedChallenge.why && (
+                  <div>
+                    <h4 className="font-semibold mb-2">Why:</h4>
+                    <p className="text-muted-foreground">{selectedChallenge.why}</p>
+                  </div>
+                )}
+
+                {/* Document */}
+                {selectedChallenge.document && (
+                  <div>
+                    <h4 className="font-semibold mb-2">Document:</h4>
+                    <p className="text-muted-foreground">{selectedChallenge.document}</p>
+                  </div>
+                )}
+
+                {/* Action Buttons */}
+                <div className="flex gap-3 pt-4 border-t">
+                  <Button 
+                    className="flex-1"
+                    onClick={() => setShowSubmissionForm(true)}
+                  >
+                    <Upload className="h-4 w-4 mr-2" />
+                    Submit Challenge
+                  </Button>
+                  <Button 
+                    variant="outline"
+                    onClick={() => setSelectedChallenge(null)}
+                  >
+                    Close
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Submission Form Modal */}
+      <Dialog open={showSubmissionForm} onOpenChange={setShowSubmissionForm}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Submit Your Challenge</DialogTitle>
+            <DialogDescription>
+              Submit your evidence and reflection for: {selectedChallenge?.title}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-6">
+            {/* Submission Type Selection */}
+            <div>
+              <Label className="text-base font-semibold">Choose Your Evidence Type:</Label>
+              <p className="text-sm text-muted-foreground mb-3">
+                You must use each type at least 3 times throughout the course
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { type: 'video', icon: Video, label: 'Video Recording', desc: 'Record your process or reflection' },
+                  { type: 'photo', icon: Camera, label: 'Photo Journal', desc: '3-5 images with captions' },
+                  { type: 'social', icon: Share2, label: 'Social Media Post', desc: 'Screenshot with engagement data' },
+                  { type: 'written', icon: FileText, label: 'Written Journal', desc: '200-300 word summary' }
+                ].map(({ type, icon: Icon, label, desc }) => (
+                  <Button
+                    key={type}
+                    variant={submissionType === type ? "default" : "outline"}
+                    className="h-auto p-4 flex flex-col items-start"
+                    onClick={() => setSubmissionType(type)}
+                  >
+                    <div className="flex items-center gap-2 mb-1">
+                      <Icon className="h-4 w-4" />
+                      <span className="font-medium">{label}</span>
+                    </div>
+                    <span className="text-xs text-left opacity-75">{desc}</span>
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            {/* Evidence Upload */}
+            {submissionType && (
+              <div>
+                <Label htmlFor="evidence" className="text-base font-semibold">
+                  Upload Your Evidence:
+                </Label>
+                <Input
+                  id="evidence"
+                  type="file"
+                  accept={submissionType === 'video' ? 'video/*' : submissionType === 'photo' ? 'image/*' : '*/*'}
+                  className="mt-2"
+                />
+                <Textarea
+                  placeholder="Describe your evidence or add captions..."
+                  className="mt-2"
+                  value={submissionData.evidence}
+                  onChange={(e) => setSubmissionData(prev => ({ ...prev, evidence: e.target.value }))}
+                />
+              </div>
+            )}
+
+            {/* Reflection Questions */}
+            <div>
+              <Label className="text-base font-semibold">Choose 3-5 Reflection Questions:</Label>
+              <p className="text-sm text-muted-foreground mb-3">
+                Select the questions that best fit your experience
+              </p>
+              <div className="space-y-3 max-h-60 overflow-y-auto">
+                {reflectionQuestions.map((question, index) => (
+                  <div key={index} className="flex items-start space-x-3">
+                    <Checkbox
+                      id={`question-${index}`}
+                      checked={submissionData.selectedQuestions.includes(index)}
+                      onCheckedChange={(checked) => {
+                        if (checked) {
+                          setSubmissionData(prev => ({
+                            ...prev,
+                            selectedQuestions: [...prev.selectedQuestions, index]
+                          }));
+                        } else {
+                          setSubmissionData(prev => ({
+                            ...prev,
+                            selectedQuestions: prev.selectedQuestions.filter(q => q !== index)
+                          }));
+                        }
+                      }}
+                      disabled={!submissionData.selectedQuestions.includes(index) && submissionData.selectedQuestions.length >= 5}
+                    />
+                    <Label 
+                      htmlFor={`question-${index}`} 
+                      className="text-sm cursor-pointer leading-relaxed"
+                    >
+                      {question}
+                    </Label>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Reflection Answers */}
+            {submissionData.selectedQuestions.length > 0 && (
+              <div>
+                <Label className="text-base font-semibold">Your Reflections:</Label>
+                <div className="space-y-4 mt-3">
+                  {submissionData.selectedQuestions.map((questionIndex) => (
+                    <div key={questionIndex}>
+                      <Label className="text-sm font-medium">
+                        {reflectionQuestions[questionIndex]}
+                      </Label>
+                      <Textarea
+                        placeholder="Your reflection..."
+                        className="mt-1"
+                        value={submissionData.reflections[questionIndex] || ''}
+                        onChange={(e) => {
+                          const newReflections = [...submissionData.reflections];
+                          newReflections[questionIndex] = e.target.value;
+                          setSubmissionData(prev => ({ ...prev, reflections: newReflections }));
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Submit Button */}
+            <div className="flex gap-3 pt-4 border-t">
+              <Button 
+                className="flex-1"
+                disabled={!submissionType || submissionData.selectedQuestions.length < 3}
+              >
+                Submit Challenge
+              </Button>
+              <Button 
+                variant="outline"
+                onClick={() => setShowSubmissionForm(false)}
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
