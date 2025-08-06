@@ -55,7 +55,10 @@ const challengeCategories = {
         difficulty: "Advanced",
         color: "success",
         requiredLessons: [1],
-        skills: ["ROI Thinking", "Fast Decision Making", "Opportunity Recognition"]
+        skills: ["ROI Thinking", "Fast Decision Making", "Opportunity Recognition"],
+        mission: "Take a single $20 bill and attempt to grow it into $200 in just 1 hour. You might buy and flip items, offer a service on the spot, or partner with others for a creative hustle.",
+        why: "This simulates rapid ideation and action under pressure. It teaches how to think lean, identify opportunities quickly, and make fast financial decisions — a critical startup skill.",
+        document: "Take photos or video of each trade or transaction. Share your final tally and reflect: What worked? What didn't? How close did you get to your goal?"
       },
       {
         id: 2,
@@ -66,7 +69,10 @@ const challengeCategories = {
         difficulty: "Beginner",
         color: "success",
         requiredLessons: [1],
-        skills: ["Value Perception", "Creative Thinking", "Sales Strategy"]
+        skills: ["Value Perception", "Creative Thinking", "Sales Strategy"],
+        mission: "Set up a mini lemonade stand and try to turn a profit. Once you sell the lemonade, try to sell the empty cups and containers for more than the lemonade itself.",
+        why: "Challenges assumptions about what has value. Teaches students to look for hidden or unconventional opportunities and emphasizes how presentation and storytelling can turn \"trash\" into cash.",
+        document: "Document the setup, your signage or pitch, your profits from both lemonade and leftovers, and your conclusion on which made more money. Reflect on what this teaches you about unexpected value in business."
       },
       {
         id: 3,
@@ -77,7 +83,10 @@ const challengeCategories = {
         difficulty: "Intermediate",
         color: "success",
         requiredLessons: [1, 3],
-        skills: ["Negotiation", "Value Creation", "Bartering"]
+        skills: ["Negotiation", "Value Creation", "Bartering"],
+        mission: "Begin with a simple item like a paperclip and trade it with strangers for something of slightly greater value, repeating the process for one hour. Each trade should be strategic.",
+        why: "Inspired by the famous \"One Red Paperclip\" story, this teaches value perception, bartering, and negotiation. Students learn that value is often subjective and can be increased with persuasion and creativity.",
+        document: "Take photos or video of each item traded and keep a log. Submit a before-and-after photo, a trade list, and a reflection on negotiation and value perception."
       },
       {
         id: 4,
@@ -88,7 +97,10 @@ const challengeCategories = {
         difficulty: "Intermediate",
         color: "success",
         requiredLessons: [1, 3],
-        skills: ["Social Capital", "Persuasion", "Creative Trading"]
+        skills: ["Social Capital", "Persuasion", "Creative Trading"],
+        mission: "Use your social skills to trade a pack of candy (or something equally small) until you've built up enough value to be \"paid\" a full breakfast by someone.",
+        why: "Encourages boldness and unconventional thinking. It teaches the power of social capital and narrative — that something small can be traded up when presented compellingly.",
+        document: "Capture the trade or persuasive pitch with video or photos. Submit proof of your final meal and reflect on what strategies helped your bartering succeed."
       },
       {
         id: 5,
@@ -99,7 +111,10 @@ const challengeCategories = {
         difficulty: "Beginner",
         color: "success",
         requiredLessons: [1],
-        skills: ["Market Research", "Value Recognition", "Quick Sales"]
+        skills: ["Market Research", "Value Recognition", "Quick Sales"],
+        mission: "Go to a local thrift store, find something under $10, and attempt to flip it for a profit within a day.",
+        why: "This exercise teaches market arbitrage — buying low and selling high. Students learn how presentation, timing, and platform choice affect perceived value and sales potential.",
+        document: "Submit before and after images of the item and your sale. Reflect on your choice, marketing, and timing."
       },
       {
         id: 6,
@@ -110,7 +125,10 @@ const challengeCategories = {
         difficulty: "Intermediate",
         color: "success",
         requiredLessons: [1, 2],
-        skills: ["Product Development", "Branding", "Customer Service"]
+        skills: ["Product Development", "Branding", "Customer Service"],
+        mission: "Design and produce a low-cost product, then market and sell it to friends, family, or online.",
+        why: "This is a basic lesson in product development, production costs, branding, and customer service. It allows students to experience a full business cycle in a low-risk environment.",
+        document: "Document the creation process and sales experience with photos or videos. Include proof of earnings and reflect on scalability and creativity."
       },
       {
         id: 7,
@@ -121,7 +139,10 @@ const challengeCategories = {
         difficulty: "Advanced",
         color: "success",
         requiredLessons: [1, 3],
-        skills: ["Partnership", "Professional Sales", "Collaboration"]
+        skills: ["Partnership", "Professional Sales", "Collaboration"],
+        mission: "Approach a small business and offer to help sell a specific product in exchange for commission.",
+        why: "Teaches partnership, salesmanship, and professionalism. It simulates working as a brand rep or affiliate and builds communication and collaboration skills.",
+        document: "Submit a short video of your pitch or a summary of the partnership, photos of the product being sold, and a reflection on collaboration and responsibility."
       },
         {
           id: 8,
@@ -211,7 +232,10 @@ const challengeCategories = {
         difficulty: "Beginner",
         color: "primary",
         requiredLessons: [2],
-        skills: ["Content Planning", "Analytics", "Consistency"]
+        skills: ["Content Planning", "Analytics", "Consistency"],
+        mission: "Create a content theme (ex, daily motivational quotes, short skits, product reviews.) Post at least one piece of content per day for 7 consecutive days on your social media platform of choice. Experiment with different formats: videos, memes, reels, stories, carousels, etc.",
+        why: "Teaches consistency, content planning, and analytics. Students experience the iterative process of posting → measuring → improving — a key cycle in all digital marketing.",
+        document: "Track your engagement (likes, comments, shares, views) daily. At the end of the week, reflect on what types of content worked best and why."
       },
       {
         id: 10,
@@ -222,7 +246,10 @@ const challengeCategories = {
         difficulty: "Advanced",
         color: "primary",
         requiredLessons: [2],
-        skills: ["Creative Outreach", "Timing", "Engagement Strategy"]
+        skills: ["Creative Outreach", "Timing", "Engagement Strategy"],
+        mission: "Choose one or more verified celebrities to target with creative, funny, or heartfelt posts. Your goal is to get a response (comment, like, repost, DM, etc.) within 60 minutes. Use hashtags, tags, and trends to boost visibility.",
+        why: "Promotes bold outreach, clever engagement strategies, and timing. Also shows how creativity or humor can break through noise to reach big audiences.",
+        document: "Take screenshots or screen recordings showing your post and any response you received. If you don't get a response, reflect on what you might try differently next time."
       },
       {
         id: 11,
@@ -233,7 +260,10 @@ const challengeCategories = {
         difficulty: "Intermediate",
         color: "primary",
         requiredLessons: [2],
-        skills: ["Trend Creation", "Shareability", "Community Building"]
+        skills: ["Trend Creation", "Shareability", "Community Building"],
+        mission: "Design a fun, unique, or meaningful challenge that others can easily do and want to share. Make a catchy hashtag. Post a video or instructions and recruit friends or followers to participate.",
+        why: "Builds understanding of how trends spread. Students learn about simplicity, shareability, and emotional or cultural relevance — the elements of virality.",
+        document: "Document your original post and all the ways people responded. You may use screenshots, a montage video, or written observations. Reflect on what made your challenge work or what held it back."
       },
       {
         id: 12,
@@ -244,7 +274,10 @@ const challengeCategories = {
         difficulty: "Beginner",
         color: "primary",
         requiredLessons: [2],
-        skills: ["Promotional Tactics", "Call-to-Action", "Engagement"]
+        skills: ["Promotional Tactics", "Call-to-Action", "Engagement"],
+        mission: "Design a fun and simple social media contest (e.g., giveaway, trivia, best comment) to drive engagement.",
+        why: "Introduces promotional tactics and incentivization. Students practice call-to-action writing and learn how giveaways and deadlines can spike interaction.",
+        document: "Document the rules, the post, and the outcome. Reflect on participation and what worked."
       },
       {
         id: 13,
@@ -255,7 +288,10 @@ const challengeCategories = {
         difficulty: "Intermediate",
         color: "primary",
         requiredLessons: [2, 3],
-        skills: ["Guerrilla Marketing", "Personal Branding", "Social Proof"]
+        skills: ["Guerrilla Marketing", "Personal Branding", "Social Proof"],
+        mission: "Hit the streets and challenge yourself to collect selfies with strangers under a unique campaign hashtag.",
+        why: "Teaches guerrilla marketing and social proof. Students must use charm and persuasion while promoting a brand message, hashtag, or identity.",
+        document: "Take a video of your approach, post screenshots of the selfies, and reflect on confidence and personal branding."
       },
       {
         id: 14,
@@ -266,7 +302,10 @@ const challengeCategories = {
         difficulty: "Beginner",
         color: "primary",
         requiredLessons: [2],
-        skills: ["Humor Marketing", "Cultural Relevance", "Viral Content"]
+        skills: ["Humor Marketing", "Cultural Relevance", "Viral Content"],
+        mission: "Make a clever or funny meme that communicates something true about entrepreneurship.",
+        why: "Combines humor and marketing. Students learn how culturally resonant, low-effort content can achieve big reach if it taps into a common truth or emotion.",
+        document: "Submit the meme and screenshots of its spread or insights. Reflect on humor, relatability, and audience connection."
       },
       {
         id: 15,
