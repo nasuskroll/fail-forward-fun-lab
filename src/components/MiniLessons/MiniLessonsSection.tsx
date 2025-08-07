@@ -60,7 +60,11 @@ const miniLessons = [
   }
 ];
 
-export const MiniLessonsSection = () => {
+interface MiniLessonsSectionProps {
+  onViewChallenges?: () => void;
+}
+
+export const MiniLessonsSection = ({ onViewChallenges }: MiniLessonsSectionProps) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { completedLessons, loading, isLessonComplete } = useLessonProgress();
@@ -277,7 +281,7 @@ export const MiniLessonsSection = () => {
             : "Complete all mini-lessons to unlock the full challenge library and start your entrepreneurial experiments."}
         </p>
         {completedCount === miniLessons.length && (
-          <Button size="lg" className="hover-lift">
+          <Button size="lg" className="hover-lift" onClick={onViewChallenges}>
             View All Challenges
           </Button>
         )}
