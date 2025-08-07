@@ -11,6 +11,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLessonProgress } from "@/hooks/useLessonProgress";
+import { useChallengeProgress } from "@/hooks/useChallengeProgress";
+import { ChallengeSubmissionModal } from "@/components/Challenges/ChallengeSubmissionModal";
+import { ChallengePeerGallery } from "@/components/Challenges/ChallengePeerGallery";
 import { 
   Target, 
   Zap, 
@@ -35,7 +38,8 @@ import {
   Camera,
   Video,
   FileText,
-  Share2
+  Share2,
+  CheckCircle2
 } from "lucide-react";
 
 const challengeCategories = {
@@ -612,10 +616,13 @@ const reflectionQuestions = [
 ];
 
 export const ChallengesSection = () => {
-  const navigate = useNavigate();
   const { user } = useAuth();
+  const { isChallengeComplete } = useChallengeProgress();
+  const navigate = useNavigate();
   const { completedLessons, loading } = useLessonProgress();
   const [selectedChallenge, setSelectedChallenge] = useState<any>(null);
+  const [submissionModalOpen, setSubmissionModalOpen] = useState(false);
+  const [peerGalleryOpen, setPeerGalleryOpen] = useState(false);
   const [showSubmissionForm, setShowSubmissionForm] = useState(false);
   const [submissionType, setSubmissionType] = useState('');
   const [submissionData, setSubmissionData] = useState({
@@ -854,25 +861,44 @@ export const ChallengesSection = () => {
                         )}
 
         {/* Action Button */}
-                        <Button 
-                          className="w-full" 
-                          variant={locked ? "outline" : "default"}
-                          disabled={locked}
-                          size="sm"
-                          onClick={() => !locked && setSelectedChallenge(challenge)}
-                        >
-                          {locked ? (
-                            <>
-                              <Lock className="h-3 w-3 mr-2" />
-                              Complete Lessons
-                            </>
-                          ) : (
-                            <>
-                              <Play className="h-3 w-3 mr-2" />
-                              Start Challenge
-                            </>
+                        <div className="flex gap-2">
+                          <Button 
+                            className="flex-1" 
+                            variant={locked ? "outline" : "default"}
+                            disabled={locked}
+                            size="sm"
+                            onClick={() => !locked && setSelectedChallenge(challenge)}
+                          >
+                            {locked ? (
+                              <>
+                                <Lock className="h-3 w-3 mr-2" />
+                                Complete Lessons
+                              </>
+                            ) : isChallengeComplete(challenge.id) ? (
+                              <>
+                                <CheckCircle2 className="h-3 w-3 mr-2" />
+                                View Details
+                              </>
+                            ) : (
+                              <>
+                                <Play className="h-3 w-3 mr-2" />
+                                Start Challenge
+                              </>
+                            )}
+                          </Button>
+                          {!locked && isChallengeComplete(challenge.id) && (
+                            <Button 
+                              size="sm" 
+                              variant="outline"
+                              onClick={() => {
+                                setSelectedChallenge(challenge);
+                                setPeerGalleryOpen(true);
+                              }}
+                            >
+                              <Users className="h-3 w-3" />
+                            </Button>
                           )}
-                        </Button>
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
