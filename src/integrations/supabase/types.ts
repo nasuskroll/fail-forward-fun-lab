@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      challenge_completions: {
+        Row: {
+          challenge_id: number
+          completed_at: string
+          id: string
+          reflection: string | null
+          submission_images: string[] | null
+          submission_text: string | null
+          user_id: string
+        }
+        Insert: {
+          challenge_id: number
+          completed_at?: string
+          id?: string
+          reflection?: string | null
+          submission_images?: string[] | null
+          submission_text?: string | null
+          user_id: string
+        }
+        Update: {
+          challenge_id?: number
+          completed_at?: string
+          id?: string
+          reflection?: string | null
+          submission_images?: string[] | null
+          submission_text?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       lesson_completions: {
         Row: {
           completed_at: string
