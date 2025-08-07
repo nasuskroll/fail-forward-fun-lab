@@ -10,6 +10,7 @@ import { ChallengesSection } from "@/components/ChallengesSection";
 import { UserProfile } from "@/components/Navigation/UserProfile";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLessonProgress } from "@/hooks/useLessonProgress";
+import { useChallengeProgress } from "@/hooks/useChallengeProgress";
 import { 
   BookOpen, 
   Trophy, 
@@ -25,11 +26,15 @@ import {
 const Index = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { completedLessons, loading } = useLessonProgress();
+  const { completedLessons, loading: lessonsLoading } = useLessonProgress();
+  const { completedChallenges, loading: challengesLoading } = useChallengeProgress();
   const [activeTab, setActiveTab] = useState("lessons");
 
   const totalLessons = 4;
-  const progressPercentage = (completedLessons.length / totalLessons) * 100;
+  const totalChallenges = 20;
+  const totalActivities = totalLessons + totalChallenges;
+  const completedActivities = completedLessons.length + completedChallenges.length;
+  const progressPercentage = (completedActivities / totalActivities) * 100;
   const allLessonsComplete = completedLessons.length === totalLessons;
 
   const stats = [
@@ -41,8 +46,8 @@ const Index = () => {
     },
     {
       icon: Trophy,
-      label: "Challenges Unlocked",
-      value: allLessonsComplete ? "5" : "Locked",
+      label: "Challenges Completed",
+      value: `${completedChallenges.length}/${totalChallenges}`,
       color: "text-warning"
     },
     {
