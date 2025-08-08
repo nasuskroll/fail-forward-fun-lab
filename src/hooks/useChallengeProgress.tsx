@@ -2,12 +2,14 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import { usePortfolio } from '@/hooks/usePortfolio';
 
 export const useChallengeProgress = () => {
   const [completedChallenges, setCompletedChallenges] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
   const { toast } = useToast();
+  const { addToPortfolio } = usePortfolio();
 
   useEffect(() => {
     if (user) {
@@ -64,9 +66,20 @@ export const useChallengeProgress = () => {
 
       setCompletedChallenges(prev => [...new Set([...prev, challengeId])]);
       
+      // Add to portfolio if submission has content
+      if (submissionText || submissionImages?.length) {
+        await addToPortfolio(
+          `Challenge ${challengeId} Completion`,
+          submissionText || '',
+          submissionImages?.[0],
+          'challenge',
+          challengeId
+        );
+      }
+
       toast({
         title: "Challenge Complete! 🎉",
-        description: "Your submission has been saved. You can now see what others shared!",
+        description: "Your submission has been saved and added to your portfolio!",
       });
       
       return true;

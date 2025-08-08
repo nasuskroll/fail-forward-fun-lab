@@ -95,6 +95,48 @@ export type Database = {
         }
         Relationships: []
       }
+      portfolios: {
+        Row: {
+          category: string
+          challenge_id: number | null
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string | null
+          is_featured: boolean | null
+          lesson_id: number | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string
+          challenge_id?: number | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          is_featured?: boolean | null
+          lesson_id?: number | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          challenge_id?: number | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          is_featured?: boolean | null
+          lesson_id?: number | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -121,6 +163,70 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      teacher_feedback: {
+        Row: {
+          challenge_completion_id: string | null
+          comments: string | null
+          created_at: string
+          grade: number | null
+          id: string
+          is_private: boolean | null
+          lesson_completion_id: string | null
+          portfolio_id: string | null
+          student_id: string
+          teacher_id: string
+          updated_at: string
+        }
+        Insert: {
+          challenge_completion_id?: string | null
+          comments?: string | null
+          created_at?: string
+          grade?: number | null
+          id?: string
+          is_private?: boolean | null
+          lesson_completion_id?: string | null
+          portfolio_id?: string | null
+          student_id: string
+          teacher_id: string
+          updated_at?: string
+        }
+        Update: {
+          challenge_completion_id?: string | null
+          comments?: string | null
+          created_at?: string
+          grade?: number | null
+          id?: string
+          is_private?: boolean | null
+          lesson_completion_id?: string | null
+          portfolio_id?: string | null
+          student_id?: string
+          teacher_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_challenge_completion"
+            columns: ["challenge_completion_id"]
+            isOneToOne: false
+            referencedRelation: "challenge_completions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_lesson_completion"
+            columns: ["lesson_completion_id"]
+            isOneToOne: false
+            referencedRelation: "lesson_completions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_portfolio"
+            columns: ["portfolio_id"]
+            isOneToOne: false
+            referencedRelation: "portfolios"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

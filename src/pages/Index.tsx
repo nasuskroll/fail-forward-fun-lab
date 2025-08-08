@@ -7,10 +7,14 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MiniLessonsSection } from "@/components/MiniLessons/MiniLessonsSection";
 import { ChallengesSection } from "@/components/ChallengesSection";
+import { StudentPortfolio } from "@/components/Portfolio/StudentPortfolio";
+import { TeacherDashboard } from "@/components/Teacher/TeacherDashboard";
 import { UserProfile } from "@/components/Navigation/UserProfile";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLessonProgress } from "@/hooks/useLessonProgress";
 import { useChallengeProgress } from "@/hooks/useChallengeProgress";
+import { supabase } from "@/integrations/supabase/client";
+import { useEffect } from "react";
 import { 
   BookOpen, 
   Trophy, 
@@ -29,6 +33,33 @@ const Index = () => {
   const { completedLessons, loading: lessonsLoading } = useLessonProgress();
   const { completedChallenges, loading: challengesLoading } = useChallengeProgress();
   const [activeTab, setActiveTab] = useState("lessons");
+  const [userRole, setUserRole] = useState<string>('student');
+
+  useEffect(() => {
+    const fetchUserRole = async () => {
+      if (user) {
+        try {
+          const { data } = await supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', user.id)
+            .single();
+          
+          if (data?.role) {
+            setUserRole(data.role);
+            // Set default tab based on role
+            if (data.role === 'teacher' || data.role === 'admin') {
+              setActiveTab('teacher');
+            }
+          }
+        } catch (error) {
+          console.error('Error fetching user role:', error);
+        }
+      }
+    };
+
+    fetchUserRole();
+  }, [user]);
 
   const totalLessons = 4;
   const totalChallenges = 20;
@@ -111,26 +142,58 @@ const Index = () => {
         </div>
 
         {/* Main Content */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-2 max-w-md mx-auto mb-8">
-            <TabsTrigger value="lessons" className="flex items-center gap-2">
-              <BookOpen className="h-4 w-4" />
-              Mini-Lessons
-            </TabsTrigger>
-            <TabsTrigger value="challenges" className="flex items-center gap-2">
-              <Trophy className="h-4 w-4" />
-              Challenges
-            </TabsTrigger>
-          </TabsList>
+        {user && (
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+            <TabsList className={`grid w-full ${
+              userRole === 'teacher' || userRole === 'admin' 
+                ? 'grid-cols-4 max-w-2xl' 
+                : 'grid-cols-3 max-w-lg'
+            } mx-auto mb-8`}>
+              <TabsTrigger value="lessons" className="flex items-center gap-2">
+                <BookOpen className="h-4 w-4" />
+                Lessons
+              </TabsTrigger>
+              <TabsTrigger value="challenges" className="flex items-center gap-2">
+                <Trophy className="h-4 w-4" />
+                Challenges
+              </TabsTrigger>
+              <TabsTrigger value="portfolio" className="flex items-center gap-2">
+                <Users className="h-4 w-4" />
+                Portfolio
+              </TabsTrigger>
+              {(userRole === 'teacher' || userRole === 'admin') && (
+                <TabsTrigger value="teacher" className="flex items-center gap-2">
+                  <Target className="h-4 w-4" />
+                  Teacher
+                </TabsTrigger>
+              )}
+            </TabsList>
 
-          <TabsContent value="lessons" className="space-y-8">
-            <MiniLessonsSection onViewChallenges={() => setActiveTab("challenges")} />
-          </TabsContent>
+            <TabsContent value="lessons" className="space-y-8">
+              <MiniLessonsSection onViewChallenges={() => setActiveTab("challenges")} />
+            </TabsContent>
 
-          <TabsContent value="challenges" className="space-y-8">
-            <ChallengesSection />
-          </TabsContent>
-        </Tabs>
+            <TabsContent value="challenges" className="space-y-8">
+              <ChallengesSection />
+            </TabsContent>
+
+            <TabsContent value="portfolio" className="space-y-8">
+              <div className="text-center mb-8">
+                <h2 className="text-3xl font-bold mb-4">Your Portfolio</h2>
+                <p className="text-muted-foreground">
+                  Showcase your completed challenges and achievements
+                </p>
+              </div>
+              <StudentPortfolio />
+            </TabsContent>
+
+            {(userRole === 'teacher' || userRole === 'admin') && (
+              <TabsContent value="teacher" className="space-y-8">
+                <TeacherDashboard />
+              </TabsContent>
+            )}
+          </Tabs>
+        )}
 
       </div>
     </div>
