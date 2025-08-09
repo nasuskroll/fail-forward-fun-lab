@@ -655,6 +655,15 @@ export const ChallengesSection = () => {
   const totalUnlocked = categoryStats.reduce((acc, stat) => acc + stat.unlocked, 0);
   const totalRequired = categoryStats.reduce((acc, stat) => acc + stat.required, 0) + 5; // +5 for free choice
 
+  const getChallengeCategory = (challengeId: number) => {
+    for (const [categoryKey, category] of Object.entries(challengeCategories)) {
+      if (category.challenges.some(challenge => challenge.id === challengeId)) {
+        return categoryKey;
+      }
+    }
+    return 'unknown';
+  };
+
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
       case "Beginner": return "bg-success/10 text-success border-success/20";
@@ -999,7 +1008,7 @@ export const ChallengesSection = () => {
                 <div className="flex gap-3 pt-4 border-t">
                   <Button 
                     className="flex-1"
-                    onClick={() => setShowSubmissionForm(true)}
+                    onClick={() => setSubmissionModalOpen(true)}
                   >
                     <Upload className="h-4 w-4 mr-2" />
                     Submit Challenge
@@ -1017,149 +1026,20 @@ export const ChallengesSection = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Submission Form Modal */}
-      <Dialog open={showSubmissionForm} onOpenChange={setShowSubmissionForm}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Submit Your Challenge</DialogTitle>
-            <DialogDescription>
-              Submit your evidence and reflection for: {selectedChallenge?.title}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-6">
-            {/* Submission Type Selection */}
-            <div>
-              <Label className="text-base font-semibold">Choose Your Evidence Type:</Label>
-              <p className="text-sm text-muted-foreground mb-3">
-                You must use each type at least 3 times throughout the course
-              </p>
-              <div className="grid grid-cols-2 gap-3">
-                {[
-                  { type: 'video', icon: Video, label: 'Video Recording', desc: 'Record your process or reflection' },
-                  { type: 'photo', icon: Camera, label: 'Photo Journal', desc: '3-5 images with captions' },
-                  { type: 'social', icon: Share2, label: 'Social Media Post', desc: 'Screenshot with engagement data' },
-                  { type: 'written', icon: FileText, label: 'Written Journal', desc: '200-300 word summary' }
-                ].map(({ type, icon: Icon, label, desc }) => (
-                  <Button
-                    key={type}
-                    variant={submissionType === type ? "default" : "outline"}
-                    className="h-auto p-4 flex flex-col items-start"
-                    onClick={() => setSubmissionType(type)}
-                  >
-                    <div className="flex items-center gap-2 mb-1">
-                      <Icon className="h-4 w-4" />
-                      <span className="font-medium">{label}</span>
-                    </div>
-                    <span className="text-xs text-left opacity-75">{desc}</span>
-                  </Button>
-                ))}
-              </div>
-            </div>
-
-            {/* Evidence Upload */}
-            {submissionType && (
-              <div>
-                <Label htmlFor="evidence" className="text-base font-semibold">
-                  Upload Your Evidence:
-                </Label>
-                <Input
-                  id="evidence"
-                  type="file"
-                  accept={submissionType === 'video' ? 'video/*' : submissionType === 'photo' ? 'image/*' : '*/*'}
-                  className="mt-2"
-                />
-                <Textarea
-                  placeholder="Describe your evidence or add captions..."
-                  className="mt-2"
-                  value={submissionData.evidence}
-                  onChange={(e) => setSubmissionData(prev => ({ ...prev, evidence: e.target.value }))}
-                />
-              </div>
-            )}
-
-            {/* Reflection Questions */}
-            <div>
-              <Label className="text-base font-semibold">Choose 3-5 Reflection Questions:</Label>
-              <p className="text-sm text-muted-foreground mb-3">
-                Select the questions that best fit your experience
-              </p>
-              <div className="space-y-3 max-h-60 overflow-y-auto">
-                {reflectionQuestions.map((question, index) => (
-                  <div key={index} className="flex items-start space-x-3">
-                    <Checkbox
-                      id={`question-${index}`}
-                      checked={submissionData.selectedQuestions.includes(index)}
-                      onCheckedChange={(checked) => {
-                        if (checked) {
-                          setSubmissionData(prev => ({
-                            ...prev,
-                            selectedQuestions: [...prev.selectedQuestions, index]
-                          }));
-                        } else {
-                          setSubmissionData(prev => ({
-                            ...prev,
-                            selectedQuestions: prev.selectedQuestions.filter(q => q !== index)
-                          }));
-                        }
-                      }}
-                      disabled={!submissionData.selectedQuestions.includes(index) && submissionData.selectedQuestions.length >= 5}
-                    />
-                    <Label 
-                      htmlFor={`question-${index}`} 
-                      className="text-sm cursor-pointer leading-relaxed"
-                    >
-                      {question}
-                    </Label>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Reflection Answers */}
-            {submissionData.selectedQuestions.length > 0 && (
-              <div>
-                <Label className="text-base font-semibold">Your Reflections:</Label>
-                <div className="space-y-4 mt-3">
-                  {submissionData.selectedQuestions.map((questionIndex) => (
-                    <div key={questionIndex}>
-                      <Label className="text-sm font-medium">
-                        {reflectionQuestions[questionIndex]}
-                      </Label>
-                      <Textarea
-                        placeholder="Your reflection..."
-                        className="mt-1"
-                        value={submissionData.reflections[questionIndex] || ''}
-                        onChange={(e) => {
-                          const newReflections = [...submissionData.reflections];
-                          newReflections[questionIndex] = e.target.value;
-                          setSubmissionData(prev => ({ ...prev, reflections: newReflections }));
-                        }}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Submit Button */}
-            <div className="flex gap-3 pt-4 border-t">
-              <Button 
-                className="flex-1"
-                disabled={!submissionType || submissionData.selectedQuestions.length < 3}
-              >
-                Submit Challenge
-              </Button>
-              <Button 
-                variant="outline"
-                onClick={() => setShowSubmissionForm(false)}
-              >
-                Cancel
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {/* Challenge Submission Modal */}
+      {selectedChallenge && (
+        <ChallengeSubmissionModal
+          challenge={{
+            ...selectedChallenge,
+            category: getChallengeCategory(selectedChallenge.id)
+          }}
+          open={submissionModalOpen}
+          onOpenChange={setSubmissionModalOpen}
+          onComplete={() => {
+            setSelectedChallenge(null);
+          }}
+        />
+      )}
     </div>
   );
 };

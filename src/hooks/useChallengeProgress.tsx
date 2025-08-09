@@ -40,7 +40,9 @@ export const useChallengeProgress = () => {
     challengeId: number,
     submissionText?: string,
     submissionImages?: string[],
-    reflection?: string
+    reflection?: string,
+    evidenceType?: string,
+    challengeCategory?: string
   ) => {
     if (!user) {
       toast({
@@ -60,6 +62,8 @@ export const useChallengeProgress = () => {
           submission_text: submissionText,
           submission_images: submissionImages,
           reflection: reflection,
+          evidence_type: evidenceType,
+          challenge_category: challengeCategory,
         });
 
       if (error) throw error;

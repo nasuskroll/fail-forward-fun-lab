@@ -1,0 +1,121 @@
+import { useState, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+
+export const useEvidenceTracking = () => {
+  const [evidenceStats, setEvidenceStats] = useState({
+    photo: 0,
+    video: 0,
+    written: 0
+  });
+  const [challengeTypeStats, setChallengeTypeStats] = useState({
+    sales: 0,
+    marketing: 0,
+    networking: 0,
+    creativity: 0
+  });
+  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+
+  useEffect(() => {
+    if (user) {
+      fetchEvidenceStats();
+    } else {
+      setLoading(false);
+    }
+  }, [user]);
+
+  const fetchEvidenceStats = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('challenge_completions')
+        .select('evidence_type, challenge_category')
+        .eq('user_id', user?.id)
+        .not('evidence_type', 'is', null)
+        .not('challenge_category', 'is', null);
+
+      if (error) throw error;
+
+      // Count evidence types
+      const evidenceCounts = {
+        photo: 0,
+        video: 0,
+        written: 0
+      };
+
+      // Count challenge categories
+      const categoryCounts = {
+        sales: 0,
+        marketing: 0,
+        networking: 0,
+        creativity: 0
+      };
+
+      data?.forEach(completion => {
+        if (completion.evidence_type && evidenceCounts.hasOwnProperty(completion.evidence_type)) {
+          evidenceCounts[completion.evidence_type as keyof typeof evidenceCounts]++;
+        }
+        if (completion.challenge_category && categoryCounts.hasOwnProperty(completion.challenge_category)) {
+          categoryCounts[completion.challenge_category as keyof typeof categoryCounts]++;
+        }
+      });
+
+      setEvidenceStats(evidenceCounts);
+      setChallengeTypeStats(categoryCounts);
+    } catch (error) {
+      console.error('Error fetching evidence stats:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getEvidenceProgress = () => {
+    const requiredPerType = 3;
+    return {
+      photo: {
+        count: evidenceStats.photo,
+        required: requiredPerType,
+        percentage: Math.min((evidenceStats.photo / requiredPerType) * 100, 100)
+      },
+      video: {
+        count: evidenceStats.video,
+        required: requiredPerType,
+        percentage: Math.min((evidenceStats.video / requiredPerType) * 100, 100)
+      },
+      written: {
+        count: evidenceStats.written,
+        required: requiredPerType,
+        percentage: Math.min((evidenceStats.written / requiredPerType) * 100, 100)
+      }
+    };
+  };
+
+  const getCategoryProgress = () => {
+    const categoryRequirements = {
+      sales: 4,
+      marketing: 5,
+      networking: 3,
+      creativity: 3
+    };
+
+    return Object.entries(challengeTypeStats).reduce((acc, [category, count]) => {
+      const required = categoryRequirements[category as keyof typeof categoryRequirements];
+      acc[category] = {
+        count,
+        required,
+        percentage: Math.min((count / required) * 100, 100),
+        completed: count >= required
+      };
+      return acc;
+    }, {} as Record<string, { count: number; required: number; percentage: number; completed: boolean }>);
+  };
+
+  return {
+    evidenceStats,
+    challengeTypeStats,
+    loading,
+    getEvidenceProgress,
+    getCategoryProgress,
+    refreshStats: fetchEvidenceStats
+  };
+};

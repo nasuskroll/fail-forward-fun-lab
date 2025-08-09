@@ -16,8 +16,10 @@ export type Database = {
     Tables: {
       challenge_completions: {
         Row: {
+          challenge_category: string | null
           challenge_id: number
           completed_at: string
+          evidence_type: string | null
           id: string
           reflection: string | null
           submission_images: string[] | null
@@ -25,8 +27,10 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          challenge_category?: string | null
           challenge_id: number
           completed_at?: string
+          evidence_type?: string | null
           id?: string
           reflection?: string | null
           submission_images?: string[] | null
@@ -34,8 +38,10 @@ export type Database = {
           user_id: string
         }
         Update: {
+          challenge_category?: string | null
           challenge_id?: number
           completed_at?: string
+          evidence_type?: string | null
           id?: string
           reflection?: string | null
           submission_images?: string[] | null

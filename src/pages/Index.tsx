@@ -9,6 +9,7 @@ import { MiniLessonsSection } from "@/components/MiniLessons/MiniLessonsSection"
 import { ChallengesSection } from "@/components/ChallengesSection";
 import { StudentPortfolio } from "@/components/Portfolio/StudentPortfolio";
 import { TeacherDashboard } from "@/components/Teacher/TeacherDashboard";
+import { EvidenceTracker } from "@/components/Progress/EvidenceTracker";
 import { UserProfile } from "@/components/Navigation/UserProfile";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLessonProgress } from "@/hooks/useLessonProgress";
@@ -183,6 +184,9 @@ const Index = () => {
                 <p className="text-muted-foreground">
                   Showcase your completed challenges and achievements
                 </p>
+              </div>
+              <div className="max-w-md mx-auto mb-8">
+                <EvidenceTracker />
               </div>
               <StudentPortfolio />
             </TabsContent>
