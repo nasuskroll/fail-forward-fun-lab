@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Upload, X } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Upload, X, Camera, Video, FileText, Share2 } from "lucide-react";
 import { useChallengeProgress } from "@/hooks/useChallengeProgress";
 
 interface ChallengeSubmissionModalProps {
@@ -21,6 +22,22 @@ interface ChallengeSubmissionModalProps {
   onComplete: () => void;
 }
 
+const evidenceTypes = [
+  { value: "written", label: "Written Journal Entry", icon: FileText, acceptedFiles: ".pdf,.doc,.docx,.txt", fileRequirement: "optional" },
+  { value: "photo", label: "Photo Journal", icon: Camera, acceptedFiles: "image/*", fileRequirement: "required" },
+  { value: "video", label: "Video Documentation", icon: Video, acceptedFiles: "video/*", fileRequirement: "required" },
+  { value: "social", label: "Social Media Post", icon: Share2, acceptedFiles: "image/*,video/*", fileRequirement: "optional" }
+];
+
+const reflectionQuestions = [
+  { id: "results", question: "What were your results? How close did you get to your goal?" },
+  { id: "worked", question: "What worked well in your approach?" },
+  { id: "didnt_work", question: "What didn't work or could be improved?" },
+  { id: "learned", question: "What did you learn from this experience?" },
+  { id: "next_time", question: "What would you do differently next time?" },
+  { id: "impact", question: "How did this challenge impact your understanding or skills?" }
+];
+
 export const ChallengeSubmissionModal = ({ 
   challenge, 
   open, 
@@ -28,8 +45,10 @@ export const ChallengeSubmissionModal = ({
   onComplete 
 }: ChallengeSubmissionModalProps) => {
   const [submissionText, setSubmissionText] = useState("");
-  const [reflection, setReflection] = useState("");
   const [submissionImages, setSubmissionImages] = useState<string[]>([]);
+  const [evidenceType, setEvidenceType] = useState<string>("");
+  const [selectedQuestions, setSelectedQuestions] = useState<string[]>([]);
+  const [reflectionAnswers, setReflectionAnswers] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { markChallengeComplete } = useChallengeProgress();
 
@@ -52,24 +71,58 @@ export const ChallengeSubmissionModal = ({
     setSubmissionImages(prev => prev.filter((_, i) => i !== index));
   };
 
+  const toggleReflectionQuestion = (questionId: string) => {
+    setSelectedQuestions(prev => 
+      prev.includes(questionId) 
+        ? prev.filter(id => id !== questionId)
+        : [...prev, questionId]
+    );
+  };
+
+  const updateReflectionAnswer = (questionId: string, answer: string) => {
+    setReflectionAnswers(prev => ({ ...prev, [questionId]: answer }));
+  };
+
+  const getSelectedEvidenceType = () => {
+    return evidenceTypes.find(type => type.value === evidenceType);
+  };
+
+  const isFormValid = () => {
+    const selectedType = getSelectedEvidenceType();
+    const hasRequiredFiles = selectedType?.fileRequirement === "required" ? submissionImages.length > 0 : true;
+    const hasAnsweredQuestions = selectedQuestions.length > 0 && selectedQuestions.every(q => reflectionAnswers[q]?.trim());
+    
+    return submissionText.trim() && evidenceType && hasRequiredFiles && hasAnsweredQuestions;
+  };
+
   const handleSubmit = async () => {
-    if (!submissionText.trim() || !reflection.trim()) {
-      return;
-    }
+    if (!isFormValid()) return;
 
     setIsSubmitting(true);
+    
+    // Combine all reflection answers into one string
+    const combinedReflection = selectedQuestions
+      .map(questionId => {
+        const question = reflectionQuestions.find(q => q.id === questionId);
+        return `${question?.question}\n${reflectionAnswers[questionId]}\n`;
+      })
+      .join('\n');
     
     const success = await markChallengeComplete(
       challenge.id,
       submissionText,
       submissionImages,
-      reflection
+      combinedReflection,
+      evidenceType,
+      challenge.category
     );
 
     if (success) {
       setSubmissionText("");
-      setReflection("");
       setSubmissionImages([]);
+      setEvidenceType("");
+      setSelectedQuestions([]);
+      setReflectionAnswers({});
       onComplete();
       onOpenChange(false);
     }
@@ -97,59 +150,117 @@ export const ChallengeSubmissionModal = ({
 
           <div className="space-y-4">
             <div>
+              <Label htmlFor="evidenceType">Submission Type *</Label>
+              <Select value={evidenceType} onValueChange={setEvidenceType}>
+                <SelectTrigger>
+                  <SelectValue placeholder="How will you document this challenge?" />
+                </SelectTrigger>
+                <SelectContent>
+                  {evidenceTypes.map((type) => {
+                    const IconComponent = type.icon;
+                    return (
+                      <SelectItem key={type.value} value={type.value}>
+                        <div className="flex items-center gap-2">
+                          <IconComponent className="h-4 w-4" />
+                          {type.label}
+                        </div>
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
               <Label htmlFor="submission">Your Submission *</Label>
               <Textarea
                 id="submission"
-                placeholder="Describe what you did, what happened, your results, etc..."
+                placeholder="Describe what you did, what happened, your approach, etc..."
                 value={submissionText}
                 onChange={(e) => setSubmissionText(e.target.value)}
                 className="min-h-[100px]"
               />
             </div>
 
-            <div>
-              <Label htmlFor="images">Upload Evidence (optional)</Label>
-              <Input
-                id="images"
-                type="file"
-                accept="image/*,video/*,.pdf,.doc,.docx"
-                multiple
-                onChange={handleFileUpload}
-                className="cursor-pointer"
-              />
-              
-              {submissionImages.length > 0 && (
-                <div className="grid grid-cols-2 gap-2 mt-2">
-                  {submissionImages.map((image, index) => (
-                    <div key={index} className="relative">
-                      <img 
-                        src={image} 
-                        alt={`Upload ${index + 1}`}
-                        className="w-full h-24 object-cover rounded border"
-                      />
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        className="absolute top-1 right-1 h-6 w-6 p-0"
-                        onClick={() => removeImage(index)}
-                      >
-                        <X className="h-3 w-3" />
-                      </Button>
-                    </div>
-                  ))}
+            {evidenceType && (
+              <div>
+                <Label htmlFor="files">
+                  Upload Files {getSelectedEvidenceType()?.fileRequirement === "required" ? "*" : "(optional)"}
+                </Label>
+                <div className="text-sm text-muted-foreground mb-2">
+                  {getSelectedEvidenceType()?.value === "photo" && "Upload 3-5 images for your photo journal"}
+                  {getSelectedEvidenceType()?.value === "video" && "Upload your video documentation"}
+                  {getSelectedEvidenceType()?.value === "written" && "Upload supporting documents if needed"}
+                  {getSelectedEvidenceType()?.value === "social" && "Upload screenshots or media from your social post"}
                 </div>
-              )}
-            </div>
+                <Input
+                  id="files"
+                  type="file"
+                  accept={getSelectedEvidenceType()?.acceptedFiles}
+                  multiple
+                  onChange={handleFileUpload}
+                  className="cursor-pointer"
+                />
+                
+                {submissionImages.length > 0 && (
+                  <div className="grid grid-cols-3 gap-2 mt-2">
+                    {submissionImages.map((image, index) => (
+                      <div key={index} className="relative">
+                        <img 
+                          src={image} 
+                          alt={`Upload ${index + 1}`}
+                          className="w-full h-20 object-cover rounded border"
+                        />
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          className="absolute top-1 right-1 h-5 w-5 p-0"
+                          onClick={() => removeImage(index)}
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <div className="text-sm text-muted-foreground mt-1">
+                  Files uploaded: {submissionImages.length}
+                </div>
+              </div>
+            )}
 
             <div>
-              <Label htmlFor="reflection">Reflection *</Label>
-              <Textarea
-                id="reflection"
-                placeholder="What worked? What didn't? What did you learn? How close did you get to your goal?"
-                value={reflection}
-                onChange={(e) => setReflection(e.target.value)}
-                className="min-h-[100px]"
-              />
+              <Label>Reflection Questions *</Label>
+              <p className="text-sm text-muted-foreground mb-3">
+                Select the questions you'd like to answer by clicking the dots, then provide your responses.
+              </p>
+              <div className="space-y-3">
+                {reflectionQuestions.map((question) => (
+                  <div key={question.id} className="space-y-2">
+                    <div 
+                      className="flex items-start gap-3 cursor-pointer p-2 rounded hover:bg-muted/50"
+                      onClick={() => toggleReflectionQuestion(question.id)}
+                    >
+                      <div 
+                        className={`w-3 h-3 rounded-full border-2 mt-1 flex-shrink-0 ${
+                          selectedQuestions.includes(question.id) 
+                            ? 'bg-primary border-primary' 
+                            : 'border-muted-foreground'
+                        }`}
+                      />
+                      <p className="text-sm">{question.question}</p>
+                    </div>
+                    {selectedQuestions.includes(question.id) && (
+                      <Textarea
+                        placeholder="Your response..."
+                        value={reflectionAnswers[question.id] || ""}
+                        onChange={(e) => updateReflectionAnswer(question.id, e.target.value)}
+                        className="ml-6 min-h-[80px]"
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -159,7 +270,7 @@ export const ChallengeSubmissionModal = ({
             </Button>
             <Button 
               onClick={handleSubmit}
-              disabled={!submissionText.trim() || !reflection.trim() || isSubmitting}
+              disabled={!isFormValid() || isSubmitting}
             >
               {isSubmitting ? "Submitting..." : "Complete Challenge"}
             </Button>
