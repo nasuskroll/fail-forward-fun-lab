@@ -4,8 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Upload, X, Camera, Video, FileText } from "lucide-react";
+import { Upload, X } from "lucide-react";
 import { useChallengeProgress } from "@/hooks/useChallengeProgress";
 
 interface ChallengeSubmissionModalProps {
@@ -22,12 +21,6 @@ interface ChallengeSubmissionModalProps {
   onComplete: () => void;
 }
 
-const evidenceTypes = [
-  { value: "photo", label: "Photo Journal", icon: Camera },
-  { value: "video", label: "Video Documentation", icon: Video },
-  { value: "written", label: "Written Report", icon: FileText }
-];
-
 export const ChallengeSubmissionModal = ({ 
   challenge, 
   open, 
@@ -37,7 +30,6 @@ export const ChallengeSubmissionModal = ({
   const [submissionText, setSubmissionText] = useState("");
   const [reflection, setReflection] = useState("");
   const [submissionImages, setSubmissionImages] = useState<string[]>([]);
-  const [evidenceType, setEvidenceType] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { markChallengeComplete } = useChallengeProgress();
 
@@ -61,7 +53,7 @@ export const ChallengeSubmissionModal = ({
   };
 
   const handleSubmit = async () => {
-    if (!submissionText.trim() || !reflection.trim() || !evidenceType) {
+    if (!submissionText.trim() || !reflection.trim()) {
       return;
     }
 
@@ -71,16 +63,13 @@ export const ChallengeSubmissionModal = ({
       challenge.id,
       submissionText,
       submissionImages,
-      reflection,
-      evidenceType,
-      challenge.category
+      reflection
     );
 
     if (success) {
       setSubmissionText("");
       setReflection("");
       setSubmissionImages([]);
-      setEvidenceType("");
       onComplete();
       onOpenChange(false);
     }
@@ -108,28 +97,6 @@ export const ChallengeSubmissionModal = ({
 
           <div className="space-y-4">
             <div>
-              <Label htmlFor="evidenceType">Evidence Type *</Label>
-              <Select value={evidenceType} onValueChange={setEvidenceType}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select how you'll document this challenge" />
-                </SelectTrigger>
-                <SelectContent>
-                  {evidenceTypes.map((type) => {
-                    const IconComponent = type.icon;
-                    return (
-                      <SelectItem key={type.value} value={type.value}>
-                        <div className="flex items-center gap-2">
-                          <IconComponent className="h-4 w-4" />
-                          {type.label}
-                        </div>
-                      </SelectItem>
-                    );
-                  })}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div>
               <Label htmlFor="submission">Your Submission *</Label>
               <Textarea
                 id="submission"
@@ -141,10 +108,7 @@ export const ChallengeSubmissionModal = ({
             </div>
 
             <div>
-              <Label htmlFor="images">Upload Evidence Files *</Label>
-              <div className="text-sm text-muted-foreground mb-2">
-                Upload multiple files as needed (3-5 images for photo journals, videos, documents, etc.)
-              </div>
+              <Label htmlFor="images">Upload Evidence (optional)</Label>
               <Input
                 id="images"
                 type="file"
@@ -175,9 +139,6 @@ export const ChallengeSubmissionModal = ({
                   ))}
                 </div>
               )}
-              <div className="text-sm text-muted-foreground mt-1">
-                Files uploaded: {submissionImages.length}
-              </div>
             </div>
 
             <div>
@@ -198,7 +159,7 @@ export const ChallengeSubmissionModal = ({
             </Button>
             <Button 
               onClick={handleSubmit}
-              disabled={!submissionText.trim() || !reflection.trim() || !evidenceType || submissionImages.length === 0 || isSubmitting}
+              disabled={!submissionText.trim() || !reflection.trim() || isSubmitting}
             >
               {isSubmitting ? "Submitting..." : "Complete Challenge"}
             </Button>
