@@ -49,7 +49,7 @@ export const ChallengeSubmissionModal = ({
   onComplete 
 }: ChallengeSubmissionModalProps) => {
   const [submissionText, setSubmissionText] = useState("");
-  const [submissionImages, setSubmissionImages] = useState<string[]>([]);
+  const [submissionFiles, setSubmissionFiles] = useState<Array<{file: File, preview: string, type: 'image' | 'video' | 'other'}>>([]);
   const [evidenceType, setEvidenceType] = useState<string>("");
   const [selectedQuestions, setSelectedQuestions] = useState<string[]>([]);
   const [reflectionAnswers, setReflectionAnswers] = useState<Record<string, string>>({});
@@ -59,20 +59,26 @@ export const ChallengeSubmissionModal = ({
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
     if (files) {
-      // For now, we'll use data URLs. In production, you'd upload to Supabase Storage
       Array.from(files).forEach(file => {
+        const fileType = file.type.startsWith('image/') ? 'image' : 
+                        file.type.startsWith('video/') ? 'video' : 'other';
+        
         const reader = new FileReader();
         reader.onload = (e) => {
           const result = e.target?.result as string;
-          setSubmissionImages(prev => [...prev, result]);
+          setSubmissionFiles(prev => [...prev, {
+            file,
+            preview: result,
+            type: fileType
+          }]);
         };
         reader.readAsDataURL(file);
       });
     }
   };
 
-  const removeImage = (index: number) => {
-    setSubmissionImages(prev => prev.filter((_, i) => i !== index));
+  const removeFile = (index: number) => {
+    setSubmissionFiles(prev => prev.filter((_, i) => i !== index));
   };
 
   const toggleReflectionQuestion = (questionId: string) => {
@@ -93,7 +99,7 @@ export const ChallengeSubmissionModal = ({
 
   const isFormValid = () => {
     const selectedType = getSelectedEvidenceType();
-    const hasRequiredFiles = selectedType?.fileRequirement === "required" ? submissionImages.length > 0 : true;
+    const hasRequiredFiles = selectedType?.fileRequirement === "required" ? submissionFiles.length > 0 : true;
     const hasAnsweredQuestions = selectedQuestions.length > 0 && selectedQuestions.every(q => reflectionAnswers[q]?.trim());
     
     return submissionText.trim() && evidenceType && hasRequiredFiles && hasAnsweredQuestions;
@@ -112,10 +118,13 @@ export const ChallengeSubmissionModal = ({
       })
       .join('\n');
     
+    // Convert files to data URLs for storage
+    const fileUrls = submissionFiles.map(item => item.preview);
+    
     const success = await markChallengeComplete(
       challenge.id,
       submissionText,
-      submissionImages,
+      fileUrls,
       combinedReflection,
       evidenceType,
       challenge.category
@@ -123,7 +132,7 @@ export const ChallengeSubmissionModal = ({
 
     if (success) {
       setSubmissionText("");
-      setSubmissionImages([]);
+      setSubmissionFiles([]);
       setEvidenceType("");
       setSelectedQuestions([]);
       setReflectionAnswers({});
@@ -206,20 +215,33 @@ export const ChallengeSubmissionModal = ({
                   className="cursor-pointer"
                 />
                 
-                {submissionImages.length > 0 && (
+                {submissionFiles.length > 0 && (
                   <div className="grid grid-cols-3 gap-2 mt-2">
-                    {submissionImages.map((image, index) => (
+                    {submissionFiles.map((item, index) => (
                       <div key={index} className="relative">
-                        <img 
-                          src={image} 
-                          alt={`Upload ${index + 1}`}
-                          className="w-full h-20 object-cover rounded border"
-                        />
+                        {item.type === 'video' ? (
+                          <video 
+                            src={item.preview} 
+                            className="w-full h-20 object-cover rounded border"
+                            controls
+                          />
+                        ) : item.type === 'image' ? (
+                          <img 
+                            src={item.preview} 
+                            alt={`Upload ${index + 1}`}
+                            className="w-full h-20 object-cover rounded border"
+                          />
+                        ) : (
+                          <div className="w-full h-20 flex items-center justify-center bg-muted rounded border">
+                            <FileText className="h-6 w-6" />
+                            <span className="text-xs ml-1">{item.file.name}</span>
+                          </div>
+                        )}
                         <Button
                           size="sm"
                           variant="destructive"
                           className="absolute top-1 right-1 h-5 w-5 p-0"
-                          onClick={() => removeImage(index)}
+                          onClick={() => removeFile(index)}
                         >
                           <X className="h-3 w-3" />
                         </Button>
@@ -228,7 +250,7 @@ export const ChallengeSubmissionModal = ({
                   </div>
                 )}
                 <div className="text-sm text-muted-foreground mt-1">
-                  Files uploaded: {submissionImages.length}
+                  Files uploaded: {submissionFiles.length}
                 </div>
               </div>
             )}
