@@ -243,6 +243,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      user_has_completed_challenge: {
+        Args: { challenge_id_param: number }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

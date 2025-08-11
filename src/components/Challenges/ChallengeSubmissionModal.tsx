@@ -30,12 +30,16 @@ const evidenceTypes = [
 ];
 
 const reflectionQuestions = [
-  { id: "results", question: "What were your results? How close did you get to your goal?" },
-  { id: "worked", question: "What worked well in your approach?" },
-  { id: "didnt_work", question: "What didn't work or could be improved?" },
-  { id: "learned", question: "What did you learn from this experience?" },
-  { id: "next_time", question: "What would you do differently next time?" },
-  { id: "impact", question: "How did this challenge impact your understanding or skills?" }
+  { id: "expected_vs_actual", question: "What did you expect to happen, and what actually happened?" },
+  { id: "mistakes_learned", question: "What did you learn from your mistakes or missteps?" },
+  { id: "comfort_zone", question: "What part of the challenge pushed you out of your comfort zone?" },
+  { id: "plan_changes", question: "How did your plan change as the challenge went on?" },
+  { id: "differently_next_time", question: "What would you do differently next time — or not at all?" },
+  { id: "others_reactions", question: "How did others react to your idea or approach?" },
+  { id: "real_world_skill", question: "What real-world skill did this challenge help you practice?" },
+  { id: "surprises", question: "What surprised you most — about people, or yourself?" },
+  { id: "failure_growth", question: "How did failure help you grow in this challenge?" },
+  { id: "personal_insight", question: "What personal insight did you gain from this experience?" }
 ];
 
 export const ChallengeSubmissionModal = ({ 
