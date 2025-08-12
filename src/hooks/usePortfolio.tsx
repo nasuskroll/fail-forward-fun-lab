@@ -59,7 +59,10 @@ export const usePortfolio = () => {
     imageUrl?: string,
     category: string = 'challenge',
     challengeId?: number,
-    lessonId?: number
+    lessonId?: number,
+    evidenceType?: string,
+    submissionImages?: string[],
+    reflection?: string
   ) => {
     if (!user) {
       toast({
@@ -77,10 +80,13 @@ export const usePortfolio = () => {
           user_id: user.id,
           title,
           description,
-          image_url: imageUrl,
+          image_url: imageUrl || (submissionImages && submissionImages.length > 0 ? submissionImages[0] : undefined),
           category,
           challenge_id: challengeId,
           lesson_id: lessonId,
+          evidence_type: evidenceType,
+          submission_images: submissionImages,
+          reflection: reflection,
         });
 
       if (error) throw error;
