@@ -4,6 +4,106 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { usePortfolio } from '@/hooks/usePortfolio';
 
+// Import challenge data to get titles
+const challengeCategories = {
+  sales: {
+    title: "Sales & Revenue",
+    challenges: [
+      {
+        id: 1,
+        title: "Turn $20 into $200 in 1 Hour",
+      },
+      {
+        id: 2,
+        title: "Sell Lemonade & Then the Empty Cups",
+      },
+      {
+        id: 3,
+        title: "Trade a Paperclip Up",
+      },
+      {
+        id: 4,
+        title: "Barter a Pack of Starburst for Breakfast",
+      },
+      {
+        id: 5,
+        title: "Thrift Store Flip",
+      },
+      {
+        id: 6,
+        title: "Create & Sell a Simple Product",
+      },
+      {
+        id: 7,
+        title: "Commission Partnership",
+      },
+      {
+        id: 8,
+        title: "Service for $50+",
+      },
+      {
+        id: 9,
+        title: "Food Donation Party",
+      },
+      {
+        id: 10,
+        title: "Used Item Sale",
+      },
+      {
+        id: 11,
+        title: "Digital Product Creation",
+      },
+      {
+        id: 12,
+        title: "Cause Donation Campaign",
+      }
+    ]
+  },
+  marketing: {
+    title: "Social Media Marketing",
+    challenges: [
+      {
+        id: 9,
+        title: "Daily Content for a Week",
+      },
+      {
+        id: 10,
+        title: "Celebrity Response Challenge",
+      },
+      {
+        id: 11,
+        title: "Create a Viral Challenge",
+      },
+      {
+        id: 12,
+        title: "One-Day Contest",
+      },
+      {
+        id: 13,
+        title: "Stranger Selfie Campaign",
+      },
+      {
+        id: 14,
+        title: "Entrepreneurship Meme",
+      },
+      {
+        id: 15,
+        title: "A/B Test Content",
+      }
+    ]
+  }
+};
+
+const getChallengeTitle = (challengeId: number): string => {
+  for (const category of Object.values(challengeCategories)) {
+    const challenge = category.challenges.find(c => c.id === challengeId);
+    if (challenge) {
+      return challenge.title;
+    }
+  }
+  return `Challenge ${challengeId}`;
+};
+
 export const useChallengeProgress = () => {
   const [completedChallenges, setCompletedChallenges] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
@@ -71,13 +171,18 @@ export const useChallengeProgress = () => {
       setCompletedChallenges(prev => [...new Set([...prev, challengeId])]);
       
       // Add to portfolio if submission has content
-      if (submissionText || submissionImages?.length) {
+      if (submissionText || submissionImages?.length || reflection) {
+        const challengeTitle = getChallengeTitle(challengeId);
         await addToPortfolio(
-          `Challenge ${challengeId} Completion`,
+          challengeTitle,
           submissionText || '',
           submissionImages?.[0],
           'challenge',
-          challengeId
+          challengeId,
+          undefined,
+          evidenceType,
+          submissionImages,
+          reflection
         );
       }
 

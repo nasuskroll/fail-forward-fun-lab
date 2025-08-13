@@ -1040,6 +1040,15 @@ export const ChallengesSection = () => {
           }}
         />
       )}
+
+      {/* Peer Gallery Modal */}
+      {selectedChallenge && (
+        <ChallengePeerGallery
+          challenge={selectedChallenge}
+          open={peerGalleryOpen}
+          onOpenChange={setPeerGalleryOpen}
+        />
+      )}
     </div>
   );
 };

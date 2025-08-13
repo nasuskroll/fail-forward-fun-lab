@@ -15,6 +15,9 @@ export interface PortfolioItem {
   is_featured: boolean;
   created_at: string;
   updated_at: string;
+  evidence_type?: string;
+  submission_images?: string[];
+  reflection?: string;
 }
 
 export const usePortfolio = () => {

@@ -99,6 +99,49 @@ export const StudentPortfolio = () => {
                   </div>
                 )}
                 
+                {item.submission_images && item.submission_images.length > 0 && (
+                  <div className="mb-3">
+                    <div className="grid grid-cols-2 gap-1">
+                      {item.submission_images.slice(0, 4).map((imageUrl, index) => {
+                        if (imageUrl.startsWith('data:video')) {
+                          return (
+                            <video 
+                              key={index}
+                              src={imageUrl}
+                              className="w-full h-16 object-cover rounded border"
+                              controls
+                            />
+                          );
+                        }
+                        return (
+                          <img 
+                            key={index}
+                            src={imageUrl} 
+                            alt={`Evidence ${index + 1}`}
+                            className="w-full h-16 object-cover rounded border"
+                          />
+                        );
+                      })}
+                    </div>
+                    {item.submission_images.length > 4 && (
+                      <p className="text-xs text-muted-foreground mt-1">
+                        +{item.submission_images.length - 4} more files
+                      </p>
+                    )}
+                  </div>
+                )}
+                
+                {item.evidence_type && (
+                  <div className="mb-2">
+                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-muted">
+                      {item.evidence_type === 'photo' && '📸 Photo Journal'}
+                      {item.evidence_type === 'video' && '🎥 Video Documentation'}
+                      {item.evidence_type === 'written' && '✍️ Written Journal'}
+                      {item.evidence_type === 'social' && '📱 Social Media Post'}
+                    </span>
+                  </div>
+                )}
+                
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Calendar className="h-4 w-4" />
                   {formatDistanceToNow(new Date(item.created_at), { addSuffix: true })}
@@ -157,6 +200,57 @@ export const StudentPortfolio = () => {
                       alt={selectedItem.title}
                       className="w-full max-h-96 object-contain rounded border"
                     />
+                  </div>
+                )}
+
+                {selectedItem.submission_images && selectedItem.submission_images.length > 0 && (
+                  <div>
+                    <h4 className="font-medium mb-2">Submissions</h4>
+                    <div className="grid grid-cols-2 gap-3">
+                      {selectedItem.submission_images.map((imageUrl, index) => {
+                        if (imageUrl.startsWith('data:video')) {
+                          return (
+                            <video 
+                              key={index}
+                              src={imageUrl}
+                              className="w-full h-32 object-cover rounded border"
+                              controls
+                            />
+                          );
+                        }
+                        return (
+                          <img 
+                            key={index}
+                            src={imageUrl} 
+                            alt={`Evidence ${index + 1}`}
+                            className="w-full h-32 object-cover rounded border"
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {selectedItem.evidence_type && (
+                  <div>
+                    <h4 className="font-medium mb-2">Evidence Type</h4>
+                    <span className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-muted">
+                      {selectedItem.evidence_type === 'photo' && '📸 Photo Journal'}
+                      {selectedItem.evidence_type === 'video' && '🎥 Video Documentation'}
+                      {selectedItem.evidence_type === 'written' && '✍️ Written Journal'}
+                      {selectedItem.evidence_type === 'social' && '📱 Social Media Post'}
+                    </span>
+                  </div>
+                )}
+
+                {selectedItem.reflection && (
+                  <div>
+                    <h4 className="font-medium mb-2">Reflection</h4>
+                    <div className="bg-muted/50 rounded-lg p-4">
+                      <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                        {selectedItem.reflection}
+                      </p>
+                    </div>
                   </div>
                 )}
               </div>

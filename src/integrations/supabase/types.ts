@@ -107,10 +107,13 @@ export type Database = {
           challenge_id: number | null
           created_at: string
           description: string | null
+          evidence_type: string | null
           id: string
           image_url: string | null
           is_featured: boolean | null
           lesson_id: number | null
+          reflection: string | null
+          submission_images: string[] | null
           title: string
           updated_at: string
           user_id: string
@@ -120,10 +123,13 @@ export type Database = {
           challenge_id?: number | null
           created_at?: string
           description?: string | null
+          evidence_type?: string | null
           id?: string
           image_url?: string | null
           is_featured?: boolean | null
           lesson_id?: number | null
+          reflection?: string | null
+          submission_images?: string[] | null
           title: string
           updated_at?: string
           user_id: string
@@ -133,10 +139,13 @@ export type Database = {
           challenge_id?: number | null
           created_at?: string
           description?: string | null
+          evidence_type?: string | null
           id?: string
           image_url?: string | null
           is_featured?: boolean | null
           lesson_id?: number | null
+          reflection?: string | null
+          submission_images?: string[] | null
           title?: string
           updated_at?: string
           user_id?: string
