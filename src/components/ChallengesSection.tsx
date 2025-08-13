@@ -922,37 +922,6 @@ export const ChallengesSection = () => {
         );
       })}
 
-      {/* Encouragement Section */}
-      <div className="text-center bg-gradient-to-r from-primary/10 to-secondary/10 rounded-lg p-8 border border-primary/20">
-        <Trophy className="h-12 w-12 text-primary mx-auto mb-4" />
-        <h3 className="text-xl font-heading font-bold mb-4">
-          🎯 Your Challenge Journey Awaits!
-        </h3>
-        <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
-          Complete the required number of challenges from each category, then choose 2 additional challenges that interest you most. Each challenge builds real entrepreneurial skills through hands-on practice.
-        </p>
-        {totalCompleted === 0 && (
-          <Button 
-            size="lg" 
-            className="hover-lift"
-            onClick={() => navigate('/')}
-          >
-            Complete Mini-Lessons First
-          </Button>
-        )}
-        {totalCompleted > 0 && (
-          <Button 
-            size="lg" 
-            className="hover-lift"
-            onClick={() => {
-              const element = document.getElementById('challenges-section');
-              element?.scrollIntoView({ behavior: 'smooth' });
-            }}
-          >
-            See All Challenges
-          </Button>
-        )}
-      </div>
 
       {/* Challenge Detail Modal */}
       <Dialog open={!!selectedChallenge} onOpenChange={() => setSelectedChallenge(null)}>

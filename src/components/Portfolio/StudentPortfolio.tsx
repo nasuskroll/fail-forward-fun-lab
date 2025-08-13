@@ -11,6 +11,60 @@ import { Folder, Star, Calendar, Trophy, BookOpen, Target, Users, Share, Link, D
 import { formatDistanceToNow } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 
+// Lesson data for getting lesson titles and questions
+const miniLessons = [
+  {
+    id: 1,
+    title: "Sales & ROI Fundamentals",
+    questions: {
+      "roi_definition": "What does ROI (Return on Investment) mean to you in simple terms?",
+      "small_profits": "How can understanding that 'small profits add up' change your business mindset?",
+      "selling_helping": "How does thinking of 'selling as helping' make you feel more confident?",
+      "speed_matters": "Why is speed important in business decisions and customer service?"
+    }
+  },
+  {
+    id: 2,
+    title: "Social Media Marketing",
+    questions: {
+      "emotional_triggers": "What emotional triggers do you see in successful social media posts?",
+      "social_currency": "How can you make your content shareable and give people 'social currency'?",
+      "practical_value": "What practical value can you offer your audience through social media?",
+      "timing_context": "How important is timing and context when posting on social media?"
+    }
+  },
+  {
+    id: 3,
+    title: "Networking & Negotiation",
+    questions: {
+      "people_help": "How does believing 'people want to help' change your approach to networking?",
+      "fear_normal": "What fears do you have about networking, and how can you overcome them?",
+      "specific_requests": "Why are specific requests more effective than vague asks?",
+      "not_now": "How can you view 'no' as 'not now' instead of rejection?"
+    }
+  },
+  {
+    id: 4,
+    title: "Creativity & Problem Solving",
+    questions: {
+      "creative_confidence": "What gives you confidence in your creative abilities?",
+      "problem_solving": "How do you approach complex problems step by step?",
+      "innovation_mindset": "What does innovation mean to you personally?",
+      "creative_process": "What's your personal creative process for generating ideas?"
+    }
+  }
+];
+
+const getLessonTitle = (lessonId: number): string => {
+  const lesson = miniLessons.find(l => l.id === lessonId);
+  return lesson ? lesson.title : `Lesson ${lessonId}`;
+};
+
+const getLessonQuestion = (lessonId: number, questionId: string): string => {
+  const lesson = miniLessons.find(l => l.id === lessonId);
+  return lesson?.questions[questionId as keyof typeof lesson.questions] || `Question: ${questionId}`;
+};
+
 export const StudentPortfolio = () => {
   const { portfolioItems, loading, toggleFeatured } = usePortfolio();
   const { getGroupedReflections, loading: reflectionsLoading } = useLessonReflections();
@@ -263,16 +317,18 @@ export const StudentPortfolio = () => {
                       <CardHeader>
                         <CardTitle className="flex items-center gap-2">
                           <BookOpen className="h-5 w-5 text-primary" />
-                          Lesson {lessonId} Reflections
+                          {getLessonTitle(parseInt(lessonId))}
                         </CardTitle>
                       </CardHeader>
                       <CardContent>
                         <div className="space-y-4">
                           {Object.entries(responses).map(([questionId, response], index) => (
                             <div key={questionId} className="space-y-2">
-                              <div className="flex items-center gap-2">
-                                <span className="text-sm font-medium text-primary">Question {index + 1}:</span>
-                                <Badge variant="outline" className="text-xs">
+                              <div className="space-y-1">
+                                <span className="text-sm font-medium text-primary">
+                                  {getLessonQuestion(parseInt(lessonId), questionId)}
+                                </span>
+                                <Badge variant="outline" className="text-xs ml-2">
                                   {response.length} characters
                                 </Badge>
                               </div>

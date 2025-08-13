@@ -204,7 +204,7 @@ export const ChallengeSubmissionModal = ({
                   {getSelectedEvidenceType()?.value === "photo" && "Upload 3-5 images for your photo journal"}
                   {getSelectedEvidenceType()?.value === "video" && "Upload your video documentation"}
                   {getSelectedEvidenceType()?.value === "written" && "Upload supporting documents if needed"}
-                  {getSelectedEvidenceType()?.value === "social" && "Upload screenshots or media from your social post"}
+                  {getSelectedEvidenceType()?.value === "social" && "Upload multiple photos/videos from your social media post"}
                 </div>
                 <Input
                   id="files"
