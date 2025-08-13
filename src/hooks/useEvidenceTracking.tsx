@@ -6,7 +6,8 @@ export const useEvidenceTracking = () => {
   const [evidenceStats, setEvidenceStats] = useState({
     photo: 0,
     video: 0,
-    written: 0
+    written: 0,
+    social: 0
   });
   const [challengeTypeStats, setChallengeTypeStats] = useState({
     sales: 0,
@@ -40,7 +41,8 @@ export const useEvidenceTracking = () => {
       const evidenceCounts = {
         photo: 0,
         video: 0,
-        written: 0
+        written: 0,
+        social: 0
       };
 
       // Count challenge categories
@@ -86,13 +88,18 @@ export const useEvidenceTracking = () => {
         count: evidenceStats.written,
         required: requiredPerType,
         percentage: Math.min((evidenceStats.written / requiredPerType) * 100, 100)
+      },
+      social: {
+        count: evidenceStats.social,
+        required: requiredPerType,
+        percentage: Math.min((evidenceStats.social / requiredPerType) * 100, 100)
       }
     };
   };
 
   const getCategoryProgress = () => {
     const categoryRequirements = {
-      sales: 4,
+      sales: 3,
       marketing: 5,
       networking: 3,
       creativity: 3

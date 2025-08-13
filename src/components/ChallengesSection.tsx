@@ -1007,27 +1007,17 @@ export const ChallengesSection = () => {
                 {/* Action Buttons */}
                 <div className="flex gap-3 pt-4 border-t">
                   {isChallengeComplete(selectedChallenge.id) ? (
-                    <>
-                      <Button 
-                        className="flex-1"
-                        onClick={() => {
-                          setSelectedChallenge(null);
-                          navigate('/?tab=portfolio');
-                        }}
-                      >
-                        <CheckCircle2 className="h-4 w-4 mr-2" />
-                        View Portfolio
-                      </Button>
-                      <Button 
-                        variant="outline"
-                        onClick={() => {
-                          setPeerGalleryOpen(true);
-                        }}
-                      >
-                        <Users className="h-4 w-4 mr-2" />
-                        View Peers
-                      </Button>
-                    </>
+                    <Button 
+                      className="flex-1"
+                      onClick={() => {
+                        setSelectedChallenge(null);
+                        // Navigate to portfolio tab with URL parameter
+                        window.location.href = '/?tab=portfolio';
+                      }}
+                    >
+                      <CheckCircle2 className="h-4 w-4 mr-2" />
+                      View Portfolio & Peers
+                    </Button>
                   ) : (
                     <Button 
                       className="flex-1"

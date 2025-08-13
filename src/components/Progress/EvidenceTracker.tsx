@@ -22,6 +22,12 @@ const evidenceTypeConfig = {
     icon: FileText,
     color: "text-green-500",
     bgColor: "bg-green-500/20"
+  },
+  social: {
+    label: "Social Media Posts",
+    icon: Camera,
+    color: "text-pink-500",
+    bgColor: "bg-pink-500/20"
   }
 };
 

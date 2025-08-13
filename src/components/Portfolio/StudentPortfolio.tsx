@@ -3,13 +3,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { usePortfolio } from "@/hooks/usePortfolio";
-import { Folder, Star, Calendar, Trophy, BookOpen, Target } from "lucide-react";
+import { ChallengePeerGallery } from "@/components/Challenges/ChallengePeerGallery";
+import { Folder, Star, Calendar, Trophy, BookOpen, Target, Users } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
 export const StudentPortfolio = () => {
   const { portfolioItems, loading, toggleFeatured } = usePortfolio();
   const [selectedItem, setSelectedItem] = useState<any>(null);
+  const [peerGalleryOpen, setPeerGalleryOpen] = useState(false);
+  const [selectedChallenge, setSelectedChallenge] = useState<any>(null);
 
   const getCategoryIcon = (category: string) => {
     switch (category) {
@@ -56,8 +60,21 @@ export const StudentPortfolio = () => {
 
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {portfolioItems.map((item) => {
+      <Tabs defaultValue="my-portfolio" className="w-full">
+        <TabsList className="grid w-full grid-cols-2 max-w-md mx-auto mb-8">
+          <TabsTrigger value="my-portfolio" className="flex items-center gap-2">
+            <Folder className="h-4 w-4" />
+            My Portfolio
+          </TabsTrigger>
+          <TabsTrigger value="peer-gallery" className="flex items-center gap-2">
+            <Users className="h-4 w-4" />
+            Peer Gallery
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="my-portfolio">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {portfolioItems.map((item) => {
           const CategoryIcon = getCategoryIcon(item.category);
           
           return (
@@ -148,9 +165,68 @@ export const StudentPortfolio = () => {
                 </div>
               </CardContent>
             </Card>
-          );
-        })}
-      </div>
+            );
+          })}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="peer-gallery">
+          <div className="text-center mb-8">
+            <h3 className="text-2xl font-bold mb-4">Peer Gallery</h3>
+            <p className="text-muted-foreground">
+              Explore and discuss submissions from other students
+            </p>
+          </div>
+          <div className="space-y-6">
+            {/* Group portfolio items by challenge */}
+            {Object.entries(
+              portfolioItems.reduce((acc, item) => {
+                if (item.challenge_id) {
+                  const key = `challenge-${item.challenge_id}`;
+                  if (!acc[key]) acc[key] = [];
+                  acc[key].push(item);
+                }
+                return acc;
+              }, {} as Record<string, any[]>)
+            ).map(([challengeKey, items]) => {
+              const firstItem = items[0];
+              return (
+                <Card key={challengeKey} className="cursor-pointer hover:shadow-lg" 
+                      onClick={() => {
+                        setSelectedChallenge({ id: firstItem.challenge_id, title: firstItem.title });
+                        setPeerGalleryOpen(true);
+                      }}>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Users className="h-5 w-5" />
+                      {firstItem.title} - Community Gallery
+                    </CardTitle>
+                    <p className="text-sm text-muted-foreground">
+                      View and discuss submissions from other students
+                    </p>
+                  </CardHeader>
+                  <CardContent>
+                    <Button variant="outline" className="w-full">
+                      <Users className="h-4 w-4 mr-2" />
+                      View Peer Submissions
+                    </Button>
+                  </CardContent>
+                </Card>
+              );
+            })}
+            
+            {portfolioItems.filter(item => item.challenge_id).length === 0 && (
+              <div className="text-center py-12">
+                <Users className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                <h3 className="text-lg font-semibold mb-2">No Challenge Submissions Yet</h3>
+                <p className="text-muted-foreground">
+                  Complete some challenges to access the peer gallery!
+                </p>
+              </div>
+            )}
+          </div>
+        </TabsContent>
+      </Tabs>
 
       {/* Portfolio Item Detail Modal */}
       <Dialog open={!!selectedItem} onOpenChange={() => setSelectedItem(null)}>
@@ -258,6 +334,15 @@ export const StudentPortfolio = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Peer Gallery Modal */}
+      {selectedChallenge && (
+        <ChallengePeerGallery
+          challenge={selectedChallenge}
+          open={peerGalleryOpen}
+          onOpenChange={setPeerGalleryOpen}
+        />
+      )}
     </>
   );
 };

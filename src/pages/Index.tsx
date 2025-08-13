@@ -33,7 +33,10 @@ const Index = () => {
   const { user } = useAuth();
   const { completedLessons, loading: lessonsLoading } = useLessonProgress();
   const { completedChallenges, loading: challengesLoading } = useChallengeProgress();
-  const [activeTab, setActiveTab] = useState("lessons");
+  const [activeTab, setActiveTab] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('tab') || 'lessons';
+  });
   const [userRole, setUserRole] = useState<string>('student');
 
   useEffect(() => {
