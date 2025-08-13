@@ -631,15 +631,15 @@ export const ChallengesSection = () => {
     selectedQuestions: [] as number[]
   });
   
-  // Calculate unlocked challenges per category
+  // Calculate completion stats per category
   const getCategoryStats = (categoryKey: string) => {
     const category = challengeCategories[categoryKey as keyof typeof challengeCategories];
-    const unlockedChallenges = category.challenges.filter(challenge => 
-      challenge.requiredLessons.every(lessonId => completedLessons.includes(lessonId))
-    );
+    const completedCount = category.challenges.filter(challenge => 
+      isChallengeComplete(challenge.id)
+    ).length;
     return {
       total: category.challenges.length,
-      unlocked: unlockedChallenges.length,
+      completed: completedCount,
       required: category.required,
       category
     };
@@ -652,8 +652,12 @@ export const ChallengesSection = () => {
   }));
 
   const totalChallenges = categoryStats.reduce((acc, stat) => acc + stat.total, 0);
-  const totalUnlocked = categoryStats.reduce((acc, stat) => acc + stat.unlocked, 0);
+  const totalCompleted = categoryStats.reduce((acc, stat) => acc + stat.completed, 0);
   const totalRequired = categoryStats.reduce((acc, stat) => acc + stat.required, 0) + 5; // +5 for free choice
+  
+  // Calculate free choice progress (challenges completed beyond category requirements)
+  const categoryMinimumsMet = categoryStats.reduce((sum, stat) => sum + Math.min(stat.completed, stat.required), 0);
+  const freeChoiceCompleted = Math.max(0, completedChallenges.length - categoryMinimumsMet);
 
   const getChallengeCategory = (challengeId: number) => {
     for (const [categoryKey, category] of Object.entries(challengeCategories)) {
@@ -711,7 +715,7 @@ export const ChallengesSection = () => {
           <h2 className="text-3xl font-heading font-bold">Entrepreneurial Challenges</h2>
         </div>
         <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
-          Choose challenges to complete from each category, then explore additional challenges freely. You need to complete a minimum from each category plus 2 free choice challenges.
+          Choose challenges to complete from each category, then explore additional challenges freely. You need to complete a minimum from each category, then 5 of your choice.
         </p>
         
          {/* Overall Progress */}
@@ -740,11 +744,11 @@ export const ChallengesSection = () => {
                 <div className="flex-1">
                   <h4 className="font-semibold text-sm">{stat.category.title}</h4>
                   <p className="text-xs text-muted-foreground">
-                    Need {stat.required} • {stat.unlocked}/{stat.total} unlocked
+                    {stat.completed}/{stat.required}
                   </p>
                 </div>
               </div>
-              <Progress value={(stat.unlocked / stat.total) * 100} className="h-2" />
+              <Progress value={(stat.completed / stat.required) * 100} className="h-2" />
             </div>
           );
         })}
@@ -758,11 +762,11 @@ export const ChallengesSection = () => {
             <div className="flex-1">
               <h4 className="font-semibold text-sm">Free Choice</h4>
               <p className="text-xs text-muted-foreground">
-                Complete 5 additional challenges from any category
+                {freeChoiceCompleted}/5
               </p>
             </div>
           </div>
-          <Progress value={0} className="h-2" />
+          <Progress value={(freeChoiceCompleted / 5) * 100} className="h-2" />
         </div>
       </div>
 
@@ -927,7 +931,7 @@ export const ChallengesSection = () => {
         <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
           Complete the required number of challenges from each category, then choose 2 additional challenges that interest you most. Each challenge builds real entrepreneurial skills through hands-on practice.
         </p>
-        {totalUnlocked === 0 && (
+        {totalCompleted === 0 && (
           <Button 
             size="lg" 
             className="hover-lift"
@@ -936,7 +940,7 @@ export const ChallengesSection = () => {
             Complete Mini-Lessons First
           </Button>
         )}
-        {totalUnlocked > 0 && (
+        {totalCompleted > 0 && (
           <Button 
             size="lg" 
             className="hover-lift"
