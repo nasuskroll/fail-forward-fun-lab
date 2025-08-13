@@ -16,9 +16,13 @@
     --secondary-glow: 220 85% 67%; /* Lighter blue */
     --secondary-foreground: 0 0% 100%;
 
-    --success: 142 76% 36%;       /* Achievement green */
+    --success: 142 76% 36%;       /* Starting state green */
     --success-glow: 142 76% 46%;  /* Lighter green */
     --success-foreground: 0 0% 100%;
+    
+    --completed: 0 84% 60%;        /* Completed state red */
+    --completed-glow: 0 84% 70%;   /* Lighter red */
+    --completed-foreground: 0 0% 100%;
 
     --warning: 38 92% 50%;        /* Challenge yellow */
     --warning-foreground: 0 0% 100%;
@@ -152,6 +156,11 @@
   .btn-success {
     @apply bg-success text-success-foreground hover:bg-success/90;
     background: var(--gradient-success);
+  }
+
+  .btn-completed {
+    @apply bg-completed text-completed-foreground hover:bg-completed/90;
+    background: linear-gradient(135deg, hsl(var(--completed)), hsl(var(--completed-glow)));
   }
 
   .btn-celebration {

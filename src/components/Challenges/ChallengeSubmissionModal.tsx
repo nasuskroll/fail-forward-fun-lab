@@ -163,7 +163,7 @@ export const ChallengeSubmissionModal = ({
 
           <div className="space-y-4">
             <div>
-              <Label htmlFor="evidenceType">Submission Type *</Label>
+              <Label htmlFor="evidenceType">Primary Submission Type *</Label>
               <Select value={evidenceType} onValueChange={setEvidenceType}>
                 <SelectTrigger>
                   <SelectValue placeholder="How will you document this challenge?" />
@@ -182,6 +182,9 @@ export const ChallengeSubmissionModal = ({
                   })}
                 </SelectContent>
               </Select>
+              <p className="text-sm text-muted-foreground mt-1">
+                You can upload multiple types of evidence (photos, videos, documents) regardless of your primary submission type.
+              </p>
             </div>
 
             <div>
@@ -198,18 +201,15 @@ export const ChallengeSubmissionModal = ({
             {evidenceType && (
               <div>
                 <Label htmlFor="files">
-                  Upload Files {getSelectedEvidenceType()?.fileRequirement === "required" ? "*" : "(optional)"}
+                  Upload Evidence Files {getSelectedEvidenceType()?.fileRequirement === "required" ? "*" : "(optional)"}
                 </Label>
                 <div className="text-sm text-muted-foreground mb-2">
-                  {getSelectedEvidenceType()?.value === "photo" && "Upload 3-5 images for your photo journal"}
-                  {getSelectedEvidenceType()?.value === "video" && "Upload your video documentation"}
-                  {getSelectedEvidenceType()?.value === "written" && "Upload supporting documents if needed"}
-                  {getSelectedEvidenceType()?.value === "social" && "Upload multiple photos/videos from your social media post"}
+                  Upload any combination of photos, videos, or documents to support your submission. All file types are welcome!
                 </div>
                 <Input
                   id="files"
                   type="file"
-                  accept={getSelectedEvidenceType()?.acceptedFiles}
+                  accept="image/*,video/*,.pdf,.doc,.docx,.txt"
                   multiple
                   onChange={handleFileUpload}
                   className="cursor-pointer"

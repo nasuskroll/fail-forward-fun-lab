@@ -163,17 +163,17 @@ export const MiniLessonsSection = ({ onViewChallenges }: MiniLessonsSectionProps
               key={lesson.id} 
               className={`relative overflow-hidden hover-lift cursor-pointer transition-all duration-300 ${
                 isCompleted 
-                  ? 'border-success/50 bg-success/5' 
+                  ? 'border-completed/50 bg-completed/5' 
                   : isLocked 
                     ? 'border-border/30 bg-muted/20' 
-                    : 'border-border/50 hover:border-primary/50'
+                    : 'border-success/50 bg-success/5 hover:border-success/50'
               }`}
               onClick={() => !isLocked && handleLessonClick(lesson.id)}
             >
               {isCompleted && (
                 <div className="absolute top-4 right-4">
-                  <div className="p-1 rounded-full bg-success">
-                    <CheckCircle className="h-4 w-4 text-success-foreground" />
+                  <div className="p-1 rounded-full bg-completed">
+                    <CheckCircle className="h-4 w-4 text-completed-foreground" />
                   </div>
                 </div>
               )}
@@ -236,7 +236,7 @@ export const MiniLessonsSection = ({ onViewChallenges }: MiniLessonsSectionProps
                   {/* Action Button */}
                   <Button 
                     className="w-full" 
-                    variant={isCompleted ? "outline" : "default"}
+                    variant={isCompleted ? "completed" : "success"}
                     disabled={isLocked}
                     size="sm"
                     onClick={(e) => {
