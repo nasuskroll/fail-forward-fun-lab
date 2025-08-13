@@ -323,16 +323,18 @@ export const StudentPortfolio = () => {
                       <CardContent>
                         <div className="space-y-4">
                           {Object.entries(responses).map(([questionId, response], index) => (
-                            <div key={questionId} className="space-y-2">
-                              <div className="space-y-1">
-                                <span className="text-sm font-medium text-primary">
+                            <div key={questionId} className="space-y-3">
+                              <div className="bg-primary/5 rounded-lg p-3 border-l-4 border-primary">
+                                <h5 className="text-sm font-medium text-primary mb-1">Question:</h5>
+                                <p className="text-sm text-foreground">
                                   {getLessonQuestion(parseInt(lessonId), questionId)}
-                                </span>
-                                <Badge variant="outline" className="text-xs ml-2">
+                                </p>
+                                <Badge variant="outline" className="text-xs mt-2">
                                   {response.length} characters
                                 </Badge>
                               </div>
                               <div className="bg-muted/50 rounded-lg p-3">
+                                <h5 className="text-sm font-medium mb-2">Your Response:</h5>
                                 <p className="text-sm whitespace-pre-wrap">{response}</p>
                               </div>
                             </div>
