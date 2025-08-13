@@ -617,7 +617,7 @@ const reflectionQuestions = [
 
 export const ChallengesSection = () => {
   const { user } = useAuth();
-  const { isChallengeComplete } = useChallengeProgress();
+  const { isChallengeComplete, completedChallenges } = useChallengeProgress();
   const navigate = useNavigate();
   const { completedLessons, loading } = useLessonProgress();
   const [selectedChallenge, setSelectedChallenge] = useState<any>(null);
@@ -714,17 +714,17 @@ export const ChallengesSection = () => {
           Choose challenges to complete from each category, then explore additional challenges freely. You need to complete a minimum from each category plus 2 free choice challenges.
         </p>
         
-        {/* Overall Progress */}
-        <div className="bg-card rounded-lg p-6 border border-border/50 max-w-md mx-auto">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold">Total Progress</h3>
-            <span className="text-sm text-muted-foreground">{totalUnlocked}/{totalChallenges} unlocked</span>
-          </div>
-          <Progress value={(totalUnlocked / totalChallenges) * 100} className="h-3 mb-2" />
-          <p className="text-sm text-muted-foreground">
-            Complete lessons to unlock more challenges
-          </p>
-        </div>
+         {/* Overall Progress */}
+         <div className="bg-card rounded-lg p-6 border border-border/50 max-w-md mx-auto">
+           <div className="flex items-center justify-between mb-4">
+             <h3 className="text-lg font-semibold">Total Progress</h3>
+             <span className="text-2xl font-bold text-primary">{completedChallenges.length}/20</span>
+           </div>
+           <Progress value={(completedChallenges.length / 20) * 100} className="h-3 mb-2" />
+           <p className="text-sm text-muted-foreground">
+             {completedChallenges.length} of 20 challenges completed
+           </p>
+         </div>
       </div>
 
       {/* Category Progress Bars */}

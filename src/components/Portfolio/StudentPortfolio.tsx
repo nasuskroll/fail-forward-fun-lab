@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { usePortfolio } from "@/hooks/usePortfolio";
+import { useLessonReflections } from "@/hooks/useLessonReflections";
 import { ChallengePeerGallery } from "@/components/Challenges/ChallengePeerGallery";
 import { Folder, Star, Calendar, Trophy, BookOpen, Target, Users, Share, Link, Download } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
@@ -12,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 
 export const StudentPortfolio = () => {
   const { portfolioItems, loading, toggleFeatured } = usePortfolio();
+  const { getGroupedReflections, loading: reflectionsLoading } = useLessonReflections();
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [peerGalleryOpen, setPeerGalleryOpen] = useState(false);
   const [selectedChallenge, setSelectedChallenge] = useState<any>(null);
@@ -65,10 +67,14 @@ export const StudentPortfolio = () => {
   return (
     <>
       <Tabs defaultValue="my-portfolio" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 max-w-md mx-auto mb-8">
+        <TabsList className="grid w-full grid-cols-3 max-w-lg mx-auto mb-8">
           <TabsTrigger value="my-portfolio" className="flex items-center gap-2">
             <Folder className="h-4 w-4" />
-            My Portfolio
+            Portfolio
+          </TabsTrigger>
+          <TabsTrigger value="reflections" className="flex items-center gap-2">
+            <BookOpen className="h-4 w-4" />
+            Reflections
           </TabsTrigger>
           <TabsTrigger value="peer-gallery" className="flex items-center gap-2">
             <Users className="h-4 w-4" />
@@ -197,6 +203,14 @@ export const StudentPortfolio = () => {
                   </div>
                 )}
                 
+                {item.reflection && (
+                  <div className="mb-3">
+                    <p className="text-sm text-muted-foreground line-clamp-2">
+                      <span className="font-medium">Reflection:</span> {item.reflection}
+                    </p>
+                  </div>
+                )}
+                
                 {item.evidence_type && (
                   <div className="mb-2">
                     <span className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-muted">
@@ -217,6 +231,64 @@ export const StudentPortfolio = () => {
             );
           })}
           </div>
+        </TabsContent>
+
+        <TabsContent value="reflections">
+          <div className="text-center mb-8">
+            <h3 className="text-2xl font-bold mb-4">Mini Lesson Reflections</h3>
+            <p className="text-muted-foreground">
+              Review your thoughtful responses from completed mini lessons
+            </p>
+          </div>
+          
+          {reflectionsLoading ? (
+            <div className="text-center p-8">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+              <p>Loading your reflections...</p>
+            </div>
+          ) : (
+            <>
+              {Object.entries(getGroupedReflections()).length === 0 ? (
+                <div className="text-center py-12">
+                  <BookOpen className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                  <h3 className="text-lg font-semibold mb-2">No Reflections Yet</h3>
+                  <p className="text-muted-foreground">
+                    Complete mini lessons to see your reflection responses here!
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-6">
+                  {Object.entries(getGroupedReflections()).map(([lessonId, responses]) => (
+                    <Card key={lessonId}>
+                      <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                          <BookOpen className="h-5 w-5 text-primary" />
+                          Lesson {lessonId} Reflections
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-4">
+                          {Object.entries(responses).map(([questionId, response], index) => (
+                            <div key={questionId} className="space-y-2">
+                              <div className="flex items-center gap-2">
+                                <span className="text-sm font-medium text-primary">Question {index + 1}:</span>
+                                <Badge variant="outline" className="text-xs">
+                                  {response.length} characters
+                                </Badge>
+                              </div>
+                              <div className="bg-muted/50 rounded-lg p-3">
+                                <p className="text-sm whitespace-pre-wrap">{response}</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
         </TabsContent>
 
         <TabsContent value="peer-gallery">
@@ -330,15 +402,15 @@ export const StudentPortfolio = () => {
 
                 {selectedItem.submission_images && selectedItem.submission_images.length > 0 && (
                   <div>
-                    <h4 className="font-medium mb-2">Submissions</h4>
-                    <div className="grid grid-cols-2 gap-3">
+                    <h4 className="font-medium mb-2">Evidence Submissions</h4>
+                    <div className="grid grid-cols-1 gap-3">
                       {selectedItem.submission_images.map((imageUrl, index) => {
                         if (imageUrl.startsWith('data:video')) {
                           return (
                             <video 
                               key={index}
                               src={imageUrl}
-                              className="w-full h-32 object-cover rounded border"
+                              className="w-full max-h-96 object-contain rounded border"
                               controls
                             />
                           );
@@ -348,7 +420,7 @@ export const StudentPortfolio = () => {
                             key={index}
                             src={imageUrl} 
                             alt={`Evidence ${index + 1}`}
-                            className="w-full h-32 object-cover rounded border"
+                            className="w-full max-h-96 object-contain rounded border"
                           />
                         );
                       })}
