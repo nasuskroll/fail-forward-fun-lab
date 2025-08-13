@@ -1006,13 +1006,37 @@ export const ChallengesSection = () => {
 
                 {/* Action Buttons */}
                 <div className="flex gap-3 pt-4 border-t">
-                  <Button 
-                    className="flex-1"
-                    onClick={() => setSubmissionModalOpen(true)}
-                  >
-                    <Upload className="h-4 w-4 mr-2" />
-                    Submit Challenge
-                  </Button>
+                  {isChallengeComplete(selectedChallenge.id) ? (
+                    <>
+                      <Button 
+                        className="flex-1"
+                        onClick={() => {
+                          setSelectedChallenge(null);
+                          navigate('/?tab=portfolio');
+                        }}
+                      >
+                        <CheckCircle2 className="h-4 w-4 mr-2" />
+                        View Portfolio
+                      </Button>
+                      <Button 
+                        variant="outline"
+                        onClick={() => {
+                          setPeerGalleryOpen(true);
+                        }}
+                      >
+                        <Users className="h-4 w-4 mr-2" />
+                        View Peers
+                      </Button>
+                    </>
+                  ) : (
+                    <Button 
+                      className="flex-1"
+                      onClick={() => setSubmissionModalOpen(true)}
+                    >
+                      <Upload className="h-4 w-4 mr-2" />
+                      Submit Challenge
+                    </Button>
+                  )}
                   <Button 
                     variant="outline"
                     onClick={() => setSelectedChallenge(null)}
