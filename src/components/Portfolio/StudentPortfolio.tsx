@@ -6,14 +6,18 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { usePortfolio } from "@/hooks/usePortfolio";
 import { ChallengePeerGallery } from "@/components/Challenges/ChallengePeerGallery";
-import { Folder, Star, Calendar, Trophy, BookOpen, Target, Users } from "lucide-react";
+import { Folder, Star, Calendar, Trophy, BookOpen, Target, Users, Share, Link, Download } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { useToast } from "@/hooks/use-toast";
 
 export const StudentPortfolio = () => {
   const { portfolioItems, loading, toggleFeatured } = usePortfolio();
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [peerGalleryOpen, setPeerGalleryOpen] = useState(false);
   const [selectedChallenge, setSelectedChallenge] = useState<any>(null);
+  const { toast } = useToast();
+
+  const isPortfolioComplete = portfolioItems.length >= 20;
 
   const getCategoryIcon = (category: string) => {
     switch (category) {
@@ -73,6 +77,51 @@ export const StudentPortfolio = () => {
         </TabsList>
 
         <TabsContent value="my-portfolio">
+          {isPortfolioComplete && (
+            <div className="mb-8 p-6 bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-lg">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-bold text-green-800 mb-2">🎉 Portfolio Complete!</h3>
+                  <p className="text-green-700">
+                    You've completed all 20 challenges! Your portfolio is ready to share with colleges and employers.
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <Button 
+                    variant="outline"
+                    onClick={() => {
+                      const portfolioUrl = `${window.location.origin}/?tab=portfolio&share=${btoa('portfolio-complete')}`;
+                      navigator.clipboard.writeText(portfolioUrl);
+                      toast({
+                        title: "Portfolio link copied!",
+                        description: "Share this link with colleges and employers.",
+                      });
+                    }}
+                  >
+                    <Link className="h-4 w-4 mr-2" />
+                    Copy Link
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      const portfolioData = JSON.stringify(portfolioItems, null, 2);
+                      const blob = new Blob([portfolioData], { type: 'application/json' });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = 'portfolio-export.json';
+                      document.body.appendChild(a);
+                      a.click();
+                      document.body.removeChild(a);
+                      URL.revokeObjectURL(url);
+                    }}
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    Export
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {portfolioItems.map((item) => {
           const CategoryIcon = getCategoryIcon(item.category);

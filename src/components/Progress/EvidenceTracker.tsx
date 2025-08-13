@@ -28,6 +28,12 @@ const evidenceTypeConfig = {
     icon: Camera,
     color: "text-pink-500",
     bgColor: "bg-pink-500/20"
+  },
+  free: {
+    label: "Free Choice",
+    icon: FileText,
+    color: "text-orange-500",
+    bgColor: "bg-orange-500/20"
   }
 };
 

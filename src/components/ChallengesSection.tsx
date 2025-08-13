@@ -872,8 +872,8 @@ export const ChallengesSection = () => {
         {/* Action Button */}
                         <div className="flex gap-2">
                           <Button 
-                            className="flex-1" 
-                            variant={locked ? "outline" : "default"}
+                            className={`flex-1 ${isChallengeComplete(challenge.id) ? 'bg-green-600 hover:bg-green-700 text-white border-green-600' : ''}`}
+                            variant={locked ? "outline" : isChallengeComplete(challenge.id) ? "secondary" : "default"}
                             disabled={locked}
                             size="sm"
                             onClick={() => !locked && setSelectedChallenge(challenge)}

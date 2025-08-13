@@ -7,7 +7,8 @@ export const useEvidenceTracking = () => {
     photo: 0,
     video: 0,
     written: 0,
-    social: 0
+    social: 0,
+    free: 0
   });
   const [challengeTypeStats, setChallengeTypeStats] = useState({
     sales: 0,
@@ -42,7 +43,8 @@ export const useEvidenceTracking = () => {
         photo: 0,
         video: 0,
         written: 0,
-        social: 0
+        social: 0,
+        free: 0
       };
 
       // Count challenge categories
@@ -73,6 +75,7 @@ export const useEvidenceTracking = () => {
 
   const getEvidenceProgress = () => {
     const requiredPerType = 3;
+    const freeChoiceRequired = 8;
     return {
       photo: {
         count: evidenceStats.photo,
@@ -93,6 +96,11 @@ export const useEvidenceTracking = () => {
         count: evidenceStats.social,
         required: requiredPerType,
         percentage: Math.min((evidenceStats.social / requiredPerType) * 100, 100)
+      },
+      free: {
+        count: evidenceStats.free,
+        required: freeChoiceRequired,
+        percentage: Math.min((evidenceStats.free / freeChoiceRequired) * 100, 100)
       }
     };
   };
