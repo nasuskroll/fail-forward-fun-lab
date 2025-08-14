@@ -229,7 +229,7 @@ export const StudentPortfolio = () => {
                   <div className="mb-3">
                     <div className="grid grid-cols-2 gap-1">
                       {item.submission_images.slice(0, 4).map((imageUrl, index) => {
-                        if (imageUrl.startsWith('data:video')) {
+                        if (imageUrl.startsWith('data:video') || imageUrl.includes('video') || item.evidence_type === 'video') {
                           return (
                             <video 
                               key={index}
@@ -409,7 +409,7 @@ export const StudentPortfolio = () => {
 
       {/* Portfolio Item Detail Modal */}
       <Dialog open={!!selectedItem} onOpenChange={() => setSelectedItem(null)}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           {selectedItem && (
             <>
               <DialogHeader>
@@ -463,7 +463,7 @@ export const StudentPortfolio = () => {
                     <h4 className="font-medium mb-2">Evidence Submissions</h4>
                     <div className="grid grid-cols-1 gap-3">
                       {selectedItem.submission_images.map((imageUrl, index) => {
-                        if (imageUrl.startsWith('data:video')) {
+                        if (imageUrl.startsWith('data:video') || imageUrl.includes('video') || selectedItem.evidence_type === 'video') {
                           return (
                             <video 
                               key={index}
