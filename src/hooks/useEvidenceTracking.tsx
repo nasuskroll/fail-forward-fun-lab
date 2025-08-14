@@ -28,15 +28,32 @@ export const useEvidenceTracking = () => {
   }, [user]);
 
   const fetchEvidenceStats = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('challenge_completions')
-        .select('evidence_type, challenge_category')
-        .eq('user_id', user?.id)
-        .not('evidence_type', 'is', null)
-        .not('challenge_category', 'is', null);
+    const retryOperation = async (operation: () => Promise<any>, maxRetries = 3) => {
+      for (let i = 0; i < maxRetries; i++) {
+        try {
+          return await operation();
+        } catch (error: any) {
+          if (i === maxRetries - 1 || !error.code || error.code !== '57014') {
+            throw error;
+          }
+          // Wait before retry
+          await new Promise(resolve => setTimeout(resolve, 1000 * (i + 1)));
+        }
+      }
+    };
 
-      if (error) throw error;
+    try {
+      const data = await retryOperation(async () => {
+        const { data, error } = await supabase
+          .from('challenge_completions')
+          .select('evidence_type, challenge_category')
+          .eq('user_id', user?.id)
+          .not('evidence_type', 'is', null)
+          .not('challenge_category', 'is', null);
+
+        if (error) throw error;
+        return data;
+      });
 
       // Count evidence types
       const evidenceCounts = {

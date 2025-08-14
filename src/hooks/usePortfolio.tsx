@@ -35,20 +35,36 @@ export const usePortfolio = () => {
   }, [user]);
 
   const fetchPortfolioItems = async (userId?: string) => {
-    try {
-      let query = supabase.from('portfolios').select('*');
-      
-      if (userId) {
-        query = query.eq('user_id', userId);
-      } else if (user) {
-        query = query.eq('user_id', user.id);
+    const retryOperation = async (operation: () => Promise<any>, maxRetries = 3) => {
+      for (let i = 0; i < maxRetries; i++) {
+        try {
+          return await operation();
+        } catch (error: any) {
+          if (i === maxRetries - 1 || !error.code || error.code !== '57014') {
+            throw error;
+          }
+          // Wait before retry
+          await new Promise(resolve => setTimeout(resolve, 1000 * (i + 1)));
+        }
       }
-      
-      const { data, error } = await query.order('created_at', { ascending: false });
+    };
 
-      if (error) throw error;
+    try {
+      const result = await retryOperation(async () => {
+        let query = supabase.from('portfolios').select('*');
+        
+        if (userId) {
+          query = query.eq('user_id', userId);
+        } else if (user) {
+          query = query.eq('user_id', user.id);
+        }
+        
+        const { data, error } = await query.order('created_at', { ascending: false });
+        if (error) throw error;
+        return data;
+      });
 
-      setPortfolioItems(data || []);
+      setPortfolioItems(result || []);
     } catch (error) {
       console.error('Error fetching portfolio items:', error);
     } finally {

@@ -122,13 +122,30 @@ export const useChallengeProgress = () => {
   }, [user]);
 
   const fetchCompletedChallenges = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('challenge_completions')
-        .select('challenge_id')
-        .eq('user_id', user?.id);
+    const retryOperation = async (operation: () => Promise<any>, maxRetries = 3) => {
+      for (let i = 0; i < maxRetries; i++) {
+        try {
+          return await operation();
+        } catch (error: any) {
+          if (i === maxRetries - 1 || !error.code || error.code !== '57014') {
+            throw error;
+          }
+          // Wait before retry
+          await new Promise(resolve => setTimeout(resolve, 1000 * (i + 1)));
+        }
+      }
+    };
 
-      if (error) throw error;
+    try {
+      const data = await retryOperation(async () => {
+        const { data, error } = await supabase
+          .from('challenge_completions')
+          .select('challenge_id')
+          .eq('user_id', user?.id);
+
+        if (error) throw error;
+        return data;
+      });
 
       setCompletedChallenges(data?.map(item => item.challenge_id) || []);
     } catch (error) {
@@ -159,19 +176,36 @@ export const useChallengeProgress = () => {
     triggerCelebration(challengeId);
 
     try {
-      const { error } = await supabase
-        .from('challenge_completions')
-        .upsert({
-          user_id: user.id,
-          challenge_id: challengeId,
-          submission_text: submissionText,
-          submission_images: submissionImages,
-          reflection: reflection,
-          evidence_type: evidenceType,
-          challenge_category: challengeCategory,
-        });
+      // Retry logic for database operations
+      const retryOperation = async (operation: () => Promise<any>, maxRetries = 3) => {
+        for (let i = 0; i < maxRetries; i++) {
+          try {
+            return await operation();
+          } catch (error: any) {
+            if (i === maxRetries - 1 || !error.code || error.code !== '57014') {
+              throw error;
+            }
+            // Wait before retry
+            await new Promise(resolve => setTimeout(resolve, 1000 * (i + 1)));
+          }
+        }
+      };
 
-      if (error) throw error;
+      // Save challenge completion with retry
+      await retryOperation(async () => {
+        const { error } = await supabase
+          .from('challenge_completions')
+          .upsert({
+            user_id: user.id,
+            challenge_id: challengeId,
+            submission_text: submissionText,
+            submission_images: submissionImages,
+            reflection: reflection,
+            evidence_type: evidenceType,
+            challenge_category: challengeCategory,
+          });
+        if (error) throw error;
+      });
 
       setCompletedChallenges(prev => [...new Set([...prev, challengeId])]);
       
@@ -179,17 +213,19 @@ export const useChallengeProgress = () => {
       if (submissionText || submissionImages?.length || reflection) {
         const challengeTitle = getChallengeTitle(challengeId);
         try {
-          await addToPortfolio(
-            challengeTitle,
-            submissionText || '',
-            submissionImages?.[0],
-            'challenge',
-            challengeId,
-            undefined,
-            evidenceType,
-            submissionImages,
-            reflection
-          );
+          await retryOperation(async () => {
+            return await addToPortfolio(
+              challengeTitle,
+              submissionText || '',
+              submissionImages?.[0],
+              'challenge',
+              challengeId,
+              undefined,
+              evidenceType,
+              submissionImages,
+              reflection
+            );
+          });
         } catch (portfolioError) {
           console.error('Portfolio save failed, but challenge completion succeeded:', portfolioError);
         }
