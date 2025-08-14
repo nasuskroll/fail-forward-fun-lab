@@ -155,6 +155,9 @@ export const useChallengeProgress = () => {
       return false;
     }
 
+    // Trigger celebration immediately for better UX
+    triggerCelebration(challengeId);
+
     try {
       const { error } = await supabase
         .from('challenge_completions')
@@ -175,25 +178,26 @@ export const useChallengeProgress = () => {
       // Add to portfolio if submission has content
       if (submissionText || submissionImages?.length || reflection) {
         const challengeTitle = getChallengeTitle(challengeId);
-        await addToPortfolio(
-          challengeTitle,
-          submissionText || '',
-          submissionImages?.[0],
-          'challenge',
-          challengeId,
-          undefined,
-          evidenceType,
-          submissionImages,
-          reflection
-        );
+        try {
+          await addToPortfolio(
+            challengeTitle,
+            submissionText || '',
+            submissionImages?.[0],
+            'challenge',
+            challengeId,
+            undefined,
+            evidenceType,
+            submissionImages,
+            reflection
+          );
+        } catch (portfolioError) {
+          console.error('Portfolio save failed, but challenge completion succeeded:', portfolioError);
+        }
       }
-
-      // Trigger themed celebration
-      triggerCelebration(challengeId);
 
       toast({
         title: "Challenge Complete! 🎉",
-        description: "Your submission has been saved and added to your portfolio!",
+        description: "Your submission has been saved!",
       });
       
       return true;
