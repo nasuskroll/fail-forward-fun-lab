@@ -43,11 +43,6 @@ export default {
 					foreground: 'hsl(var(--success-foreground))',
 					glow: 'hsl(var(--success-glow))'
 				},
-				completed: {
-					DEFAULT: 'hsl(var(--completed))',
-					foreground: 'hsl(var(--completed-foreground))',
-					glow: 'hsl(var(--completed-glow))'
-				},
 				warning: {
 					DEFAULT: 'hsl(var(--warning))',
 					foreground: 'hsl(var(--warning-foreground))'
