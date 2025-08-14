@@ -99,11 +99,37 @@ export default {
 					to: {
 						height: '0'
 					}
+				},
+				'confetti-fall': {
+					'0%': { 
+						opacity: '1',
+						transform: 'translateY(-100px) rotate(0deg)'
+					},
+					'100%': { 
+						opacity: '0',
+						transform: 'translateY(100vh) rotate(360deg)'
+					}
+				},
+				'celebration-burst': {
+					'0%': { 
+						transform: 'scale(0) rotate(0deg)',
+						opacity: '0'
+					},
+					'50%': { 
+						transform: 'scale(1.2) rotate(180deg)',
+						opacity: '1'
+					},
+					'100%': { 
+						transform: 'scale(1) rotate(360deg)',
+						opacity: '1'
+					}
 				}
 			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
-				'accordion-up': 'accordion-up 0.2s ease-out'
+				'accordion-up': 'accordion-up 0.2s ease-out',
+				'confetti-fall': 'confetti-fall 3s linear forwards',
+				'celebration-burst': 'celebration-burst 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55)'
 			}
 		}
 	},

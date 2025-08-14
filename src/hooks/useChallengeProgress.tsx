@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { usePortfolio } from '@/hooks/usePortfolio';
+import { useCelebration } from '@/hooks/useCelebration';
 
 // Import challenge data to get titles
 const challengeCategories = {
@@ -110,6 +111,7 @@ export const useChallengeProgress = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const { addToPortfolio } = usePortfolio();
+  const { triggerCelebration } = useCelebration();
 
   useEffect(() => {
     if (user) {
@@ -185,6 +187,9 @@ export const useChallengeProgress = () => {
           reflection
         );
       }
+
+      // Trigger themed celebration
+      triggerCelebration(challengeId);
 
       toast({
         title: "Challenge Complete! 🎉",

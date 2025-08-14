@@ -1,7 +1,11 @@
+import React from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Trophy, Star, Zap, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ConfettiSystem } from "@/components/Celebrations/ConfettiSystem";
+import { SoundEffects } from "@/components/Celebrations/SoundEffects";
+import { useCelebration } from "@/hooks/useCelebration";
 
 interface CelebrationModalProps {
   isOpen: boolean;
@@ -15,6 +19,7 @@ interface CelebrationModalProps {
   };
   xpEarned?: number;
   className?: string;
+  challengeId?: number; // Add challenge ID for themed celebrations
 }
 
 export const CelebrationModal = ({
@@ -24,13 +29,42 @@ export const CelebrationModal = ({
   description,
   badge,
   xpEarned,
-  className
+  className,
+  challengeId
 }: CelebrationModalProps) => {
+  const { celebrationState, triggerCelebration, stopCelebration } = useCelebration();
+
+  // Trigger celebration when modal opens
+  React.useEffect(() => {
+    if (isOpen && challengeId) {
+      triggerCelebration(challengeId);
+    }
+    return () => {
+      if (!isOpen) {
+        stopCelebration();
+      }
+    };
+  }, [isOpen, challengeId, triggerCelebration, stopCelebration]);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <Card className={cn("max-w-md w-full animate-in zoom-in-95", className)}>
+    <>
+      {/* Confetti and Sound Effects */}
+      <ConfettiSystem
+        isActive={celebrationState.isActive}
+        type={celebrationState.confettiType || 'star'}
+        duration={celebrationState.duration}
+        intensity={celebrationState.intensity}
+        onComplete={stopCelebration}
+      />
+      <SoundEffects
+        soundType={celebrationState.soundType}
+        volume={0.4}
+      />
+      
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+        <Card className={cn("max-w-md w-full animate-in zoom-in-95", className)}>
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
             <div className="celebrate-bounce">
@@ -85,7 +119,8 @@ export const CelebrationModal = ({
             Continue Your Journey
           </Button>
         </CardContent>
-      </Card>
-    </div>
+        </Card>
+      </div>
+    </>
   );
 };
