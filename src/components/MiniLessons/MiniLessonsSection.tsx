@@ -281,7 +281,21 @@ export const MiniLessonsSection = ({ onViewChallenges }: MiniLessonsSectionProps
             : "Complete all mini-lessons to unlock the full challenge library and start your entrepreneurial experiments."}
         </p>
         {completedCount === miniLessons.length && (
-          <Button size="lg" className="hover-lift" onClick={onViewChallenges}>
+          <Button 
+            size="lg" 
+            className="hover-lift" 
+            onClick={() => {
+              if (onViewChallenges) {
+                onViewChallenges();
+              } else {
+                // Fallback: use URL parameters to switch tabs
+                const url = new URL(window.location.href);
+                url.searchParams.set('tab', 'challenges');
+                window.history.pushState({}, '', url.toString());
+                window.dispatchEvent(new PopStateEvent('popstate'));
+              }
+            }}
+          >
             View All Challenges
           </Button>
         )}
