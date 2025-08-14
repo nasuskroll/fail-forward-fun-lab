@@ -64,31 +64,31 @@ const challengeCategories = {
     title: "Social Media Marketing",
     challenges: [
       {
-        id: 9,
+        id: 13,
         title: "Daily Content for a Week",
       },
       {
-        id: 10,
+        id: 14,
         title: "Celebrity Response Challenge",
       },
       {
-        id: 11,
+        id: 15,
         title: "Create a Viral Challenge",
       },
       {
-        id: 12,
+        id: 16,
         title: "One-Day Contest",
       },
       {
-        id: 13,
+        id: 17,
         title: "Stranger Selfie Campaign",
       },
       {
-        id: 14,
+        id: 18,
         title: "Entrepreneurship Meme",
       },
       {
-        id: 15,
+        id: 19,
         title: "A/B Test Content",
       }
     ]
