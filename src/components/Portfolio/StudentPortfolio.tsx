@@ -17,10 +17,10 @@ const miniLessons = [
     id: 1,
     title: "Sales & ROI Fundamentals",
     questions: {
-      "roi_definition": "What does ROI (Return on Investment) mean to you in simple terms?",
-      "small_profits": "How can understanding that 'small profits add up' change your business mindset?",
-      "selling_helping": "How does thinking of 'selling as helping' make you feel more confident?",
-      "speed_matters": "Why is speed important in business decisions and customer service?"
+      "surprise": "What surprised you about how sales and profits work?",
+      "roi-learning": "What's something you learned about ROI and how you can use it?",
+      "selling-perspective": "How did the videos and readings change your perspective on what it means to 'sell'?",
+      "cuban-advice": "What pieces of selling advice from Mark Cuban did you find most helpful?"
     }
   },
   {
