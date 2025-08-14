@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { usePortfolio } from '@/hooks/usePortfolio';
 import { useCelebration } from '@/hooks/useCelebration';
+import { useEvidenceTracking } from '@/hooks/useEvidenceTracking';
 
 // Import challenge data to get titles
 const challengeCategories = {
@@ -206,6 +207,7 @@ export const useChallengeProgress = () => {
   const { toast } = useToast();
   const { addToPortfolio } = usePortfolio();
   const { triggerCelebration } = useCelebration();
+  const { refreshStats } = useEvidenceTracking();
 
   useEffect(() => {
     if (user) {
@@ -329,6 +331,9 @@ export const useChallengeProgress = () => {
         title: "Challenge Complete! 🎉",
         description: "Your submission has been saved!",
       });
+      
+      // Refresh evidence tracking stats
+      refreshStats();
       
       return true;
     } catch (error) {
