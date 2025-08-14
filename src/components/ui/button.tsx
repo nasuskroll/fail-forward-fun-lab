@@ -21,7 +21,6 @@ const buttonVariants = cva(
         hero: "btn-hero shadow-lg hover:shadow-xl font-semibold",
         challenge: "btn-secondary shadow-md hover:shadow-lg font-medium",
         success: "btn-success shadow-md hover:shadow-lg font-medium",
-        completed: "btn-completed shadow-md hover:shadow-lg font-medium",
         celebration: "btn-celebration shadow-lg hover:shadow-xl font-semibold animate-pulse",
       },
       size: {

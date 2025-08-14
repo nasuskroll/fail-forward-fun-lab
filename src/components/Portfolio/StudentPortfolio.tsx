@@ -409,7 +409,7 @@ export const StudentPortfolio = () => {
 
       {/* Portfolio Item Detail Modal */}
       <Dialog open={!!selectedItem} onOpenChange={() => setSelectedItem(null)}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl">
           {selectedItem && (
             <>
               <DialogHeader>
@@ -460,33 +460,26 @@ export const StudentPortfolio = () => {
 
                 {selectedItem.submission_images && selectedItem.submission_images.length > 0 && (
                   <div>
-                    <h4 className="font-medium mb-2">Evidence Submissions ({selectedItem.submission_images.length} files)</h4>
-                    <div className="space-y-3">
-                      {selectedItem.submission_images.map((fileUrl, index) => {
-                        // Check if it's a video file
-                        if (fileUrl.startsWith('data:video/') || fileUrl.includes('video')) {
+                    <h4 className="font-medium mb-2">Evidence Submissions</h4>
+                    <div className="grid grid-cols-1 gap-3">
+                      {selectedItem.submission_images.map((imageUrl, index) => {
+                        if (imageUrl.startsWith('data:video')) {
                           return (
-                            <div key={index} className="bg-muted/30 rounded-lg p-2">
-                              <p className="text-sm font-medium mb-2">Video {index + 1}</p>
-                              <video 
-                                src={fileUrl}
-                                className="w-full max-h-96 object-contain rounded border"
-                                controls
-                                preload="metadata"
-                              />
-                            </div>
+                            <video 
+                              key={index}
+                              src={imageUrl}
+                              className="w-full max-h-96 object-contain rounded border"
+                              controls
+                            />
                           );
                         }
-                        // Otherwise treat as image
                         return (
-                          <div key={index} className="bg-muted/30 rounded-lg p-2">
-                            <p className="text-sm font-medium mb-2">Image {index + 1}</p>
-                            <img 
-                              src={fileUrl} 
-                              alt={`Evidence ${index + 1}`}
-                              className="w-full max-h-96 object-contain rounded border"
-                            />
-                          </div>
+                          <img 
+                            key={index}
+                            src={imageUrl} 
+                            alt={`Evidence ${index + 1}`}
+                            className="w-full max-h-96 object-contain rounded border"
+                          />
                         );
                       })}
                     </div>
@@ -507,32 +500,11 @@ export const StudentPortfolio = () => {
 
                 {selectedItem.reflection && (
                   <div>
-                    <h4 className="font-medium mb-2">Challenge Reflection & Questions</h4>
-                    <div className="bg-muted/50 rounded-lg p-4 space-y-3">
-                      {selectedItem.reflection.split('\n\n').map((section, index) => {
-                        const lines = section.split('\n');
-                        if (lines.length >= 2) {
-                          const question = lines[0];
-                          const answer = lines.slice(1).join('\n');
-                          return (
-                            <div key={index} className="space-y-2">
-                              <div className="bg-primary/5 rounded-lg p-3 border-l-4 border-primary">
-                                <h5 className="text-sm font-medium text-primary mb-1">Question:</h5>
-                                <p className="text-sm text-foreground">{question}</p>
-                              </div>
-                              <div className="bg-background/50 rounded-lg p-3">
-                                <h5 className="text-sm font-medium mb-2">Your Response:</h5>
-                                <p className="text-sm whitespace-pre-wrap">{answer}</p>
-                              </div>
-                            </div>
-                          );
-                        }
-                        return (
-                          <p key={index} className="text-sm text-muted-foreground whitespace-pre-wrap">
-                            {section}
-                          </p>
-                        );
-                      })}
+                    <h4 className="font-medium mb-2">Reflection</h4>
+                    <div className="bg-muted/50 rounded-lg p-4">
+                      <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                        {selectedItem.reflection}
+                      </p>
                     </div>
                   </div>
                 )}
