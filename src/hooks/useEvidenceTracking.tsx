@@ -46,10 +46,8 @@ export const useEvidenceTracking = () => {
       const data = await retryOperation(async () => {
         const { data, error } = await supabase
           .from('challenge_completions')
-          .select('evidence_type, challenge_category')
-          .eq('user_id', user?.id)
-          .not('evidence_type', 'is', null)
-          .not('challenge_category', 'is', null);
+          .select('challenge_id, evidence_type, challenge_category')
+          .eq('user_id', user?.id);
 
         if (error) throw error;
         return data;
@@ -73,11 +71,20 @@ export const useEvidenceTracking = () => {
       };
 
       data?.forEach(completion => {
+        // Map challenge ID to category if not provided
+        let category = completion.challenge_category;
+        if (!category && completion.challenge_id) {
+          if (completion.challenge_id <= 12) category = 'sales';
+          else if (completion.challenge_id <= 25) category = 'marketing';
+          else if (completion.challenge_id <= 33) category = 'networking';
+          else if (completion.challenge_id <= 40) category = 'creativity';
+        }
+        
         if (completion.evidence_type && evidenceCounts.hasOwnProperty(completion.evidence_type)) {
           evidenceCounts[completion.evidence_type as keyof typeof evidenceCounts]++;
         }
-        if (completion.challenge_category && categoryCounts.hasOwnProperty(completion.challenge_category)) {
-          categoryCounts[completion.challenge_category as keyof typeof categoryCounts]++;
+        if (category && categoryCounts.hasOwnProperty(category)) {
+          categoryCounts[category as keyof typeof categoryCounts]++;
         }
       });
 
