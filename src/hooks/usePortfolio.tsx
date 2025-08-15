@@ -64,7 +64,8 @@ export const usePortfolio = () => {
           created_at,
           updated_at,
           evidence_type,
-          reflection
+          reflection,
+          submission_images
         `);
         
         if (userId) {
@@ -73,7 +74,9 @@ export const usePortfolio = () => {
           query = query.eq('user_id', user.id);
         }
         
-        const { data, error } = await query.order('created_at', { ascending: false });
+        const { data, error } = await query
+          .order('created_at', { ascending: false })
+          .limit(50); // Add limit to prevent timeouts
         if (error) throw error;
         return data;
       });
