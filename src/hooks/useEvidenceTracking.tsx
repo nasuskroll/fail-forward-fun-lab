@@ -97,12 +97,12 @@ export const useEvidenceTracking = () => {
         }
       });
 
-      // Second pass: apply overflow logic (excess goes to free choice)
+      // Second pass: keep actual counts but add overflow to free choice
       const requiredPerType = 3;
-      evidenceCounts.photo = Math.min(rawCounts.photo, requiredPerType);
-      evidenceCounts.video = Math.min(rawCounts.video, requiredPerType);
-      evidenceCounts.written = Math.min(rawCounts.written, requiredPerType);
-      evidenceCounts.social = Math.min(rawCounts.social, requiredPerType);
+      evidenceCounts.photo = rawCounts.photo;
+      evidenceCounts.video = rawCounts.video;
+      evidenceCounts.written = rawCounts.written;
+      evidenceCounts.social = rawCounts.social;
       evidenceCounts.free = rawCounts.free;
 
       // Add overflow from other categories to free choice
