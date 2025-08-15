@@ -268,9 +268,15 @@ export const useChallengeProgress = () => {
       return false;
     }
 
-    // Trigger celebration immediately for better UX
-    console.log('Triggering celebration for challenge:', challengeId);
-    triggerCelebration(challengeId);
+    // Check if challenge is already completed
+    if (completedChallenges.includes(challengeId)) {
+      toast({
+        title: "Already Completed",
+        description: "You have already completed this challenge!",
+        variant: "default",
+      });
+      return false;
+    }
 
     try {
       // Retry logic for database operations
@@ -292,7 +298,7 @@ export const useChallengeProgress = () => {
       await retryOperation(async () => {
         const { error } = await supabase
           .from('challenge_completions')
-          .upsert({
+          .insert({
             user_id: user.id,
             challenge_id: challengeId,
             submission_text: submissionText,
@@ -303,6 +309,10 @@ export const useChallengeProgress = () => {
           });
         if (error) throw error;
       });
+
+      // Trigger celebration after successful database save
+      console.log('Triggering celebration for challenge:', challengeId);
+      triggerCelebration(challengeId);
 
       setCompletedChallenges(prev => [...new Set([...prev, challengeId])]);
       
