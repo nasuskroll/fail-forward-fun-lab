@@ -53,7 +53,7 @@ export const useEvidenceTracking = () => {
         return data;
       });
 
-      // Count evidence types
+      // Count evidence types with overflow to free choice
       const evidenceCounts = {
         photo: 0,
         video: 0,
@@ -70,6 +70,15 @@ export const useEvidenceTracking = () => {
         creativity: 0
       };
 
+      // First pass: count all evidence types
+      const rawCounts = {
+        photo: 0,
+        video: 0,
+        written: 0,
+        social: 0,
+        free: 0
+      };
+
       data?.forEach(completion => {
         // Map challenge ID to category if not provided
         let category = completion.challenge_category;
@@ -80,13 +89,29 @@ export const useEvidenceTracking = () => {
           else if (completion.challenge_id <= 40) category = 'creativity';
         }
         
-        if (completion.evidence_type && evidenceCounts.hasOwnProperty(completion.evidence_type)) {
-          evidenceCounts[completion.evidence_type as keyof typeof evidenceCounts]++;
+        if (completion.evidence_type && rawCounts.hasOwnProperty(completion.evidence_type)) {
+          rawCounts[completion.evidence_type as keyof typeof rawCounts]++;
         }
         if (category && categoryCounts.hasOwnProperty(category)) {
           categoryCounts[category as keyof typeof categoryCounts]++;
         }
       });
+
+      // Second pass: apply overflow logic (excess goes to free choice)
+      const requiredPerType = 3;
+      evidenceCounts.photo = Math.min(rawCounts.photo, requiredPerType);
+      evidenceCounts.video = Math.min(rawCounts.video, requiredPerType);
+      evidenceCounts.written = Math.min(rawCounts.written, requiredPerType);
+      evidenceCounts.social = Math.min(rawCounts.social, requiredPerType);
+      evidenceCounts.free = rawCounts.free;
+
+      // Add overflow from other categories to free choice
+      const overflowPhoto = Math.max(0, rawCounts.photo - requiredPerType);
+      const overflowVideo = Math.max(0, rawCounts.video - requiredPerType);
+      const overflowWritten = Math.max(0, rawCounts.written - requiredPerType);
+      const overflowSocial = Math.max(0, rawCounts.social - requiredPerType);
+      
+      evidenceCounts.free += overflowPhoto + overflowVideo + overflowWritten + overflowSocial;
 
       setEvidenceStats(evidenceCounts);
       setChallengeTypeStats(categoryCounts);
