@@ -106,7 +106,15 @@ export const ChallengeSubmissionModal = ({
   };
 
   const handleSubmit = async () => {
-    if (!isFormValid()) return;
+    console.log('Starting challenge submission...');
+    console.log('Form validation:', isFormValid());
+    console.log('Challenge ID:', challenge.id);
+    console.log('Challenge category:', challenge.category);
+    
+    if (!isFormValid()) {
+      console.log('Form validation failed');
+      return;
+    }
 
     setIsSubmitting(true);
     
@@ -121,6 +129,15 @@ export const ChallengeSubmissionModal = ({
     // Convert files to data URLs for storage
     const fileUrls = submissionFiles.map(item => item.preview);
     
+    console.log('Calling markChallengeComplete with:', {
+      challengeId: challenge.id,
+      submissionText,
+      fileUrls: fileUrls.length,
+      reflectionLength: combinedReflection.length,
+      evidenceType,
+      category: challenge.category
+    });
+    
     const success = await markChallengeComplete(
       challenge.id,
       submissionText,
@@ -130,7 +147,10 @@ export const ChallengeSubmissionModal = ({
       challenge.category
     );
 
+    console.log('markChallengeComplete result:', success);
+
     if (success) {
+      console.log('Submission successful, clearing form...');
       setSubmissionText("");
       setSubmissionFiles([]);
       setEvidenceType("");
@@ -138,6 +158,8 @@ export const ChallengeSubmissionModal = ({
       setReflectionAnswers({});
       onComplete();
       onOpenChange(false);
+    } else {
+      console.log('Submission failed');
     }
     
     setIsSubmitting(false);
