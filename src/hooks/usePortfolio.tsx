@@ -32,7 +32,7 @@ export const usePortfolio = () => {
     } else {
       setLoading(false);
     }
-  }, [user]);
+  }, [user?.id]); // Use user.id instead of user object to prevent unnecessary re-renders
 
   const fetchPortfolioItems = async (userId?: string) => {
     const retryOperation = async (operation: () => Promise<any>, maxRetries = 3) => {
