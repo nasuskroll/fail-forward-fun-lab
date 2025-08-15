@@ -230,6 +230,7 @@ const challengeCategories = {
         duration: "7 days",
         difficulty: "Beginner",
         color: "primary",
+        category: "marketing",
         requiredLessons: [2],
         skills: ["Content Planning", "Analytics", "Consistency"],
         mission: "Create a content theme (ex, daily motivational quotes, short skits, product reviews.) Post at least one piece of content per day for 7 consecutive days on your social media platform of choice. Experiment with different formats: videos, memes, reels, stories, carousels, etc.",
