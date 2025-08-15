@@ -51,7 +51,21 @@ export const usePortfolio = () => {
 
     try {
       const result = await retryOperation(async () => {
-        let query = supabase.from('portfolios').select('*');
+        let query = supabase.from('portfolios').select(`
+          id,
+          user_id,
+          title,
+          description,
+          image_url,
+          category,
+          challenge_id,
+          lesson_id,
+          is_featured,
+          created_at,
+          updated_at,
+          evidence_type,
+          reflection
+        `);
         
         if (userId) {
           query = query.eq('user_id', userId);
