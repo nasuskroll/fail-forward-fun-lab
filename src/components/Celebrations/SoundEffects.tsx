@@ -30,13 +30,22 @@ class SoundGenerator {
 
   private async resumeContext() {
     if (this.audioContext?.state === 'suspended') {
-      await this.audioContext.resume();
+      try {
+        await this.audioContext.resume();
+        console.log('Audio context resumed successfully');
+      } catch (error) {
+        console.warn('Failed to resume audio context:', error);
+      }
     }
   }
 
   async playSound(type: SoundType, volume: number = 0.3) {
-    if (!this.audioContext) return;
+    if (!this.audioContext) {
+      console.warn('Audio context not available');
+      return;
+    }
     
+    console.log(`🔊 Playing ${type} sound at volume ${volume}`);
     await this.resumeContext();
 
     const oscillator = this.audioContext.createOscillator();
@@ -190,7 +199,19 @@ export const SoundEffects: React.FC<SoundEffectsProps> = ({
 
   useEffect(() => {
     if (soundType && soundGeneratorRef.current) {
-      soundGeneratorRef.current.playSound(soundType, volume);
+      console.log(`🎵 Attempting to play sound: ${soundType}`);
+      
+      // Add user interaction handler to enable audio context
+      const enableAudio = async () => {
+        try {
+          await soundGeneratorRef.current?.playSound(soundType, volume);
+        } catch (error) {
+          console.error('Audio playback failed:', error);
+        }
+      };
+
+      // Try to play immediately, or on next user interaction
+      enableAudio();
       
       // Call completion callback after a short delay
       const timer = setTimeout(() => {
