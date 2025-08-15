@@ -66,7 +66,7 @@ const getLessonQuestion = (lessonId: number, questionId: string): string => {
 };
 
 export const StudentPortfolio = () => {
-  const { portfolioItems, loading, toggleFeatured } = usePortfolio();
+  const { portfolioItems, loading, toggleFeatured, syncPortfolioFromChallenges } = usePortfolio();
   const { getGroupedReflections, loading: reflectionsLoading } = useLessonReflections();
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [peerGalleryOpen, setPeerGalleryOpen] = useState(false);
@@ -137,6 +137,20 @@ export const StudentPortfolio = () => {
         </TabsList>
 
         <TabsContent value="my-portfolio">
+          <div className="flex justify-between items-center mb-6">
+            <div>
+              <h3 className="text-lg font-semibold">Your Portfolio ({portfolioItems.length} items)</h3>
+              <p className="text-sm text-muted-foreground">Your completed challenges and lessons</p>
+            </div>
+            <Button 
+              variant="outline" 
+              onClick={syncPortfolioFromChallenges}
+              className="text-sm"
+            >
+              <Folder className="h-4 w-4 mr-2" />
+              Sync Missing Items
+            </Button>
+          </div>
           {isPortfolioComplete && (
             <div className="mb-8 p-6 bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-lg">
               <div className="flex items-center justify-between">

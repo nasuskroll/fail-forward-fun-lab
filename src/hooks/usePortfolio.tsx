@@ -107,6 +107,20 @@ export const usePortfolio = () => {
     }
 
     try {
+      // Check if this challenge is already in portfolio to avoid duplicates
+      if (challengeId) {
+        const { data: existing } = await supabase
+          .from('portfolios')
+          .select('id')
+          .eq('user_id', user.id)
+          .eq('challenge_id', challengeId);
+        
+        if (existing && existing.length > 0) {
+          console.log('Portfolio item already exists for challenge:', challengeId);
+          return true; // Already exists, return success
+        }
+      }
+
       const { error } = await supabase
         .from('portfolios')
         .insert({
@@ -192,6 +206,65 @@ export const usePortfolio = () => {
     }
   };
 
+  const syncPortfolioFromChallenges = async () => {
+    if (!user) return;
+
+    try {
+      // Get all challenge completions
+      const { data: completions } = await supabase
+        .from('challenge_completions')
+        .select('challenge_id, submission_text, reflection, evidence_type, challenge_category')
+        .eq('user_id', user.id);
+
+      // Get existing portfolio items
+      const { data: existing } = await supabase
+        .from('portfolios')
+        .select('challenge_id')
+        .eq('user_id', user.id)
+        .not('challenge_id', 'is', null);
+
+      if (!completions) return;
+
+      const existingChallengeIds = existing?.map(item => item.challenge_id) || [];
+      const challengeTitles: Record<number, string> = {
+        1: "Turn $20 into $200 in 1 Hour",
+        2: "Sell Lemonade & Then the Empty Cups", 
+        3: "Trade a paperclip up as many times as possible within an hour",
+        4: "Barter a pack of Starburst for a full breakfast",
+        5: "Collect as many food donations as possible in an hour and host a party",
+        11: "Try to get people to donate to a cause of your choice using only your pitch",
+        13: "Post content daily for a week, analyzing engagement and making data-driven adjustments",
+        14: "Attempt to get a verified celebrity to respond to your social media post in an hour",
+        15: "Create a viral challenge and get as many people as possible to participate"
+      };
+
+      // Add missing portfolio items
+      for (const completion of completions) {
+        if (!existingChallengeIds.includes(completion.challenge_id)) {
+          const title = challengeTitles[completion.challenge_id] || `Challenge ${completion.challenge_id}`;
+          await addToPortfolio(
+            title,
+            completion.submission_text || '',
+            undefined,
+            'challenge',
+            completion.challenge_id,
+            undefined,
+            completion.evidence_type,
+            undefined,
+            completion.reflection
+          );
+        }
+      }
+
+      toast({
+        title: "Portfolio Synced! 📁",
+        description: "All missing challenge submissions have been added to your portfolio.",
+      });
+    } catch (error) {
+      console.error('Error syncing portfolio:', error);
+    }
+  };
+
   return {
     portfolioItems,
     loading,
@@ -199,5 +272,6 @@ export const usePortfolio = () => {
     toggleFeatured,
     deletePortfolioItem,
     fetchPortfolioItems,
+    syncPortfolioFromChallenges,
   };
 };
