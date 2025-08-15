@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { usePortfolio } from "@/hooks/usePortfolio";
 import { useLessonReflections } from "@/hooks/useLessonReflections";
 import { ChallengePeerGallery } from "@/components/Challenges/ChallengePeerGallery";
-import { Folder, Star, Calendar, Trophy, BookOpen, Target, Users, Share, Link, Download } from "lucide-react";
+import { Folder, Star, Calendar, Trophy, BookOpen, Target, Users, Share, Link, Download, ExternalLink } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 
@@ -472,33 +472,101 @@ export const StudentPortfolio = () => {
                   </div>
                 )}
 
-                {selectedItem.submission_images && selectedItem.submission_images.length > 0 && (
-                  <div>
-                    <h4 className="font-medium mb-2">Evidence Submissions</h4>
-                    <div className="grid grid-cols-1 gap-3">
-                      {selectedItem.submission_images.map((imageUrl, index) => {
-                        if (imageUrl.startsWith('data:video') || imageUrl.includes('video') || selectedItem.evidence_type === 'video') {
-                          return (
-                            <video 
-                              key={index}
-                              src={imageUrl}
-                              className="w-full max-h-96 object-contain rounded border"
-                              controls
-                            />
-                          );
-                        }
-                        return (
-                          <img 
-                            key={index}
-                            src={imageUrl} 
-                            alt={`Evidence ${index + 1}`}
-                            className="w-full max-h-96 object-contain rounded border"
-                          />
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
+                 {selectedItem.submission_images && selectedItem.submission_images.length > 0 && (
+                   <div>
+                     <h4 className="font-medium mb-2">Evidence Submissions</h4>
+                     <div className="grid grid-cols-1 gap-3">
+                       {selectedItem.submission_images.map((content, index) => {
+                         // Handle video content
+                         if (content.startsWith('data:video') || content.includes('.mp4') || content.includes('.webm') || content.includes('.mov') || selectedItem.evidence_type === 'video') {
+                           return (
+                             <div key={index} className="space-y-2">
+                               <div className="flex items-center gap-2 text-sm font-medium">
+                                 🎥 Video Documentation {index + 1}
+                               </div>
+                               <video 
+                                 src={content}
+                                 className="w-full max-h-96 object-contain rounded border"
+                                 controls
+                                 preload="metadata"
+                               />
+                             </div>
+                           );
+                         }
+                         
+                         // Handle written journal entries (data URLs with text)
+                         if (content.startsWith('data:text') || selectedItem.evidence_type === 'written') {
+                           try {
+                             const textContent = content.startsWith('data:text') 
+                               ? decodeURIComponent(content.split(',')[1])
+                               : content;
+                             return (
+                               <div key={index} className="space-y-2">
+                                 <div className="flex items-center gap-2 text-sm font-medium">
+                                   ✍️ Journal Entry {index + 1}
+                                 </div>
+                                 <div className="bg-muted/30 rounded-lg p-4 border">
+                                   <pre className="whitespace-pre-wrap text-sm text-foreground font-sans">
+                                     {textContent}
+                                   </pre>
+                                 </div>
+                               </div>
+                             );
+                           } catch (error) {
+                             return (
+                               <div key={index} className="space-y-2">
+                                 <div className="flex items-center gap-2 text-sm font-medium">
+                                   ✍️ Journal Entry {index + 1}
+                                 </div>
+                                 <div className="bg-muted/30 rounded-lg p-4 border">
+                                   <p className="text-sm text-foreground">
+                                     {content}
+                                   </p>
+                                 </div>
+                               </div>
+                             );
+                           }
+                         }
+                         
+                         // Handle social media posts or links
+                         if (content.startsWith('http') && (content.includes('tiktok') || content.includes('instagram') || content.includes('twitter') || content.includes('youtube') || selectedItem.evidence_type === 'social')) {
+                           return (
+                             <div key={index} className="space-y-2">
+                               <div className="flex items-center gap-2 text-sm font-medium">
+                                 📱 Social Media Post {index + 1}
+                               </div>
+                               <div className="bg-muted/30 rounded-lg p-4 border">
+                                 <a 
+                                   href={content} 
+                                   target="_blank" 
+                                   rel="noopener noreferrer"
+                                   className="text-primary hover:underline flex items-center gap-2"
+                                 >
+                                   🔗 View Social Media Post
+                                   <ExternalLink className="h-4 w-4" />
+                                 </a>
+                               </div>
+                             </div>
+                           );
+                         }
+                         
+                         // Handle regular images
+                         return (
+                           <div key={index} className="space-y-2">
+                             <div className="flex items-center gap-2 text-sm font-medium">
+                               📸 Photo Evidence {index + 1}
+                             </div>
+                             <img 
+                               src={content} 
+                               alt={`Evidence ${index + 1}`}
+                               className="w-full max-h-96 object-contain rounded border"
+                             />
+                           </div>
+                         );
+                       })}
+                     </div>
+                   </div>
+                 )}
 
                 {selectedItem.evidence_type && (
                   <div>
