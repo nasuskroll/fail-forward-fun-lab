@@ -14,12 +14,13 @@ import { NetworkingLesson } from "./components/MiniLessons/NetworkingLesson";
 import { CreativityLesson } from "./components/MiniLessons/CreativityLesson";
 import { ConfettiSystem } from "@/components/Celebrations/ConfettiSystem";
 import { SoundEffects } from "@/components/Celebrations/SoundEffects";
+import { CelebrationModal } from "@/components/CelebrationModal";
 import { useCelebration } from "@/hooks/useCelebration";
 
 const queryClient = new QueryClient();
 
 const AppWithCelebrations = () => {
-  const { celebrationState } = useCelebration();
+  const { celebrationState, stopCelebration } = useCelebration();
 
   return (
     <>
@@ -53,6 +54,15 @@ const AppWithCelebrations = () => {
           volume={0.5}
         />
       )}
+      
+      {/* Global celebration modal */}
+      <CelebrationModal
+        isOpen={celebrationState.isActive}
+        onClose={stopCelebration}
+        title="🎉 Challenge Complete!"
+        description="You've successfully completed a challenge and earned XP!"
+        xpEarned={50}
+      />
     </>
   );
 };
