@@ -67,8 +67,10 @@ class SoundGenerator {
       whoosh: () => this.playWhooshSound(oscillator, gainNode, volume)
     };
 
-    soundConfigs[type]();
+    // Start the oscillator first
     oscillator.start();
+    // Configure the sound
+    soundConfigs[type]();
   }
 
   private playMoneySound(oscillator: OscillatorNode, gainNode: GainNode, volume: number) {
