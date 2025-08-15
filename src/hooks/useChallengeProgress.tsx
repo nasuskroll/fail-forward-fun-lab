@@ -269,6 +269,7 @@ export const useChallengeProgress = () => {
     }
 
     // Trigger celebration immediately for better UX
+    console.log('Triggering celebration for challenge:', challengeId);
     triggerCelebration(challengeId);
 
     try {

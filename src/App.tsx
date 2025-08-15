@@ -12,27 +12,56 @@ import { SalesROILesson } from "./components/MiniLessons/SalesROILesson";
 import { SocialMediaLesson } from "./components/MiniLessons/SocialMediaLesson";
 import { NetworkingLesson } from "./components/MiniLessons/NetworkingLesson";
 import { CreativityLesson } from "./components/MiniLessons/CreativityLesson";
+import { ConfettiSystem } from "@/components/Celebrations/ConfettiSystem";
+import { SoundEffects } from "@/components/Celebrations/SoundEffects";
+import { useCelebration } from "@/hooks/useCelebration";
 
 const queryClient = new QueryClient();
+
+const AppWithCelebrations = () => {
+  const { celebrationState } = useCelebration();
+
+  return (
+    <>
+      <Toaster />
+      <Sonner />
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Index />} />
+          <Route path="/auth" element={<AuthPage />} />
+          <Route path="/lessons/sales-roi" element={<SalesROILesson />} />
+          <Route path="/lessons/social-media" element={<SocialMediaLesson />} />
+          <Route path="/lessons/networking" element={<NetworkingLesson />} />
+          <Route path="/lessons/creativity" element={<CreativityLesson />} />
+          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </BrowserRouter>
+      
+      {/* Global celebration components */}
+      {celebrationState.isActive && celebrationState.confettiType && (
+        <ConfettiSystem
+          isActive={celebrationState.isActive}
+          type={celebrationState.confettiType}
+          duration={celebrationState.duration}
+          intensity={celebrationState.intensity}
+        />
+      )}
+      {celebrationState.isActive && celebrationState.soundType && (
+        <SoundEffects
+          soundType={celebrationState.soundType}
+          volume={0.5}
+        />
+      )}
+    </>
+  );
+};
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
       <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/auth" element={<AuthPage />} />
-            <Route path="/lessons/sales-roi" element={<SalesROILesson />} />
-            <Route path="/lessons/social-media" element={<SocialMediaLesson />} />
-            <Route path="/lessons/networking" element={<NetworkingLesson />} />
-            <Route path="/lessons/creativity" element={<CreativityLesson />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
+        <AppWithCelebrations />
       </TooltipProvider>
     </AuthProvider>
   </QueryClientProvider>
