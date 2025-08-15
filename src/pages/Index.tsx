@@ -15,6 +15,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLessonProgress } from "@/hooks/useLessonProgress";
 import { useChallengeProgress } from "@/hooks/useChallengeProgress";
 import { supabase } from "@/integrations/supabase/client";
+import { CelebrationModal } from "@/components/CelebrationModal";
+import { useCelebration } from "@/hooks/useCelebration";
 import { useEffect } from "react";
 import { 
   BookOpen, 
@@ -38,6 +40,9 @@ const Index = () => {
     return params.get('tab') || 'lessons';
   });
   const [userRole, setUserRole] = useState<string>('student');
+  const [showCelebration, setShowCelebration] = useState(false);
+  const [lastCompletedChallenge, setLastCompletedChallenge] = useState<number | null>(null);
+  const { celebrationState, stopCelebration } = useCelebration();
 
   useEffect(() => {
     const fetchUserRole = async () => {
@@ -64,6 +69,28 @@ const Index = () => {
 
     fetchUserRole();
   }, [user]);
+
+  // Listen for celebration triggers
+  useEffect(() => {
+    if (celebrationState.isActive && !showCelebration) {
+      setShowCelebration(true);
+    }
+  }, [celebrationState.isActive, showCelebration]);
+
+  // Monitor completed challenges for celebration
+  useEffect(() => {
+    if (completedChallenges.length > 0) {
+      const newest = Math.max(...completedChallenges);
+      if (lastCompletedChallenge !== newest) {
+        setLastCompletedChallenge(newest);
+      }
+    }
+  }, [completedChallenges, lastCompletedChallenge]);
+
+  const handleCloseCelebration = () => {
+    setShowCelebration(false);
+    stopCelebration();
+  };
 
   const totalLessons = 4;
   const totalChallenges = 20;
@@ -203,6 +230,16 @@ const Index = () => {
         )}
 
       </div>
+
+      {/* Celebration Modal */}
+      <CelebrationModal
+        isOpen={showCelebration}
+        onClose={handleCloseCelebration}
+        title="Challenge Completed!"
+        description="You've successfully completed another challenge. Keep failing forward!"
+        challengeId={lastCompletedChallenge || undefined}
+        xpEarned={100}
+      />
     </div>
   );
 };

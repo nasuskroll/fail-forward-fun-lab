@@ -38,6 +38,13 @@ const challengeCelebrations: Record<number, CelebrationConfig> = {
   17: { confettiType: 'social', soundType: 'pop', intensity: 'medium' }, // Stranger Selfie
   18: { confettiType: 'viral', soundType: 'success', intensity: 'low' }, // Entrepreneurship Meme
   19: { confettiType: 'digital', soundType: 'achievement', intensity: 'medium' }, // A/B Test Content
+  20: { confettiType: 'social', soundType: 'chime', intensity: 'medium' }, // Networking: Connect & Interview
+  21: { confettiType: 'heart', soundType: 'fanfare', intensity: 'high' }, // Networking: Mentor Meeting
+  22: { confettiType: 'social', soundType: 'success', intensity: 'medium' }, // Networking: Professional Group
+  23: { confettiType: 'trophy', soundType: 'achievement', intensity: 'high' }, // Networking: Industry Event
+  24: { confettiType: 'social', soundType: 'chime', intensity: 'medium' }, // Networking: LinkedIn Outreach
+  25: { confettiType: 'heart', soundType: 'celebration', intensity: 'high' }, // Networking: Informational Interview
+  26: { confettiType: 'social', soundType: 'fanfare', intensity: 'high' }, // Networking: Build Your Network
 };
 
 export const useCelebration = () => {
