@@ -63,8 +63,7 @@ const AppWithCelebrations = () => {
         isOpen={celebrationState.isActive}
         onClose={stopCelebration}
         title="🎉 Challenge Complete!"
-        description="You've successfully completed a challenge and earned XP!"
-        xpEarned={50}
+        description="You've successfully completed a challenge!"
       />
     </>
   );

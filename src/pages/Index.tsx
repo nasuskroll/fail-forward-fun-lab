@@ -238,7 +238,6 @@ const Index = () => {
         title="Challenge Completed!"
         description="You've successfully completed another challenge. Keep failing forward!"
         challengeId={lastCompletedChallenge || undefined}
-        xpEarned={100}
       />
     </div>
   );

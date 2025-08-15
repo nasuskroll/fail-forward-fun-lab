@@ -17,10 +17,58 @@ interface CelebrationModalProps {
     icon: React.ReactNode;
     color: string;
   };
-  xpEarned?: number;
   className?: string;
   challengeId?: number; // Add challenge ID for themed celebrations
 }
+
+// Motivational quotes by challenge category
+const getMotivationalQuote = (challengeId?: number): string => {
+  const quotes = {
+    // Sales & Revenue (1-12)
+    sales: [
+      "Every 'no' brings you closer to a 'yes' - failure is just market research!",
+      "The best entrepreneurs fail fast, learn faster, and pivot like pros!",
+      "Your biggest failure today is tomorrow's greatest comeback story!",
+      "Revenue isn't about perfection, it's about persistence and creativity!",
+      "Every rejected pitch teaches you something your next customer needs to hear!"
+    ],
+    // Social Media (13-24)  
+    social: [
+      "Viral content comes from authentic failures shared with courage!",
+      "Your most human moments create the strongest connections online!",
+      "Every post that flops teaches you what your audience really wants!",
+      "Creativity blooms when you're brave enough to look foolish!",
+      "The best influencers started by influencing just one person at a time!"
+    ],
+    // Networking (25-36)
+    networking: [
+      "Every awkward conversation is practice for the one that changes everything!",
+      "Your network grows strongest when you help others before helping yourself!",
+      "The person who says 'no' today might say 'yes' tomorrow - stay connected!",
+      "Rejection isn't personal, it's just bad timing - keep building relationships!",
+      "Your next big opportunity is hiding in the conversation you're avoiding!"
+    ],
+    // Creativity (37-48)
+    creativity: [
+      "Innovation happens when you combine failure with imagination!",
+      "The wildest ideas often come from the most ridiculous attempts!",
+      "Every creative block is just your brain reorganizing for a breakthrough!",
+      "Your weirdest solution might be exactly what the world needs!",
+      "Creativity requires the courage to create badly before creating brilliantly!"
+    ]
+  };
+
+  if (!challengeId) return "Every failure is a step forward in your entrepreneurial journey!";
+
+  let category: keyof typeof quotes;
+  if (challengeId <= 12) category = 'sales';
+  else if (challengeId <= 24) category = 'social';
+  else if (challengeId <= 36) category = 'networking';
+  else category = 'creativity';
+
+  const categoryQuotes = quotes[category];
+  return categoryQuotes[Math.floor(Math.random() * categoryQuotes.length)];
+};
 
 export const CelebrationModal = ({
   isOpen,
@@ -28,7 +76,6 @@ export const CelebrationModal = ({
   title,
   description,
   badge,
-  xpEarned,
   className,
   challengeId
 }: CelebrationModalProps) => {
@@ -100,15 +147,14 @@ export const CelebrationModal = ({
             </div>
           )}
           
-          {xpEarned && (
-            <div className="flex items-center justify-center gap-2 p-3 bg-primary/10 rounded-lg">
+          <div className="text-center p-4 bg-gradient-to-r from-primary/5 to-secondary/5 rounded-lg border border-primary/10">
+            <div className="flex items-center justify-center gap-2 mb-2">
               <Star className="h-5 w-5 text-primary" />
-              <span className="font-medium text-primary">+{xpEarned} XP</span>
+              <Zap className="h-4 w-4 text-secondary" />
             </div>
-          )}
-          
-          <div className="text-center text-sm text-muted-foreground">
-            <p>Remember: Every failure is a step forward!</p>
+            <p className="text-sm font-medium text-foreground italic">
+              {getMotivationalQuote(challengeId)}
+            </p>
           </div>
           
           <Button 
