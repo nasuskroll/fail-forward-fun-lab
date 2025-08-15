@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Upload, X, Camera, Video, FileText, Share2 } from "lucide-react";
 import { useChallengeProgress } from "@/hooks/useChallengeProgress";
+import { supabase } from '@/integrations/supabase/client';
 
 interface ChallengeSubmissionModalProps {
   challenge: {
@@ -118,51 +119,94 @@ export const ChallengeSubmissionModal = ({
 
     setIsSubmitting(true);
     
-    // Combine all reflection answers into one string
-    const combinedReflection = selectedQuestions
-      .map(questionId => {
-        const question = reflectionQuestions.find(q => q.id === questionId);
-        return `${question?.question}\n${reflectionAnswers[questionId]}\n`;
-      })
-      .join('\n');
-    
-    // Convert files to data URLs for storage
-    const fileUrls = submissionFiles.map(item => item.preview);
-    
-    console.log('Calling markChallengeComplete with:', {
-      challengeId: challenge.id,
-      submissionText,
-      fileUrls: fileUrls.length,
-      reflectionLength: combinedReflection.length,
-      evidenceType,
-      category: challenge.category
-    });
-    
-    const success = await markChallengeComplete(
-      challenge.id,
-      submissionText,
-      fileUrls,
-      combinedReflection,
-      evidenceType,
-      challenge.category
-    );
+    try {
+      // Combine all reflection answers into one string
+      const combinedReflection = selectedQuestions
+        .map(questionId => {
+          const question = reflectionQuestions.find(q => q.id === questionId);
+          return `${question?.question}\n${reflectionAnswers[questionId]}\n`;
+        })
+        .join('\n');
+      
+      // Upload files to storage if any
+      let fileUrls: string[] = [];
+      if (submissionFiles.length > 0) {
+        const uploadPromises = submissionFiles.map(async (item) => {
+          try {
+            // Create folder name based on challenge and evidence type
+            const folder = `challenge-${challenge.id}-${evidenceType}`;
+            const fileExt = item.file.name.split('.').pop();
+            const fileName = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}.${fileExt}`;
+            const filePath = `${folder}/${fileName}`;
 
-    console.log('markChallengeComplete result:', success);
+            const { error: uploadError } = await supabase.storage
+              .from('challenge-submissions')
+              .upload(filePath, item.file, {
+                cacheControl: '3600',
+                upsert: false
+              });
 
-    if (success) {
-      console.log('Submission successful, clearing form...');
-      setSubmissionText("");
-      setSubmissionFiles([]);
-      setEvidenceType("");
-      setSelectedQuestions([]);
-      setReflectionAnswers({});
-      onComplete();
-      onOpenChange(false);
-    } else {
-      console.log('Submission failed');
+            if (uploadError) {
+              throw uploadError;
+            }
+
+            // Get public URL
+            const { data } = supabase.storage
+              .from('challenge-submissions')
+              .getPublicUrl(filePath);
+
+            return data.publicUrl;
+          } catch (error) {
+            console.error('Error uploading file:', error);
+            return null;
+          }
+        });
+
+        const uploadResults = await Promise.all(uploadPromises);
+        fileUrls = uploadResults.filter(url => url !== null) as string[];
+        
+        if (fileUrls.length !== submissionFiles.length) {
+          console.warn('Some files failed to upload');
+        }
+      }
+      
+      console.log('Calling markChallengeComplete with:', {
+        challengeId: challenge.id,
+        submissionText,
+        fileUrls: fileUrls.length,
+        reflectionLength: combinedReflection.length,
+        evidenceType,
+        category: challenge.category
+      });
+      
+      const success = await markChallengeComplete(
+        challenge.id,
+        submissionText,
+        fileUrls,
+        combinedReflection,
+        evidenceType,
+        challenge.category
+      );
+
+      console.log('markChallengeComplete result:', success);
+
+      if (success) {
+        console.log('Submission successful, clearing form...');
+        setSubmissionText("");
+        setSubmissionFiles([]);
+        setEvidenceType("");
+        setSelectedQuestions([]);
+        setReflectionAnswers({});
+        onComplete();
+        onOpenChange(false);
+      } else {
+        console.log('Submission failed');
+      }
+    } catch (error) {
+      console.error('Error during submission:', error);
+    } finally {
+      setIsSubmitting(false);
     }
-    
-    setIsSubmitting(false);
   };
 
   return (
