@@ -15,12 +15,15 @@ import { CreativityLesson } from "./components/MiniLessons/CreativityLesson";
 import { ConfettiSystem } from "@/components/Celebrations/ConfettiSystem";
 import { SoundEffects } from "@/components/Celebrations/SoundEffects";
 import { CelebrationModal } from "@/components/CelebrationModal";
-import { useCelebration } from "@/hooks/useCelebration";
+import { CelebrationProvider, useGlobalCelebration } from "@/contexts/CelebrationContext";
 
 const queryClient = new QueryClient();
 
 const AppWithCelebrations = () => {
-  const { celebrationState, stopCelebration } = useCelebration();
+  const { celebrationState, stopCelebration } = useGlobalCelebration();
+
+  // Debug logging
+  console.log('🎊 App celebration state:', celebrationState);
 
   return (
     <>
@@ -70,9 +73,11 @@ const AppWithCelebrations = () => {
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
-      <TooltipProvider>
-        <AppWithCelebrations />
-      </TooltipProvider>
+      <CelebrationProvider>
+        <TooltipProvider>
+          <AppWithCelebrations />
+        </TooltipProvider>
+      </CelebrationProvider>
     </AuthProvider>
   </QueryClientProvider>
 );

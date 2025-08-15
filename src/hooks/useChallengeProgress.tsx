@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { usePortfolio } from '@/hooks/usePortfolio';
-import { useCelebration } from '@/hooks/useCelebration';
+import { useGlobalCelebration } from '@/contexts/CelebrationContext';
 import { useEvidenceTracking } from '@/hooks/useEvidenceTracking';
 
 // Import challenge data to get titles
@@ -206,7 +206,7 @@ export const useChallengeProgress = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const { addToPortfolio } = usePortfolio();
-  const { triggerCelebration } = useCelebration();
+  const { triggerCelebration } = useGlobalCelebration();
   const { refreshStats } = useEvidenceTracking();
 
   useEffect(() => {

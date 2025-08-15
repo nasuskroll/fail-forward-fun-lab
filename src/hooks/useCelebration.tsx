@@ -85,6 +85,13 @@ export const useCelebration = () => {
     
     const finalConfig = { ...config, ...customConfig };
 
+    console.log('🎉 CELEBRATION TRIGGERED:', {
+      challengeId,
+      config,
+      finalConfig,
+      isActive: true
+    });
+
     setCelebrationState({
       isActive: true,
       confettiType: finalConfig.confettiType,
