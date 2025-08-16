@@ -793,6 +793,18 @@ export const ChallengesSection = () => {
                 {freeChoiceCompleted}/5
               </p>
             </div>
+            
+            {/* Free Choice Completion Indicator */}
+            {freeChoiceCompleted >= 5 && (
+              <div className="flex items-center gap-2">
+                <div className="celebrate-pulse">
+                  <div className="w-3 h-3 rounded-full bg-success animate-pulse" />
+                </div>
+                <div className="p-1 rounded-full bg-success">
+                  <CheckCircle className="h-4 w-4 text-success-foreground" />
+                </div>
+              </div>
+            )}
           </div>
           <Progress value={(freeChoiceCompleted / 5) * 100} className="h-2" />
         </div>
@@ -805,17 +817,29 @@ export const ChallengesSection = () => {
         return (
           <div key={stat.key} className="space-y-4">
             {/* Category Header */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 relative">
               <div className={`p-3 rounded-full bg-${stat.category.color}/20`}>
                 <IconComponent className={`h-6 w-6 text-${stat.category.color}`} />
               </div>
-              <div>
+              <div className="flex-1">
                 <h3 className="text-xl font-heading font-bold">{stat.category.title}</h3>
                 <p className="text-muted-foreground text-sm">{stat.category.description}</p>
                 <p className="text-xs text-muted-foreground mt-1">
                   Complete {stat.required} challenge{stat.required > 1 ? 's' : ''} from this category
                 </p>
               </div>
+              
+              {/* Category Completion Indicator */}
+              {stat.completed >= stat.required && (
+                <div className="flex items-center gap-2">
+                  <div className="celebrate-pulse">
+                    <div className="w-3 h-3 rounded-full bg-success animate-pulse" />
+                  </div>
+                  <div className="p-1 rounded-full bg-success">
+                    <CheckCircle className="h-4 w-4 text-success-foreground" />
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Challenges Grid */}
