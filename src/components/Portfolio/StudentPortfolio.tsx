@@ -243,7 +243,14 @@ export const StudentPortfolio = () => {
                   <div className="mb-3">
                     <div className="grid grid-cols-2 gap-1">
                       {item.submission_images.slice(0, 4).map((imageUrl, index) => {
-                        if (imageUrl.startsWith('data:video') || imageUrl.includes('video') || item.evidence_type === 'video') {
+                        const fileExtension = imageUrl.split('.').pop()?.toLowerCase() || '';
+                        const isVideo = ['mp4', 'mov', 'avi', 'webm', 'mkv'].includes(fileExtension) || 
+                                       imageUrl.startsWith('data:video') || 
+                                       imageUrl.includes('video') || 
+                                       item.evidence_type === 'video';
+                        const isDocument = ['pdf', 'doc', 'docx', 'txt', 'rtf'].includes(fileExtension);
+                        
+                        if (isVideo) {
                           return (
                             <video 
                               key={index}
@@ -251,6 +258,19 @@ export const StudentPortfolio = () => {
                               className="w-full h-16 object-cover rounded border"
                               controls
                             />
+                          );
+                        } else if (isDocument) {
+                          return (
+                            <div 
+                              key={index}
+                              className="w-full h-16 rounded border bg-muted flex items-center justify-center cursor-pointer hover:bg-muted/80"
+                              onClick={() => window.open(imageUrl, '_blank')}
+                            >
+                              <div className="text-center">
+                                <ExternalLink className="h-6 w-6 mx-auto mb-1" />
+                                <span className="text-xs uppercase">{fileExtension}</span>
+                              </div>
+                            </div>
                           );
                         }
                         return (
@@ -477,8 +497,14 @@ export const StudentPortfolio = () => {
                      <h4 className="font-medium mb-2">Evidence Submissions</h4>
                      <div className="grid grid-cols-1 gap-3">
                        {selectedItem.submission_images.map((content, index) => {
+                         const fileExtension = content.split('.').pop()?.toLowerCase() || '';
+                         const isVideo = ['mp4', 'mov', 'avi', 'webm', 'mkv'].includes(fileExtension) || 
+                                        content.startsWith('data:video') || 
+                                        selectedItem.evidence_type === 'video';
+                         const isDocument = ['pdf', 'doc', 'docx', 'txt', 'rtf'].includes(fileExtension);
+                         
                          // Handle video content
-                         if (content.startsWith('data:video') || content.includes('.mp4') || content.includes('.webm') || content.includes('.mov') || selectedItem.evidence_type === 'video') {
+                         if (isVideo) {
                            return (
                              <div key={index} className="space-y-2">
                                <div className="flex items-center gap-2 text-sm font-medium">
@@ -526,10 +552,31 @@ export const StudentPortfolio = () => {
                                </div>
                              );
                            }
-                         }
-                         
-                         // Handle social media posts or links
-                         if (content.startsWith('http') && (content.includes('tiktok') || content.includes('instagram') || content.includes('twitter') || content.includes('youtube') || selectedItem.evidence_type === 'social')) {
+                          }
+                          
+                          // Handle document files
+                          if (isDocument) {
+                            return (
+                              <div key={index} className="space-y-2">
+                                <div className="flex items-center gap-2 text-sm font-medium">
+                                  📄 Document {index + 1} ({fileExtension.toUpperCase()})
+                                </div>
+                                <div 
+                                  className="bg-muted/30 rounded-lg p-8 border cursor-pointer hover:bg-muted/40 transition-colors"
+                                  onClick={() => window.open(content, '_blank')}
+                                >
+                                  <div className="text-center">
+                                    <ExternalLink className="h-12 w-12 mx-auto mb-2 text-muted-foreground" />
+                                    <p className="text-sm font-medium">Click to open {fileExtension.toUpperCase()} document</p>
+                                    <p className="text-xs text-muted-foreground mt-1">Opens in new tab</p>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          }
+                          
+                          // Handle social media posts or links
+                          if (content.startsWith('http') && (content.includes('tiktok') || content.includes('instagram') || content.includes('twitter') || content.includes('youtube') || selectedItem.evidence_type === 'social')) {
                            return (
                              <div key={index} className="space-y-2">
                                <div className="flex items-center gap-2 text-sm font-medium">
