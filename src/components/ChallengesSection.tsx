@@ -776,17 +776,17 @@ export const ChallengesSection = () => {
                 <div className={`p-2 rounded-full bg-${stat.category.color}/20`}>
                   <IconComponent className={`h-5 w-5 text-${stat.category.color}`} />
                 </div>
-                 <div className="flex-1">
-                   <h4 className="font-semibold text-sm">{stat.category.title}</h4>
-                   <p className="text-xs text-muted-foreground">
-                     {stat.completed}/{stat.required}
-                   </p>
-                 </div>
-                 {stat.completed >= stat.required && (
-                   <Badge variant="secondary" className="text-xs">
-                     ✓ Complete
-                   </Badge>
-                 )}
+                 <div className="flex-1 min-w-0">
+                    <h4 className="font-semibold text-sm">{stat.category.title}</h4>
+                    <p className="text-xs text-muted-foreground">
+                      {stat.completed}/{stat.required}
+                    </p>
+                  </div>
+                  {stat.completed >= stat.required && (
+                    <Badge variant="secondary" className="text-xs ml-2 flex-shrink-0">
+                      ✓ Complete
+                    </Badge>
+                  )}
                </div>
                <Progress value={(stat.completed / stat.required) * 100} className="h-2" />
              </div>
@@ -795,21 +795,21 @@ export const ChallengesSection = () => {
         
         {/* Free Choice Progress */}
         <div className="bg-card rounded-lg p-4 border border-border/50 md:col-span-2">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="p-2 rounded-full bg-primary/20">
-              <Target className="h-5 w-5 text-primary" />
-            </div>
-             <div className="flex-1">
-               <h4 className="font-semibold text-sm">Free Choice</h4>
-               <p className="text-xs text-muted-foreground">
-                 {freeChoiceCompleted}/5
-               </p>
+           <div className="flex items-center gap-3 mb-3">
+             <div className="p-2 rounded-full bg-primary/20">
+               <Target className="h-5 w-5 text-primary" />
              </div>
-             {freeChoiceCompleted >= 5 && (
-               <Badge variant="secondary" className="text-xs">
-                 ✓ Complete
-               </Badge>
-             )}
+              <div className="flex-1 min-w-0">
+                <h4 className="font-semibold text-sm">Free Choice</h4>
+                <p className="text-xs text-muted-foreground">
+                  {freeChoiceCompleted}/5
+                </p>
+              </div>
+              {freeChoiceCompleted >= 5 && (
+                <Badge variant="secondary" className="text-xs ml-2 flex-shrink-0">
+                  ✓ Complete
+                </Badge>
+              )}
           </div>
           <Progress value={(freeChoiceCompleted / 5) * 100} className="h-2" />
         </div>
