@@ -753,9 +753,9 @@ export const ChallengesSection = () => {
              <div className="flex items-center gap-2">
                <span className="text-2xl font-bold text-primary">{completedChallenges.length}/20</span>
                {completedChallenges.length >= 20 && (
-                 <div className="p-1 rounded-full bg-primary">
-                   <CheckCircle className="h-4 w-4 text-primary-foreground" />
-                 </div>
+                 <Badge variant="secondary" className="text-xs">
+                   ✓ Complete
+                 </Badge>
                )}
              </div>
            </div>
@@ -783,13 +783,13 @@ export const ChallengesSection = () => {
                    </p>
                  </div>
                  {stat.completed >= stat.required && (
-                   <div className="p-1 rounded-full bg-primary">
-                     <CheckCircle className="h-4 w-4 text-primary-foreground" />
-                   </div>
+                   <Badge variant="secondary" className="text-xs">
+                     ✓ Complete
+                   </Badge>
                  )}
-              </div>
-              <Progress value={(stat.completed / stat.required) * 100} className="h-2" />
-            </div>
+               </div>
+               <Progress value={(stat.completed / stat.required) * 100} className="h-2" />
+             </div>
           );
         })}
         
@@ -806,9 +806,9 @@ export const ChallengesSection = () => {
                </p>
              </div>
              {freeChoiceCompleted >= 5 && (
-               <div className="p-1 rounded-full bg-primary">
-                 <CheckCircle className="h-4 w-4 text-primary-foreground" />
-               </div>
+               <Badge variant="secondary" className="text-xs">
+                 ✓ Complete
+               </Badge>
              )}
           </div>
           <Progress value={(freeChoiceCompleted / 5) * 100} className="h-2" />
@@ -836,14 +836,9 @@ export const ChallengesSection = () => {
               
               {/* Category Completion Indicator */}
               {stat.completed >= stat.required && (
-                <div className="flex items-center gap-2">
-                  <div className="celebrate-pulse">
-                    <div className="w-3 h-3 rounded-full bg-success animate-pulse" />
-                  </div>
-                  <div className="p-1 rounded-full bg-success">
-                    <CheckCircle className="h-4 w-4 text-success-foreground" />
-                  </div>
-                </div>
+                <Badge variant="secondary" className="text-xs">
+                  ✓ Complete
+                </Badge>
               )}
             </div>
 
@@ -871,13 +866,10 @@ export const ChallengesSection = () => {
                     )}
                     
                     {!locked && isChallengeComplete(challenge.id) && (
-                      <div className="absolute top-3 right-3 flex items-center gap-2">
-                        <div className="celebrate-pulse">
-                          <div className="w-3 h-3 rounded-full bg-success animate-pulse" />
-                        </div>
-                        <div className="p-1 rounded-full bg-success">
-                          <CheckCircle className="h-3 w-3 text-success-foreground" />
-                        </div>
+                      <div className="absolute top-3 right-3">
+                        <Badge variant="secondary" className="text-xs">
+                          ✓ Complete
+                        </Badge>
                       </div>
                     )}
 
