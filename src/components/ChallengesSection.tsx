@@ -750,7 +750,14 @@ export const ChallengesSection = () => {
          <div className="bg-card rounded-lg p-6 border border-border/50 max-w-md mx-auto">
            <div className="flex items-center justify-between mb-4">
              <h3 className="text-lg font-semibold">Total Progress</h3>
-             <span className="text-2xl font-bold text-primary">{completedChallenges.length}/20</span>
+             <div className="flex items-center gap-2">
+               <span className="text-2xl font-bold text-primary">{completedChallenges.length}/20</span>
+               {completedChallenges.length >= 20 && (
+                 <div className="p-1 rounded-full bg-primary">
+                   <CheckCircle className="h-4 w-4 text-primary-foreground" />
+                 </div>
+               )}
+             </div>
            </div>
            <Progress value={(completedChallenges.length / 20) * 100} className="h-3 mb-2" />
            <p className="text-sm text-muted-foreground">
@@ -769,12 +776,17 @@ export const ChallengesSection = () => {
                 <div className={`p-2 rounded-full bg-${stat.category.color}/20`}>
                   <IconComponent className={`h-5 w-5 text-${stat.category.color}`} />
                 </div>
-                <div className="flex-1">
-                  <h4 className="font-semibold text-sm">{stat.category.title}</h4>
-                  <p className="text-xs text-muted-foreground">
-                    {stat.completed}/{stat.required}
-                  </p>
-                </div>
+                 <div className="flex-1">
+                   <h4 className="font-semibold text-sm">{stat.category.title}</h4>
+                   <p className="text-xs text-muted-foreground">
+                     {stat.completed}/{stat.required}
+                   </p>
+                 </div>
+                 {stat.completed >= stat.required && (
+                   <div className="p-1 rounded-full bg-primary">
+                     <CheckCircle className="h-4 w-4 text-primary-foreground" />
+                   </div>
+                 )}
               </div>
               <Progress value={(stat.completed / stat.required) * 100} className="h-2" />
             </div>
@@ -787,24 +799,17 @@ export const ChallengesSection = () => {
             <div className="p-2 rounded-full bg-primary/20">
               <Target className="h-5 w-5 text-primary" />
             </div>
-            <div className="flex-1">
-              <h4 className="font-semibold text-sm">Free Choice</h4>
-              <p className="text-xs text-muted-foreground">
-                {freeChoiceCompleted}/5
-              </p>
-            </div>
-            
-            {/* Free Choice Completion Indicator */}
-            {freeChoiceCompleted >= 5 && (
-              <div className="flex items-center gap-2">
-                <div className="celebrate-pulse">
-                  <div className="w-3 h-3 rounded-full bg-success animate-pulse" />
-                </div>
-                <div className="p-1 rounded-full bg-success">
-                  <CheckCircle className="h-4 w-4 text-success-foreground" />
-                </div>
-              </div>
-            )}
+             <div className="flex-1">
+               <h4 className="font-semibold text-sm">Free Choice</h4>
+               <p className="text-xs text-muted-foreground">
+                 {freeChoiceCompleted}/5
+               </p>
+             </div>
+             {freeChoiceCompleted >= 5 && (
+               <div className="p-1 rounded-full bg-primary">
+                 <CheckCircle className="h-4 w-4 text-primary-foreground" />
+               </div>
+             )}
           </div>
           <Progress value={(freeChoiceCompleted / 5) * 100} className="h-2" />
         </div>

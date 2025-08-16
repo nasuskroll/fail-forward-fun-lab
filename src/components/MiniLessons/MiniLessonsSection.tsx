@@ -140,7 +140,14 @@ export const MiniLessonsSection = ({ onViewChallenges }: MiniLessonsSectionProps
         <div className="bg-card rounded-lg p-6 border border-border/50 max-w-md mx-auto">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold">Your Progress</h3>
-            <span className="text-sm text-muted-foreground">{completedCount}/{miniLessons.length} Complete</span>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">{completedCount}/{miniLessons.length} Complete</span>
+              {completedCount === miniLessons.length && (
+                <div className="p-1 rounded-full bg-primary">
+                  <CheckCircle className="h-4 w-4 text-primary-foreground" />
+                </div>
+              )}
+            </div>
           </div>
           <Progress value={progressPercentage} className="h-3 mb-2" />
           <p className="text-sm text-muted-foreground">
