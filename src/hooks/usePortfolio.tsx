@@ -78,6 +78,9 @@ export const usePortfolio = () => {
           .order('created_at', { ascending: false })
           .limit(50); // Add limit to prevent timeouts
         if (error) throw error;
+        
+        console.log('Fetched portfolio items:', data?.length || 0, 'items');
+        console.log('Portfolio data sample:', data?.slice(0, 2));
         return data;
       });
 
@@ -216,13 +219,13 @@ export const usePortfolio = () => {
       // Get all challenge completions
       const { data: completions } = await supabase
         .from('challenge_completions')
-        .select('challenge_id, submission_text, reflection, evidence_type, challenge_category')
+        .select('challenge_id, submission_text, reflection, evidence_type, challenge_category, submission_images')
         .eq('user_id', user.id);
 
       // Get existing portfolio items
       const { data: existing } = await supabase
         .from('portfolios')
-        .select('challenge_id')
+        .select('id, challenge_id, submission_images')
         .eq('user_id', user.id)
         .not('challenge_id', 'is', null);
 
@@ -241,28 +244,59 @@ export const usePortfolio = () => {
         15: "Create a viral challenge and get as many people as possible to participate"
       };
 
+      let updatedCount = 0;
+      let addedCount = 0;
+
+      // Update existing portfolio items with missing submission images
+      for (const portfolioItem of existing || []) {
+        const completion = completions.find(c => c.challenge_id === portfolioItem.challenge_id);
+        if (completion && completion.submission_images && completion.submission_images.length > 0) {
+          // Check if portfolio item is missing submission images
+          if (!portfolioItem.submission_images || portfolioItem.submission_images.length === 0) {
+            const { error } = await supabase
+              .from('portfolios')
+              .update({ 
+                submission_images: completion.submission_images,
+                image_url: completion.submission_images[0]
+              })
+              .eq('id', portfolioItem.id)
+              .eq('user_id', user.id);
+            
+            if (!error) {
+              updatedCount++;
+            }
+          }
+        }
+      }
+
       // Add missing portfolio items
       for (const completion of completions) {
         if (!existingChallengeIds.includes(completion.challenge_id)) {
           const title = challengeTitles[completion.challenge_id] || `Challenge ${completion.challenge_id}`;
-          await addToPortfolio(
+          const success = await addToPortfolio(
             title,
             completion.submission_text || '',
-            undefined,
+            completion.submission_images?.[0],
             'challenge',
             completion.challenge_id,
             undefined,
             completion.evidence_type,
-            undefined,
+            completion.submission_images,
             completion.reflection
           );
+          if (success) {
+            addedCount++;
+          }
         }
       }
 
       toast({
         title: "Portfolio Synced! 📁",
-        description: "All missing challenge submissions have been added to your portfolio.",
+        description: `Updated ${updatedCount} existing items and added ${addedCount} new items to your portfolio.`,
       });
+      
+      // Refresh the portfolio after sync
+      await fetchPortfolioItems();
     } catch (error) {
       console.error('Error syncing portfolio:', error);
     }
