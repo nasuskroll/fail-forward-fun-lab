@@ -244,11 +244,16 @@ export const StudentPortfolio = () => {
                     <div className="grid grid-cols-2 gap-1">
                       {item.submission_images.slice(0, 4).map((imageUrl, index) => {
                         const fileExtension = imageUrl.split('.').pop()?.toLowerCase() || '';
+                        // Check both file extension and MIME type for base64 data
                         const isVideo = ['mp4', 'mov', 'avi', 'webm', 'mkv'].includes(fileExtension) || 
-                                       imageUrl.startsWith('data:video') || 
+                                       imageUrl.startsWith('data:video/') || 
                                        imageUrl.includes('video') || 
                                        item.evidence_type === 'video';
-                        const isDocument = ['pdf', 'doc', 'docx', 'txt', 'rtf'].includes(fileExtension);
+                        const isDocument = ['pdf', 'doc', 'docx', 'txt', 'rtf'].includes(fileExtension) ||
+                                         imageUrl.startsWith('data:application/pdf') ||
+                                         imageUrl.startsWith('data:application/msword') ||
+                                         imageUrl.startsWith('data:application/vnd.openxmlformats-officedocument') ||
+                                         imageUrl.startsWith('data:text/');
                         
                         if (isVideo) {
                           return (
@@ -496,12 +501,16 @@ export const StudentPortfolio = () => {
                    <div>
                      <h4 className="font-medium mb-2">Evidence Submissions</h4>
                      <div className="grid grid-cols-1 gap-3">
-                       {selectedItem.submission_images.map((content, index) => {
-                         const fileExtension = content.split('.').pop()?.toLowerCase() || '';
-                         const isVideo = ['mp4', 'mov', 'avi', 'webm', 'mkv'].includes(fileExtension) || 
-                                        content.startsWith('data:video') || 
-                                        selectedItem.evidence_type === 'video';
-                         const isDocument = ['pdf', 'doc', 'docx', 'txt', 'rtf'].includes(fileExtension);
+                        {selectedItem.submission_images.map((content, index) => {
+                          const fileExtension = content.split('.').pop()?.toLowerCase() || '';
+                          // Check both file extension and MIME type for base64 data
+                          const isVideo = ['mp4', 'mov', 'avi', 'webm', 'mkv'].includes(fileExtension) || 
+                                         content.startsWith('data:video/') || 
+                                         selectedItem.evidence_type === 'video';
+                          const isDocument = ['pdf', 'doc', 'docx', 'txt', 'rtf'].includes(fileExtension) ||
+                                           content.startsWith('data:application/pdf') ||
+                                           content.startsWith('data:application/msword') ||
+                                           content.startsWith('data:application/vnd.openxmlformats-officedocument');
                          
                          // Handle video content
                          if (isVideo) {
