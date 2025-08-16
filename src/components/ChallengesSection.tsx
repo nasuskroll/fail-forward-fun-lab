@@ -840,6 +840,17 @@ export const ChallengesSection = () => {
                         </div>
                       </div>
                     )}
+                    
+                    {!locked && isChallengeComplete(challenge.id) && (
+                      <div className="absolute top-3 right-3 flex items-center gap-2">
+                        <div className="celebrate-pulse">
+                          <div className="w-3 h-3 rounded-full bg-success animate-pulse" />
+                        </div>
+                        <div className="p-1 rounded-full bg-success">
+                          <CheckCircle className="h-3 w-3 text-success-foreground" />
+                        </div>
+                      </div>
+                    )}
 
                     <CardHeader className="pb-3">
                       <div className="flex items-start gap-3">

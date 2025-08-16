@@ -171,7 +171,10 @@ export const MiniLessonsSection = ({ onViewChallenges }: MiniLessonsSectionProps
               onClick={() => !isLocked && handleLessonClick(lesson.id)}
             >
               {isCompleted && (
-                <div className="absolute top-4 right-4">
+                <div className="absolute top-4 right-4 flex items-center gap-2">
+                  <div className="celebrate-pulse">
+                    <div className="w-3 h-3 rounded-full bg-success animate-pulse" />
+                  </div>
                   <div className="p-1 rounded-full bg-success">
                     <CheckCircle className="h-4 w-4 text-success-foreground" />
                   </div>
