@@ -113,15 +113,35 @@ export const usePortfolio = () => {
     }
 
     try {
-      // Check if this challenge is already in portfolio to avoid duplicates
+      // Check if this challenge is already in portfolio
       if (challengeId) {
         const { data: existing } = await supabase
           .from('portfolios')
-          .select('id')
+          .select('id, submission_images')
           .eq('user_id', user.id)
           .eq('challenge_id', challengeId);
         
         if (existing && existing.length > 0) {
+          // Update existing portfolio item with new submission images if they're provided
+          if (submissionImages && submissionImages.length > 0) {
+            const { error: updateError } = await supabase
+              .from('portfolios')
+              .update({
+                description,
+                image_url: imageUrl || submissionImages[0],
+                evidence_type: evidenceType,
+                submission_images: submissionImages,
+                reflection: reflection,
+                updated_at: new Date().toISOString()
+              })
+              .eq('id', existing[0].id);
+            
+            if (updateError) throw updateError;
+            
+            console.log('Updated existing portfolio item for challenge:', challengeId);
+            await fetchPortfolioItems();
+            return true;
+          }
           console.log('Portfolio item already exists for challenge:', challengeId);
           return true; // Already exists, return success
         }
