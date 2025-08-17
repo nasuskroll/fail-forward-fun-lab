@@ -874,7 +874,7 @@ export const ChallengesSection = () => {
                     )}
 
                     <CardHeader className="pb-3">
-                      <div className="flex items-start gap-3">
+                      <div className="flex items-start gap-3 pr-20">
                         <div className={`p-2 rounded-full ${
                           locked 
                             ? 'bg-muted/50' 
@@ -886,7 +886,7 @@ export const ChallengesSection = () => {
                               : `text-${challenge.color}`
                           }`} />
                         </div>
-                        <div className="flex-1 min-w-0 pr-2">
+                        <div className="flex-1 min-w-0">
                           <CardTitle className={`text-base ${locked ? 'text-muted-foreground' : ''}`}>
                             {challenge.title}
                           </CardTitle>
