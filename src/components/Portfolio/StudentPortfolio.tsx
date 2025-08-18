@@ -111,9 +111,17 @@ export const StudentPortfolio = () => {
       <div className="text-center p-8">
         <Folder className="h-12 w-12 mx-auto mb-4 opacity-50" />
         <h3 className="text-lg font-semibold mb-2">Your Portfolio is Empty</h3>
-        <p className="text-muted-foreground">
+        <p className="text-muted-foreground mb-4">
           Complete challenges and lessons to start building your portfolio!
         </p>
+        <Button 
+          variant="outline" 
+          onClick={syncPortfolioFromChallenges}
+          className="mt-2"
+        >
+          <Folder className="h-4 w-4 mr-2" />
+          Sync Your Completed Work
+        </Button>
       </div>
     );
   }

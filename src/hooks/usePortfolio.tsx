@@ -39,65 +39,44 @@ export const usePortfolio = () => {
     try {
       setLoading(true);
       
-      let query = supabase.from('portfolios').select(`
-        id,
-        user_id,
-        title,
-        description,
-        image_url,
-        category,
-        challenge_id,
-        lesson_id,
-        is_featured,
-        created_at,
-        updated_at,
-        evidence_type,
-        reflection,
-        submission_images
-      `);
-      
-      if (userId) {
-        query = query.eq('user_id', userId);
-      } else if (user) {
-        query = query.eq('user_id', user.id);
-      }
-      
-      const { data, error } = await query
+      // Simpler, faster query without potential JSON parsing issues
+      const { data, error } = await supabase
+        .from('portfolios')
+        .select('*')
+        .eq('user_id', userId || user?.id)
         .order('created_at', { ascending: false })
         .limit(50);
         
       if (error) throw error;
       
-      // Filter out items with corrupted submission_images data
-      const cleanData = (data || []).filter(item => {
-        if (item.submission_images) {
-          try {
-            // If it's already an array, keep it
-            if (Array.isArray(item.submission_images)) {
-              return true;
-            }
-            // If it's a string, try to parse it
-            if (typeof item.submission_images === 'string') {
-              JSON.parse(item.submission_images);
-            }
-            return true;
-          } catch (e) {
-            console.warn('Filtering out portfolio item with corrupted submission_images:', item.id);
-            return false;
-          }
-        }
-        return true;
-      });
-      
-      console.log('Fetched portfolio items:', cleanData?.length || 0, 'items');
-      setPortfolioItems(cleanData);
+      console.log('Fetched portfolio items:', data?.length || 0, 'items');
+      setPortfolioItems(data || []);
     } catch (error) {
       console.error('Error fetching portfolio items:', error);
-      toast({
-        title: "Error loading portfolio",
-        description: "Please try refreshing the page.",
-        variant: "destructive",
-      });
+      
+      // If main query fails, try a backup approach
+      try {
+        console.log('Trying fallback query...');
+        const { data: fallbackData, error: fallbackError } = await supabase
+          .from('portfolios')
+          .select('id, user_id, title, description, category, challenge_id, lesson_id, is_featured, created_at, updated_at, evidence_type')
+          .eq('user_id', userId || user?.id)
+          .order('created_at', { ascending: false })
+          .limit(20);
+          
+        if (fallbackError) throw fallbackError;
+        
+        console.log('Fallback fetched:', fallbackData?.length || 0, 'items');
+        setPortfolioItems(fallbackData || []);
+      } catch (fallbackError) {
+        console.error('Fallback also failed:', fallbackError);
+        toast({
+          title: "Portfolio loading issue",
+          description: "Try using 'Sync Missing Items' to rebuild your portfolio.",
+          variant: "destructive",
+        });
+        setPortfolioItems([]);
+      }
     } finally {
       setLoading(false);
     }
