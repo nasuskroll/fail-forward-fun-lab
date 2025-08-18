@@ -242,35 +242,29 @@ export const StudentPortfolio = () => {
                 {item.submission_images && item.submission_images.length > 0 && (
                   <div className="mb-3">
                     <div className="text-xs text-muted-foreground mb-2">Submitted Content:</div>
-                    <div className="grid grid-cols-2 gap-1">
-                      {item.submission_images.slice(0, 4).map((fileUrl, index) => {
-                        console.log('Rendering file:', fileUrl, 'Evidence type:', item.evidence_type);
+                    <div className="grid grid-cols-2 gap-2">
+                      {item.submission_images.map((fileUrl, index) => {
+                        console.log('Portfolio file:', fileUrl, 'Type:', item.evidence_type);
                         
-                        const fileExtension = fileUrl.split('.').pop()?.toLowerCase() || '';
-                        const fileName = fileUrl.split('/').pop() || `file-${index + 1}`;
-                        
-                        // Check both file extension and MIME type for base64 data
-                        const isVideo = ['mp4', 'mov', 'avi', 'webm', 'mkv'].includes(fileExtension) || 
-                                       fileUrl.startsWith('data:video/') || 
-                                       fileUrl.includes('video') || 
-                                       item.evidence_type === 'video';
-                        const isDocument = ['pdf', 'doc', 'docx', 'txt', 'rtf'].includes(fileExtension) ||
-                                         fileUrl.startsWith('data:application/pdf') ||
-                                         fileUrl.startsWith('data:application/msword') ||
-                                         fileUrl.startsWith('data:application/vnd.openxmlformats-officedocument') ||
+                        // Detect file type more accurately
+                        const isVideo = fileUrl.startsWith('data:video/') || item.evidence_type === 'video';
+                        const isDocument = fileUrl.startsWith('data:application/pdf') || 
+                                         fileUrl.startsWith('data:application/') ||
                                          fileUrl.startsWith('data:text/');
+                        const isImage = fileUrl.startsWith('data:image/') || 
+                                      (!isVideo && !isDocument);
                         
                         if (isVideo) {
                           return (
-                            <div key={index} className="relative">
+                            <div key={index} className="relative bg-gray-100 rounded border">
                               <video 
                                 src={fileUrl}
-                                className="w-full h-16 object-cover rounded border"
+                                className="w-full h-20 object-cover rounded"
                                 controls
                                 preload="metadata"
                               />
-                              <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white text-xs p-1 rounded-b">
-                                🎥 Video
+                              <div className="absolute top-1 left-1 bg-black/70 text-white text-xs px-1 rounded">
+                                🎥
                               </div>
                             </div>
                           );
@@ -282,19 +276,19 @@ export const StudentPortfolio = () => {
                               onClick={() => {
                                 console.log('Opening document:', fileUrl);
                                 // Try to open in new tab, fallback to download
-                                if (fileUrl.startsWith('data:')) {
-                                  // For data URLs, create a blob and download
-                                  const link = document.createElement('a');
-                                  link.href = fileUrl;
-                                  link.download = fileName;
-                                  link.click();
-                                } else {
-                                  window.open(fileUrl, '_blank');
-                                }
-                              }}
-                            >
-                              <ExternalLink className="h-4 w-4 text-blue-600" />
-                              <span className="text-[10px] text-blue-700 font-medium mt-1">{fileExtension.toUpperCase()}</span>
+                                 if (fileUrl.startsWith('data:')) {
+                                   // For data URLs, create a blob and download
+                                   const link = document.createElement('a');
+                                   link.href = fileUrl;
+                                   link.download = `document-${index + 1}`;
+                                   link.click();
+                                 } else {
+                                   window.open(fileUrl, '_blank');
+                                 }
+                               }}
+                             >
+                               <ExternalLink className="h-4 w-4 text-blue-600" />
+                               <span className="text-[10px] text-blue-700 font-medium mt-1">DOC</span>
                             </div>
                           );
                         }
