@@ -241,6 +241,7 @@ export const StudentPortfolio = () => {
                 
                 {item.submission_images && item.submission_images.length > 0 && (
                   <div className="mb-3">
+                    <div className="text-xs text-muted-foreground mb-2">Submitted Content:</div>
                     <div className="grid grid-cols-2 gap-1">
                       {item.submission_images.slice(0, 4).map((fileUrl, index) => {
                         console.log('Rendering file:', fileUrl, 'Evidence type:', item.evidence_type);

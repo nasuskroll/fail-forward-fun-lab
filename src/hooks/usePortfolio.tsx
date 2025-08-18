@@ -18,6 +18,7 @@ export interface PortfolioItem {
   evidence_type?: string;
   submission_images?: string[];
   reflection?: string;
+  submission_files?: string[];
 }
 
 export const usePortfolio = () => {

@@ -11,6 +11,7 @@ interface PortfolioCardProps {
   category: string;
   evidenceType: "video" | "photo" | "social" | "written";
   evidenceUrl?: string;
+  submissionFiles?: string[];
   reflection: string;
   completedAt: string;
   likes: number;
@@ -41,6 +42,7 @@ export const PortfolioCard = ({
   category,
   evidenceType,
   evidenceUrl,
+  submissionFiles,
   reflection,
   completedAt,
   likes,
@@ -81,7 +83,58 @@ export const PortfolioCard = ({
       </CardHeader>
 
       <CardContent className="space-y-4">
-        {evidenceUrl && (
+        {submissionFiles && submissionFiles.length > 0 && (
+          <div className="rounded-lg bg-muted/50 p-4 border border-border/50">
+            <div className="text-sm text-muted-foreground mb-2">Evidence Files:</div>
+            <div className="grid grid-cols-2 gap-2">
+              {submissionFiles.slice(0, 4).map((fileUrl, index) => {
+                const isVideo = fileUrl.startsWith('data:video/') || evidenceType === 'video';
+                const isDocument = fileUrl.startsWith('data:application/pdf') || fileUrl.startsWith('data:application/');
+                
+                if (isVideo) {
+                  return (
+                    <video 
+                      key={index}
+                      src={fileUrl}
+                      className="w-full h-20 object-cover rounded border"
+                      controls
+                      preload="metadata"
+                    />
+                  );
+                } else if (isDocument) {
+                  return (
+                    <div 
+                      key={index}
+                      className="w-full h-20 rounded border bg-blue-50 flex flex-col items-center justify-center cursor-pointer"
+                      onClick={() => {
+                        const link = document.createElement('a');
+                        link.href = fileUrl;
+                        link.download = `document-${index + 1}`;
+                        link.click();
+                      }}
+                    >
+                      <span className="text-xs">📄 Document</span>
+                    </div>
+                  );
+                }
+                return (
+                  <img 
+                    key={index}
+                    src={fileUrl} 
+                    alt={`Evidence ${index + 1}`}
+                    className="w-full h-20 object-cover rounded border"
+                  />
+                );
+              })}
+            </div>
+            {submissionFiles.length > 4 && (
+              <p className="text-xs text-muted-foreground mt-2">
+                +{submissionFiles.length - 4} more files
+              </p>
+            )}
+          </div>
+        )}
+        {evidenceUrl && !submissionFiles?.length && (
           <div className="rounded-lg bg-muted/50 p-4 border border-border/50">
             <div className="text-sm text-muted-foreground mb-2">Evidence:</div>
             <div className="text-sm">{evidenceUrl}</div>
