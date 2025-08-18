@@ -35,58 +35,47 @@ export const usePortfolio = () => {
   }, [user?.id]); // Use user.id instead of user object to prevent unnecessary re-renders
 
   const fetchPortfolioItems = async (userId?: string) => {
-    const retryOperation = async (operation: () => Promise<any>, maxRetries = 3) => {
-      for (let i = 0; i < maxRetries; i++) {
-        try {
-          return await operation();
-        } catch (error: any) {
-          if (i === maxRetries - 1 || !error.code || error.code !== '57014') {
-            throw error;
-          }
-          // Wait before retry
-          await new Promise(resolve => setTimeout(resolve, 1000 * (i + 1)));
-        }
-      }
-    };
-
     try {
-      const result = await retryOperation(async () => {
-        let query = supabase.from('portfolios').select(`
-          id,
-          user_id,
-          title,
-          description,
-          image_url,
-          category,
-          challenge_id,
-          lesson_id,
-          is_featured,
-          created_at,
-          updated_at,
-          evidence_type,
-          reflection,
-          submission_images
-        `);
+      setLoading(true);
+      
+      let query = supabase.from('portfolios').select(`
+        id,
+        user_id,
+        title,
+        description,
+        image_url,
+        category,
+        challenge_id,
+        lesson_id,
+        is_featured,
+        created_at,
+        updated_at,
+        evidence_type,
+        reflection,
+        submission_images
+      `);
+      
+      if (userId) {
+        query = query.eq('user_id', userId);
+      } else if (user) {
+        query = query.eq('user_id', user.id);
+      }
+      
+      const { data, error } = await query
+        .order('created_at', { ascending: false })
+        .limit(50);
         
-        if (userId) {
-          query = query.eq('user_id', userId);
-        } else if (user) {
-          query = query.eq('user_id', user.id);
-        }
-        
-        const { data, error } = await query
-          .order('created_at', { ascending: false })
-          .limit(50); // Add limit to prevent timeouts
-        if (error) throw error;
-        
-        console.log('Fetched portfolio items:', data?.length || 0, 'items');
-        console.log('Portfolio data sample:', data?.slice(0, 2));
-        return data;
-      });
-
-      setPortfolioItems(result || []);
+      if (error) throw error;
+      
+      console.log('Fetched portfolio items:', data?.length || 0, 'items');
+      setPortfolioItems(data || []);
     } catch (error) {
       console.error('Error fetching portfolio items:', error);
+      toast({
+        title: "Error loading portfolio",
+        description: "Please try refreshing the page.",
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
@@ -258,10 +247,18 @@ export const usePortfolio = () => {
         3: "Trade a paperclip up as many times as possible within an hour",
         4: "Barter a pack of Starburst for a full breakfast",
         5: "Collect as many food donations as possible in an hour and host a party",
+        6: "Sell an item you own but no longer use, documenting how price negotiation played a role",
+        7: "Buy a thrift store item and resell it for a profit within 24 hours",
+        9: "Partner with a local business to sell their product on commission",
         11: "Try to get people to donate to a cause of your choice using only your pitch",
         13: "Post content daily for a week, analyzing engagement and making data-driven adjustments",
         14: "Attempt to get a verified celebrity to respond to your social media post in an hour",
-        15: "Create a viral challenge and get as many people as possible to participate"
+        15: "Create a viral challenge and get as many people as possible to participate",
+        26: "Challenge 26",
+        27: "Negotiate a discount at a store and document the experience",
+        32: "Find a mentor and document a 15-minute conversation with them about entrepreneurship",
+        39: "Create a humorous fake product and make a commercial for it",
+        40: "Build a mini escape room experience using items from your house"
       };
 
       let updatedCount = 0;
