@@ -242,49 +242,73 @@ export const StudentPortfolio = () => {
                 {item.submission_images && item.submission_images.length > 0 && (
                   <div className="mb-3">
                     <div className="grid grid-cols-2 gap-1">
-                      {item.submission_images.slice(0, 4).map((imageUrl, index) => {
-                        const fileExtension = imageUrl.split('.').pop()?.toLowerCase() || '';
+                      {item.submission_images.slice(0, 4).map((fileUrl, index) => {
+                        console.log('Rendering file:', fileUrl, 'Evidence type:', item.evidence_type);
+                        
+                        const fileExtension = fileUrl.split('.').pop()?.toLowerCase() || '';
+                        const fileName = fileUrl.split('/').pop() || `file-${index + 1}`;
+                        
                         // Check both file extension and MIME type for base64 data
                         const isVideo = ['mp4', 'mov', 'avi', 'webm', 'mkv'].includes(fileExtension) || 
-                                       imageUrl.startsWith('data:video/') || 
-                                       imageUrl.includes('video') || 
+                                       fileUrl.startsWith('data:video/') || 
+                                       fileUrl.includes('video') || 
                                        item.evidence_type === 'video';
                         const isDocument = ['pdf', 'doc', 'docx', 'txt', 'rtf'].includes(fileExtension) ||
-                                         imageUrl.startsWith('data:application/pdf') ||
-                                         imageUrl.startsWith('data:application/msword') ||
-                                         imageUrl.startsWith('data:application/vnd.openxmlformats-officedocument') ||
-                                         imageUrl.startsWith('data:text/');
+                                         fileUrl.startsWith('data:application/pdf') ||
+                                         fileUrl.startsWith('data:application/msword') ||
+                                         fileUrl.startsWith('data:application/vnd.openxmlformats-officedocument') ||
+                                         fileUrl.startsWith('data:text/');
                         
                         if (isVideo) {
                           return (
-                            <video 
-                              key={index}
-                              src={imageUrl}
-                              className="w-full h-16 object-cover rounded border"
-                              controls
-                            />
+                            <div key={index} className="relative">
+                              <video 
+                                src={fileUrl}
+                                className="w-full h-16 object-cover rounded border"
+                                controls
+                                preload="metadata"
+                              />
+                              <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white text-xs p-1 rounded-b">
+                                🎥 Video
+                              </div>
+                            </div>
                           );
                         } else if (isDocument) {
                           return (
                             <div 
                               key={index}
-                              className="w-full h-16 rounded border bg-muted flex items-center justify-center cursor-pointer hover:bg-muted/80"
-                              onClick={() => window.open(imageUrl, '_blank')}
+                              className="w-full h-16 rounded border bg-blue-50 hover:bg-blue-100 flex flex-col items-center justify-center cursor-pointer transition-colors"
+                              onClick={() => {
+                                console.log('Opening document:', fileUrl);
+                                // Try to open in new tab, fallback to download
+                                if (fileUrl.startsWith('data:')) {
+                                  // For data URLs, create a blob and download
+                                  const link = document.createElement('a');
+                                  link.href = fileUrl;
+                                  link.download = fileName;
+                                  link.click();
+                                } else {
+                                  window.open(fileUrl, '_blank');
+                                }
+                              }}
                             >
-                              <div className="text-center">
-                                <ExternalLink className="h-6 w-6 mx-auto mb-1" />
-                                <span className="text-xs uppercase">{fileExtension}</span>
-                              </div>
+                              <ExternalLink className="h-4 w-4 text-blue-600" />
+                              <span className="text-[10px] text-blue-700 font-medium mt-1">{fileExtension.toUpperCase()}</span>
                             </div>
                           );
                         }
                         return (
-                          <img 
-                            key={index}
-                            src={imageUrl} 
-                            alt={`Evidence ${index + 1}`}
-                            className="w-full h-16 object-cover rounded border"
-                          />
+                          <div key={index} className="relative">
+                            <img 
+                              src={fileUrl} 
+                              alt={`Evidence ${index + 1}`}
+                              className="w-full h-16 object-cover rounded border"
+                              onError={(e) => {
+                                console.log('Image failed to load:', fileUrl);
+                                e.currentTarget.style.display = 'none';
+                              }}
+                            />
+                          </div>
                         );
                       })}
                     </div>
