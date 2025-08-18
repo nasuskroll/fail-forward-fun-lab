@@ -227,11 +227,12 @@ export const usePortfolio = () => {
     try {
       console.log('Starting portfolio sync...');
       
-      // Get all challenge completions
+      // Get all challenge completions with optimized query
       const { data: completions, error: completionsError } = await supabase
         .from('challenge_completions')
         .select('challenge_id, submission_text, reflection, evidence_type, challenge_category, submission_images')
-        .eq('user_id', user.id);
+        .eq('user_id', user.id)
+        .limit(100); // Limit to prevent timeout
 
       if (completionsError) {
         console.error('Error fetching completions:', completionsError);
