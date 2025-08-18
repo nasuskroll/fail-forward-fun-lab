@@ -55,6 +55,14 @@ export const PortfolioCard = ({
 }: PortfolioCardProps) => {
   const [showEvidence, setShowEvidence] = useState(false);
   
+  // Debug logging
+  console.log('Portfolio card data:', { 
+    submissionFiles, 
+    evidenceUrl, 
+    evidenceType, 
+    hasEvidence: (submissionFiles && submissionFiles.length > 0) || evidenceUrl 
+  });
+  
   const handleLike = () => {
     // TODO: Implement like functionality
   };
