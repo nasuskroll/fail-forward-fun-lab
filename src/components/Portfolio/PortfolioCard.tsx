@@ -12,7 +12,8 @@ interface PortfolioCardProps {
   category: string;
   evidenceType: "video" | "photo" | "social" | "written";
   evidenceUrl?: string;
-  submissionFiles?: string[];
+  submission_images?: string[];
+  submissionFiles?: string[]; // Keep for backward compatibility
   reflection: string;
   completedAt: string;
   likes: number;
@@ -43,6 +44,7 @@ export const PortfolioCard = ({
   category,
   evidenceType,
   evidenceUrl,
+  submission_images,
   submissionFiles,
   reflection,
   completedAt,
@@ -55,12 +57,17 @@ export const PortfolioCard = ({
 }: PortfolioCardProps) => {
   const [showEvidence, setShowEvidence] = useState(false);
   
+  // Use submission_images if available, fallback to submissionFiles for backward compatibility
+  const evidenceFiles = submission_images || submissionFiles || [];
+  
   // Debug logging
   console.log('Portfolio card data:', { 
+    submission_images,
     submissionFiles, 
+    evidenceFiles,
     evidenceUrl, 
     evidenceType, 
-    hasEvidence: (submissionFiles && submissionFiles.length > 0) || evidenceUrl 
+    hasEvidence: (evidenceFiles && evidenceFiles.length > 0) || evidenceUrl 
   });
   
   const handleLike = () => {
@@ -71,7 +78,7 @@ export const PortfolioCard = ({
     // TODO: Implement share functionality
   };
 
-  const hasEvidence = (submissionFiles && submissionFiles.length > 0) || evidenceUrl;
+  const hasEvidence = (evidenceFiles && evidenceFiles.length > 0) || evidenceUrl;
 
   return (
     <Card className={cn("hover:shadow-lg transition-all duration-300", className)}>
@@ -113,11 +120,11 @@ export const PortfolioCard = ({
       </CardHeader>
 
       <CardContent className="space-y-4">
-        {showEvidence && submissionFiles && submissionFiles.length > 0 && (
+        {showEvidence && evidenceFiles && evidenceFiles.length > 0 && (
           <div className="rounded-lg bg-muted/50 p-4 border border-border/50">
             <div className="text-sm text-muted-foreground mb-2">Evidence Files:</div>
             <div className="grid grid-cols-2 gap-2">
-              {submissionFiles.slice(0, 4).map((fileUrl, index) => {
+              {evidenceFiles.slice(0, 4).map((fileUrl, index) => {
                 const isVideo = fileUrl.startsWith('data:video/') || evidenceType === 'video';
                 const isDocument = fileUrl.startsWith('data:application/pdf') || fileUrl.startsWith('data:application/');
                 
@@ -157,14 +164,14 @@ export const PortfolioCard = ({
                 );
               })}
             </div>
-            {submissionFiles.length > 4 && (
+            {evidenceFiles.length > 4 && (
               <p className="text-xs text-muted-foreground mt-2">
-                +{submissionFiles.length - 4} more files
+                +{evidenceFiles.length - 4} more files
               </p>
             )}
           </div>
         )}
-        {showEvidence && evidenceUrl && !submissionFiles?.length && (
+        {showEvidence && evidenceUrl && !evidenceFiles?.length && (
           <div className="rounded-lg bg-muted/50 p-4 border border-border/50">
             <div className="text-sm text-muted-foreground mb-2">Evidence:</div>
             <div className="text-sm">{evidenceUrl}</div>
