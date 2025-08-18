@@ -2,8 +2,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Heart, Eye, Share2, Calendar, Trophy } from "lucide-react";
+import { Heart, Eye, Share2, Calendar, Trophy, ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useState } from "react";
 
 interface PortfolioCardProps {
   id: string;
@@ -52,6 +53,8 @@ export const PortfolioCard = ({
   userName,
   className
 }: PortfolioCardProps) => {
+  const [showEvidence, setShowEvidence] = useState(false);
+  
   const handleLike = () => {
     // TODO: Implement like functionality
   };
@@ -59,6 +62,8 @@ export const PortfolioCard = ({
   const handleShare = () => {
     // TODO: Implement share functionality
   };
+
+  const hasEvidence = (submissionFiles && submissionFiles.length > 0) || evidenceUrl;
 
   return (
     <Card className={cn("hover:shadow-lg transition-all duration-300", className)}>
@@ -80,10 +85,27 @@ export const PortfolioCard = ({
           <span className="text-xl">{evidenceIcons[evidenceType]}</span>
           {title}
         </CardTitle>
+        
+        {hasEvidence && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowEvidence(!showEvidence)}
+            className="w-fit mt-2 text-xs"
+          >
+            <span className="text-lg mr-2">{evidenceIcons[evidenceType]}</span>
+            View Evidence ({evidenceType})
+            {showEvidence ? (
+              <ChevronUp className="ml-2 h-3 w-3" />
+            ) : (
+              <ChevronDown className="ml-2 h-3 w-3" />
+            )}
+          </Button>
+        )}
       </CardHeader>
 
       <CardContent className="space-y-4">
-        {submissionFiles && submissionFiles.length > 0 && (
+        {showEvidence && submissionFiles && submissionFiles.length > 0 && (
           <div className="rounded-lg bg-muted/50 p-4 border border-border/50">
             <div className="text-sm text-muted-foreground mb-2">Evidence Files:</div>
             <div className="grid grid-cols-2 gap-2">
@@ -134,7 +156,7 @@ export const PortfolioCard = ({
             )}
           </div>
         )}
-        {evidenceUrl && !submissionFiles?.length && (
+        {showEvidence && evidenceUrl && !submissionFiles?.length && (
           <div className="rounded-lg bg-muted/50 p-4 border border-border/50">
             <div className="text-sm text-muted-foreground mb-2">Evidence:</div>
             <div className="text-sm">{evidenceUrl}</div>
