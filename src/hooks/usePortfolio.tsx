@@ -68,8 +68,29 @@ export const usePortfolio = () => {
         
       if (error) throw error;
       
-      console.log('Fetched portfolio items:', data?.length || 0, 'items');
-      setPortfolioItems(data || []);
+      // Filter out items with corrupted submission_images data
+      const cleanData = (data || []).filter(item => {
+        if (item.submission_images) {
+          try {
+            // If it's already an array, keep it
+            if (Array.isArray(item.submission_images)) {
+              return true;
+            }
+            // If it's a string, try to parse it
+            if (typeof item.submission_images === 'string') {
+              JSON.parse(item.submission_images);
+            }
+            return true;
+          } catch (e) {
+            console.warn('Filtering out portfolio item with corrupted submission_images:', item.id);
+            return false;
+          }
+        }
+        return true;
+      });
+      
+      console.log('Fetched portfolio items:', cleanData?.length || 0, 'items');
+      setPortfolioItems(cleanData);
     } catch (error) {
       console.error('Error fetching portfolio items:', error);
       toast({
