@@ -225,20 +225,43 @@ export const usePortfolio = () => {
     if (!user) return;
 
     try {
+      console.log('Starting portfolio sync...');
+      
       // Get all challenge completions
-      const { data: completions } = await supabase
+      const { data: completions, error: completionsError } = await supabase
         .from('challenge_completions')
         .select('challenge_id, submission_text, reflection, evidence_type, challenge_category, submission_images')
         .eq('user_id', user.id);
 
+      if (completionsError) {
+        console.error('Error fetching completions:', completionsError);
+        throw completionsError;
+      }
+
+      console.log('Found completions:', completions?.length || 0, completions);
+
       // Get existing portfolio items
-      const { data: existing } = await supabase
+      const { data: existing, error: existingError } = await supabase
         .from('portfolios')
         .select('id, challenge_id, submission_images')
         .eq('user_id', user.id)
         .not('challenge_id', 'is', null);
 
-      if (!completions) return;
+      if (existingError) {
+        console.error('Error fetching existing portfolio:', existingError);
+        throw existingError;
+      }
+
+      console.log('Found existing portfolio items:', existing?.length || 0, existing);
+
+      if (!completions || completions.length === 0) {
+        toast({
+          title: "No Completions Found",
+          description: "No challenge completions found to sync.",
+          variant: "destructive",
+        });
+        return;
+      }
 
       const existingChallengeIds = existing?.map(item => item.challenge_id) || [];
       const challengeTitles: Record<number, string> = {
