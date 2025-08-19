@@ -117,11 +117,13 @@ export const PortfolioDetailModal = ({ isOpen, onClose, portfolio, showEvidenceB
             </div>
           )}
 
-          {/* General Reflection */}
-          {portfolio.reflection && (
+          {/* General Reflection or Submission Text */}
+          {(portfolio.reflection || portfolio.submission_text) && (
             <div>
               <h3 className="font-semibold mb-2">Reflection</h3>
-              <p className="text-sm leading-relaxed bg-muted/50 p-4 rounded-lg">{portfolio.reflection}</p>
+              <p className="text-sm leading-relaxed bg-muted/50 p-4 rounded-lg">
+                {portfolio.reflection || portfolio.submission_text}
+              </p>
             </div>
           )}
 

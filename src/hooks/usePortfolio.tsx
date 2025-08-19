@@ -41,7 +41,7 @@ export const usePortfolio = (sharedUserId?: string) => {
         .select('id, user_id, challenge_id, submission_text, evidence_type, completed_at, reflection, challenge_category, submission_images')
         .eq('user_id', userId || user?.id)
         .order('completed_at', { ascending: false })
-        .limit(50);
+        .limit(30);
         
       if (!challengeError && challengeData) {
         // Clean up any corrupted JSON data and transform to portfolio format
@@ -110,7 +110,7 @@ export const usePortfolio = (sharedUserId?: string) => {
             reflection: item.reflection,
             submission_files: [],
             submission_text: item.submission_text,
-            reflection_questions: {} // Initialize empty - could be populated from specific challenge data
+            reflection_questions: {}
           };
        });
        

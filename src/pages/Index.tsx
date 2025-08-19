@@ -48,28 +48,15 @@ const Index = () => {
   const [lastCompletedChallenge, setLastCompletedChallenge] = useState<number | null>(null);
   const { celebrationState, stopCelebration } = useCelebration();
   const [isSharedView, setIsSharedView] = useState(false);
+  const [sharedUserId, setSharedUserId] = useState<string | null>(null);
 
   useEffect(() => {
-    // Check for shared portfolio URL parameter
     const params = new URLSearchParams(window.location.search);
     const shareParam = params.get('share');
     if (shareParam) {
       setIsSharedView(true);
+      setSharedUserId(shareParam);
       setActiveTab('portfolio');
-      
-      // Decode and validate the user ID if needed
-      let sharedUserId = shareParam;
-      try {
-        // Try to decode base64 if it was encoded
-        if (shareParam.length % 4 === 0 && /^[A-Za-z0-9+/]*={0,2}$/.test(shareParam)) {
-          sharedUserId = atob(shareParam);
-        }
-      } catch (e) {
-        // Use as-is if decoding fails
-        sharedUserId = shareParam;
-      }
-      
-      console.log('Shared portfolio view for user:', sharedUserId);
     }
 
     const fetchUserRole = async () => {
@@ -258,7 +245,7 @@ const Index = () => {
                   <EvidenceTracker />
                 </div>
               )}
-              <StudentPortfolio isSharedView={isSharedView} sharedUserId={isSharedView ? (new URLSearchParams(window.location.search).get('share') || undefined) : undefined} />
+              <StudentPortfolio sharedUserId={sharedUserId} />
             </TabsContent>
 
             {!isSharedView && (userRole === 'teacher' || userRole === 'admin') && (

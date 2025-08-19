@@ -68,11 +68,10 @@ const getLessonQuestion = (lessonId: number, questionId: string): string => {
 };
 
 interface StudentPortfolioProps {
-  isSharedView?: boolean;
   sharedUserId?: string;
 }
 
-export const StudentPortfolio = ({ isSharedView = false, sharedUserId }: StudentPortfolioProps) => {
+export const StudentPortfolio = ({ sharedUserId }: StudentPortfolioProps) => {
   const { portfolioItems, loading, toggleFeatured, syncPortfolioFromChallenges } = usePortfolio(sharedUserId);
   const { getGroupedReflections, loading: reflectionsLoading } = useLessonReflections();
   const [selectedItem, setSelectedItem] = useState<any>(null);
@@ -82,6 +81,7 @@ export const StudentPortfolio = ({ isSharedView = false, sharedUserId }: Student
   const { toast } = useToast();
   const { user } = useAuth();
 
+  const isSharedView = !!sharedUserId;
   const isPortfolioComplete = portfolioItems.length >= 20;
 
   const getCategoryIcon = (category: string) => {
