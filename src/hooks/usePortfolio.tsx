@@ -19,9 +19,11 @@ export interface PortfolioItem {
   submission_images?: string[];
   reflection?: string;
   submission_files?: string[];
+  submission_text?: string;
+  reflection_questions?: Record<string, string>;
 }
 
-export const usePortfolio = () => {
+export const usePortfolio = (sharedUserId?: string) => {
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([]);
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
@@ -32,13 +34,14 @@ export const usePortfolio = () => {
     try {
       setLoading(true);
       
-      // First try to fetch from challenge_completions which has the actual data
+      // Try to fetch with essential fields only to avoid timeouts
       console.log('Fetching challenge completions...');
       const { data: challengeData, error: challengeError } = await supabase
         .from('challenge_completions')
-        .select('*')
+        .select('id, user_id, challenge_id, submission_text, evidence_type, completed_at, reflection, challenge_category, submission_images')
         .eq('user_id', userId || user?.id)
-        .order('completed_at', { ascending: false });
+        .order('completed_at', { ascending: false })
+        .limit(50);
         
       if (!challengeError && challengeData) {
         // Clean up any corrupted JSON data and transform to portfolio format
@@ -90,23 +93,25 @@ export const usePortfolio = () => {
            40: "Build a mini escape room experience using items from your house"
          };
 
-         return {
-           id: item.id,
-           user_id: item.user_id,
-           title: challengeTitles[item.challenge_id] || `Challenge ${item.challenge_id}`,
-           description: item.submission_text || '',
-           image_url: cleanedImages[0] || undefined,
-           category: 'challenge',
-           challenge_id: item.challenge_id,
-           lesson_id: undefined,
-           is_featured: false,
-           created_at: item.completed_at,
-           updated_at: item.completed_at,
-           evidence_type: item.evidence_type,
-           submission_images: cleanedImages,
-           reflection: item.reflection,
-           submission_files: []
-         };
+          return {
+            id: item.id,
+            user_id: item.user_id,
+            title: challengeTitles[item.challenge_id] || `Challenge ${item.challenge_id}`,
+            description: item.submission_text || '',
+            image_url: cleanedImages[0] || undefined,
+            category: 'challenge',
+            challenge_id: item.challenge_id,
+            lesson_id: undefined,
+            is_featured: false,
+            created_at: item.completed_at,
+            updated_at: item.completed_at,
+            evidence_type: item.evidence_type,
+            submission_images: cleanedImages,
+            reflection: item.reflection,
+            submission_files: [],
+            submission_text: item.submission_text,
+            reflection_questions: {} // Initialize empty - could be populated from specific challenge data
+          };
        });
        
        console.log('Fetched and cleaned portfolio items:', cleanedData.length, 'items');
@@ -174,14 +179,15 @@ export const usePortfolio = () => {
    }
  }
 
- // Effect to load portfolio items when user changes
- useEffect(() => {
-   if (user?.id) {
-     fetchPortfolioItems();
-   } else {
-     setLoading(false);
-   }
- }, [user?.id]);
+  // Effect to load portfolio items when user changes
+  useEffect(() => {
+    const targetUserId = sharedUserId || user?.id;
+    if (targetUserId) {
+      fetchPortfolioItems(targetUserId);
+    } else {
+      setLoading(false);
+    }
+  }, [user?.id, sharedUserId]);
 
  // Add to portfolio function
  async function addToPortfolio(

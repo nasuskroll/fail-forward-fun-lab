@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { usePortfolio } from "@/hooks/usePortfolio";
 import { useLessonReflections } from "@/hooks/useLessonReflections";
 import { ChallengePeerGallery } from "@/components/Challenges/ChallengePeerGallery";
+import { PortfolioDetailModal } from "./PortfolioDetailModal";
 import { Folder, Star, Calendar, Trophy, BookOpen, Target, Users, Share, Link, Download, ExternalLink } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
@@ -68,14 +69,16 @@ const getLessonQuestion = (lessonId: number, questionId: string): string => {
 
 interface StudentPortfolioProps {
   isSharedView?: boolean;
+  sharedUserId?: string;
 }
 
-export const StudentPortfolio = ({ isSharedView = false }: StudentPortfolioProps) => {
-  const { portfolioItems, loading, toggleFeatured, syncPortfolioFromChallenges } = usePortfolio();
+export const StudentPortfolio = ({ isSharedView = false, sharedUserId }: StudentPortfolioProps) => {
+  const { portfolioItems, loading, toggleFeatured, syncPortfolioFromChallenges } = usePortfolio(sharedUserId);
   const { getGroupedReflections, loading: reflectionsLoading } = useLessonReflections();
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [peerGalleryOpen, setPeerGalleryOpen] = useState(false);
   const [selectedChallenge, setSelectedChallenge] = useState<any>(null);
+  const [showEvidenceByDefault, setShowEvidenceByDefault] = useState(false);
   const { toast } = useToast();
   const { user } = useAuth();
 
@@ -184,7 +187,7 @@ export const StudentPortfolio = ({ isSharedView = false }: StudentPortfolioProps
                   <Button 
                     variant="outline"
                     onClick={() => {
-                      const portfolioUrl = `${window.location.origin}/?tab=portfolio&share=${btoa(user?.id || 'anonymous')}`;
+                      const portfolioUrl = `${window.location.origin}/?share=${user?.id || 'anonymous'}`;
                       navigator.clipboard.writeText(portfolioUrl);
                       toast({
                         title: "Portfolio link copied!",
@@ -234,7 +237,14 @@ export const StudentPortfolio = ({ isSharedView = false }: StudentPortfolioProps
               className={`cursor-pointer transition-all hover:shadow-lg ${
                 item.is_featured ? 'ring-2 ring-yellow-400' : ''
               }`}
-              onClick={() => setSelectedItem(item)}
+              onClick={() => {
+                setSelectedItem({
+                  ...item,
+                  user_name: user?.user_metadata?.full_name || user?.email || "Unknown User",
+                  user_avatar: user?.user_metadata?.avatar_url
+                });
+                setShowEvidenceByDefault(false);
+              }}
             >
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between">
@@ -365,7 +375,18 @@ export const StudentPortfolio = ({ isSharedView = false }: StudentPortfolioProps
                 
                 {item.evidence_type && (
                   <div className="mb-2">
-                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-muted">
+                    <span 
+                      className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-muted cursor-pointer hover:bg-muted/80 transition-colors"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedItem({
+                          ...item,
+                          user_name: user?.user_metadata?.full_name || user?.email || "Unknown User",
+                          user_avatar: user?.user_metadata?.avatar_url
+                        });
+                        setShowEvidenceByDefault(true);
+                      }}
+                    >
                       {item.evidence_type === 'photo' && '📸 Photo Journal'}
                       {item.evidence_type === 'video' && '🎥 Video Documentation'}
                       {item.evidence_type === 'written' && '✍️ Written Journal'}
@@ -505,211 +526,18 @@ export const StudentPortfolio = ({ isSharedView = false }: StudentPortfolioProps
         </TabsContent>
       </Tabs>
 
-      {/* Portfolio Item Detail Modal */}
-      <Dialog open={!!selectedItem} onOpenChange={() => setSelectedItem(null)}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          {selectedItem && (
-            <>
-              <DialogHeader>
-                <div className="flex items-center justify-between">
-                  <DialogTitle>{selectedItem.title}</DialogTitle>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => toggleFeatured(selectedItem.id, !selectedItem.is_featured)}
-                  >
-                    <Star className={`h-4 w-4 mr-1 ${
-                      selectedItem.is_featured ? 'text-yellow-500 fill-yellow-500' : ''
-                    }`} />
-                    {selectedItem.is_featured ? 'Unfeature' : 'Feature'}
-                  </Button>
-                </div>
-              </DialogHeader>
-
-              <div className="space-y-4">
-                <div className="flex items-center gap-2">
-                  <Badge variant={getCategoryColor(selectedItem.category) as any}>
-                    {selectedItem.category}
-                  </Badge>
-                  <span className="text-sm text-muted-foreground">
-                    {formatDistanceToNow(new Date(selectedItem.created_at), { addSuffix: true })}
-                  </span>
-                </div>
-
-                {selectedItem.description && (
-                  <div>
-                    <h4 className="font-medium mb-2">Description</h4>
-                    <p className="text-muted-foreground whitespace-pre-wrap">
-                      {selectedItem.description}
-                    </p>
-                  </div>
-                )}
-
-                {selectedItem.image_url && (
-                  <div>
-                    <h4 className="font-medium mb-2">Documentation</h4>
-                    <img 
-                      src={selectedItem.image_url} 
-                      alt={selectedItem.title}
-                      className="w-full max-h-96 object-contain rounded border"
-                    />
-                  </div>
-                )}
-
-                 {selectedItem.submission_images && selectedItem.submission_images.length > 0 && (
-                   <div>
-                     <h4 className="font-medium mb-2">Evidence Submissions</h4>
-                     <div className="grid grid-cols-1 gap-3">
-                        {selectedItem.submission_images.map((content, index) => {
-                          const fileExtension = content.split('.').pop()?.toLowerCase() || '';
-                          // Check both file extension and MIME type for base64 data
-                          const isVideo = ['mp4', 'mov', 'avi', 'webm', 'mkv'].includes(fileExtension) || 
-                                         content.startsWith('data:video/') || 
-                                         selectedItem.evidence_type === 'video';
-                          const isDocument = ['pdf', 'doc', 'docx', 'txt', 'rtf'].includes(fileExtension) ||
-                                           content.startsWith('data:application/pdf') ||
-                                           content.startsWith('data:application/msword') ||
-                                           content.startsWith('data:application/vnd.openxmlformats-officedocument');
-                         
-                         // Handle video content
-                         if (isVideo) {
-                           return (
-                             <div key={index} className="space-y-2">
-                               <div className="flex items-center gap-2 text-sm font-medium">
-                                 🎥 Video Documentation {index + 1}
-                               </div>
-                               <video 
-                                 src={content}
-                                 className="w-full max-h-96 object-contain rounded border"
-                                 controls
-                                 preload="metadata"
-                               />
-                             </div>
-                           );
-                         }
-                         
-                         // Handle written journal entries (data URLs with text)
-                         if (content.startsWith('data:text') || selectedItem.evidence_type === 'written') {
-                           try {
-                             const textContent = content.startsWith('data:text') 
-                               ? decodeURIComponent(content.split(',')[1])
-                               : content;
-                             return (
-                               <div key={index} className="space-y-2">
-                                 <div className="flex items-center gap-2 text-sm font-medium">
-                                   ✍️ Journal Entry {index + 1}
-                                 </div>
-                                 <div className="bg-muted/30 rounded-lg p-4 border">
-                                   <pre className="whitespace-pre-wrap text-sm text-foreground font-sans">
-                                     {textContent}
-                                   </pre>
-                                 </div>
-                               </div>
-                             );
-                           } catch (error) {
-                             return (
-                               <div key={index} className="space-y-2">
-                                 <div className="flex items-center gap-2 text-sm font-medium">
-                                   ✍️ Journal Entry {index + 1}
-                                 </div>
-                                 <div className="bg-muted/30 rounded-lg p-4 border">
-                                   <p className="text-sm text-foreground">
-                                     {content}
-                                   </p>
-                                 </div>
-                               </div>
-                             );
-                           }
-                          }
-                          
-                          // Handle document files
-                          if (isDocument) {
-                            return (
-                              <div key={index} className="space-y-2">
-                                <div className="flex items-center gap-2 text-sm font-medium">
-                                  📄 Document {index + 1} ({fileExtension.toUpperCase()})
-                                </div>
-                                <div 
-                                  className="bg-muted/30 rounded-lg p-8 border cursor-pointer hover:bg-muted/40 transition-colors"
-                                  onClick={() => window.open(content, '_blank')}
-                                >
-                                  <div className="text-center">
-                                    <ExternalLink className="h-12 w-12 mx-auto mb-2 text-muted-foreground" />
-                                    <p className="text-sm font-medium">Click to open {fileExtension.toUpperCase()} document</p>
-                                    <p className="text-xs text-muted-foreground mt-1">Opens in new tab</p>
-                                  </div>
-                                </div>
-                              </div>
-                            );
-                          }
-                          
-                          // Handle social media posts or links
-                          if (content.startsWith('http') && (content.includes('tiktok') || content.includes('instagram') || content.includes('twitter') || content.includes('youtube') || selectedItem.evidence_type === 'social')) {
-                           return (
-                             <div key={index} className="space-y-2">
-                               <div className="flex items-center gap-2 text-sm font-medium">
-                                 📱 Social Media Post {index + 1}
-                               </div>
-                               <div className="bg-muted/30 rounded-lg p-4 border">
-                                 <a 
-                                   href={content} 
-                                   target="_blank" 
-                                   rel="noopener noreferrer"
-                                   className="text-primary hover:underline flex items-center gap-2"
-                                 >
-                                   🔗 View Social Media Post
-                                   <ExternalLink className="h-4 w-4" />
-                                 </a>
-                               </div>
-                             </div>
-                           );
-                         }
-                         
-                         // Handle regular images
-                         return (
-                           <div key={index} className="space-y-2">
-                             <div className="flex items-center gap-2 text-sm font-medium">
-                               📸 Photo Evidence {index + 1}
-                             </div>
-                             <img 
-                               src={content} 
-                               alt={`Evidence ${index + 1}`}
-                               className="w-full max-h-96 object-contain rounded border"
-                             />
-                           </div>
-                         );
-                       })}
-                     </div>
-                   </div>
-                 )}
-
-                {selectedItem.evidence_type && (
-                  <div>
-                    <h4 className="font-medium mb-2">Evidence Type</h4>
-                    <span className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-muted">
-                      {selectedItem.evidence_type === 'photo' && '📸 Photo Journal'}
-                      {selectedItem.evidence_type === 'video' && '🎥 Video Documentation'}
-                      {selectedItem.evidence_type === 'written' && '✍️ Written Journal'}
-                      {selectedItem.evidence_type === 'social' && '📱 Social Media Post'}
-                    </span>
-                  </div>
-                )}
-
-                {selectedItem.reflection && (
-                  <div>
-                    <h4 className="font-medium mb-2">Reflection</h4>
-                    <div className="bg-muted/50 rounded-lg p-4">
-                      <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                        {selectedItem.reflection}
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+      {/* Portfolio Detail Modal */}
+      {selectedItem && (
+        <PortfolioDetailModal
+          isOpen={!!selectedItem}
+          onClose={() => {
+            setSelectedItem(null);
+            setShowEvidenceByDefault(false);
+          }}
+          portfolio={selectedItem}
+          showEvidenceByDefault={showEvidenceByDefault}
+        />
+      )}
 
       {/* Peer Gallery Modal */}
       {selectedChallenge && (

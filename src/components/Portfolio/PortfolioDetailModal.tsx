@@ -25,6 +25,7 @@ interface PortfolioDetailModalProps {
     user_avatar?: string;
     lesson_id?: number;
     challenge_id?: number;
+    user_id?: string;
   };
   showEvidenceByDefault?: boolean;
 }
