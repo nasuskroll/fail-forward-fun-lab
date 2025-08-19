@@ -37,6 +37,7 @@ interface PortfolioCardProps {
   userName: string;
   className?: string;
   onClick?: () => void;
+  onEvidenceClick?: () => void;
 }
 
 export const PortfolioCard = ({
@@ -56,7 +57,8 @@ export const PortfolioCard = ({
   userAvatar,
   userName,
   className,
-  onClick
+  onClick,
+  onEvidenceClick
 }: PortfolioCardProps) => {
   const handleLike = () => {
     // TODO: Implement like functionality
@@ -86,7 +88,15 @@ export const PortfolioCard = ({
         </div>
         
         <CardTitle className="text-lg flex items-center gap-2">
-          <span className="text-xl">{evidenceIcons[evidenceType]}</span>
+          <span 
+            className="text-xl cursor-pointer hover:scale-110 transition-transform"
+            onClick={(e) => {
+              e.stopPropagation();
+              onEvidenceClick?.();
+            }}
+          >
+            {evidenceIcons[evidenceType]}
+          </span>
           {title}
         </CardTitle>
       </CardHeader>

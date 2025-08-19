@@ -88,6 +88,7 @@ export const PortfolioGrid = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [selectedPortfolio, setSelectedPortfolio] = useState<any>(null);
+  const [showEvidenceByDefault, setShowEvidenceByDefault] = useState(false);
 
   const filteredPortfolios = portfolioItems.filter((portfolio) => {
     const matchesSearch = portfolio.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -153,12 +154,24 @@ export const PortfolioGrid = () => {
                 views={0}
                 isOwner={portfolio.user_id === user?.id}
                 userName={user?.user_metadata?.full_name || user?.email || "Unknown User"}
-                onClick={() => setSelectedPortfolio({
-                  ...portfolio,
-                  title: displayTitle,
-                  user_name: user?.user_metadata?.full_name || user?.email || "Unknown User",
-                  user_avatar: user?.user_metadata?.avatar_url
-                })}
+                onClick={() => {
+                  setSelectedPortfolio({
+                    ...portfolio,
+                    title: displayTitle,
+                    user_name: user?.user_metadata?.full_name || user?.email || "Unknown User",
+                    user_avatar: user?.user_metadata?.avatar_url
+                  });
+                  setShowEvidenceByDefault(false);
+                }}
+                onEvidenceClick={() => {
+                  setSelectedPortfolio({
+                    ...portfolio,
+                    title: displayTitle,
+                    user_name: user?.user_metadata?.full_name || user?.email || "Unknown User",
+                    user_avatar: user?.user_metadata?.avatar_url
+                  });
+                  setShowEvidenceByDefault(true);
+                }}
               />
             );
           })}
@@ -178,8 +191,12 @@ export const PortfolioGrid = () => {
       {selectedPortfolio && (
         <PortfolioDetailModal
           isOpen={!!selectedPortfolio}
-          onClose={() => setSelectedPortfolio(null)}
+          onClose={() => {
+            setSelectedPortfolio(null);
+            setShowEvidenceByDefault(false);
+          }}
           portfolio={selectedPortfolio}
+          showEvidenceByDefault={showEvidenceByDefault}
         />
       )}
     </div>

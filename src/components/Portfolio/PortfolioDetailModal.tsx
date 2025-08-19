@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 interface PortfolioDetailModalProps {
   isOpen: boolean;
@@ -26,6 +26,7 @@ interface PortfolioDetailModalProps {
     lesson_id?: number;
     challenge_id?: number;
   };
+  showEvidenceByDefault?: boolean;
 }
 
 const categoryColors = {
@@ -49,8 +50,12 @@ const evidenceTypeLabels = {
   written: "Written Journal",
 };
 
-export const PortfolioDetailModal = ({ isOpen, onClose, portfolio }: PortfolioDetailModalProps) => {
-  const [showEvidence, setShowEvidence] = useState(false);
+export const PortfolioDetailModal = ({ isOpen, onClose, portfolio, showEvidenceByDefault = false }: PortfolioDetailModalProps) => {
+  const [showEvidence, setShowEvidence] = useState(showEvidenceByDefault);
+  
+  useEffect(() => {
+    setShowEvidence(showEvidenceByDefault);
+  }, [showEvidenceByDefault]);
   
   const evidenceFiles = portfolio.submission_files || portfolio.submission_images || [];
   const hasEvidence = (evidenceFiles && evidenceFiles.length > 0) || portfolio.submission_text;
