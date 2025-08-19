@@ -254,12 +254,24 @@ export const StudentPortfolio = () => {
                       {item.submission_images.map((fileUrl, index) => {
                         console.log('Portfolio file:', fileUrl, 'Type:', item.evidence_type);
                         
-                        // Detect file type more accurately
-                        const isVideo = fileUrl.startsWith('data:video/') || item.evidence_type === 'video';
-                        const isDocument = fileUrl.startsWith('data:application/pdf') || 
-                                         fileUrl.startsWith('data:application/') ||
-                                         fileUrl.startsWith('data:text/');
+                        // Detect file type more accurately - check extensions and data types
+                        const isVideo = item.evidence_type === 'video' || 
+                                       fileUrl.includes('.mp4') || 
+                                       fileUrl.includes('.mov') || 
+                                       fileUrl.includes('.avi') || 
+                                       fileUrl.includes('.webm') ||
+                                       fileUrl.startsWith('data:video/');
+                                       
+                        const isDocument = fileUrl.includes('.pdf') || 
+                                         fileUrl.includes('.doc') || 
+                                         fileUrl.includes('.docx') ||
+                                         fileUrl.startsWith('data:application/');
+                                         
                         const isImage = fileUrl.startsWith('data:image/') || 
+                                      fileUrl.includes('.jpg') ||
+                                      fileUrl.includes('.jpeg') ||
+                                      fileUrl.includes('.png') ||
+                                      fileUrl.includes('.gif') ||
                                       (!isVideo && !isDocument);
                         
                         if (isVideo) {
