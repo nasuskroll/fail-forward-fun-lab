@@ -37,14 +37,27 @@ const Index = () => {
   const { completedChallenges, loading: challengesLoading } = useChallengeProgress();
   const [activeTab, setActiveTab] = useState(() => {
     const params = new URLSearchParams(window.location.search);
+    const shareParam = params.get('share');
+    if (shareParam) {
+      return 'portfolio';
+    }
     return params.get('tab') || 'lessons';
   });
   const [userRole, setUserRole] = useState<string>('student');
   const [showCelebration, setShowCelebration] = useState(false);
   const [lastCompletedChallenge, setLastCompletedChallenge] = useState<number | null>(null);
   const { celebrationState, stopCelebration } = useCelebration();
+  const [isSharedView, setIsSharedView] = useState(false);
 
   useEffect(() => {
+    // Check for shared portfolio URL parameter
+    const params = new URLSearchParams(window.location.search);
+    const shareParam = params.get('share');
+    if (shareParam) {
+      setIsSharedView(true);
+      setActiveTab('portfolio');
+    }
+
     const fetchUserRole = async () => {
       if (user) {
         try {
@@ -56,8 +69,8 @@ const Index = () => {
           
           if (data?.role) {
             setUserRole(data.role);
-            // Set default tab based on role
-            if (data.role === 'teacher' || data.role === 'admin') {
+            // Set default tab based on role (but not if we're in shared view)
+            if (!shareParam && (data.role === 'teacher' || data.role === 'admin')) {
               setActiveTab('teacher');
             }
           }
@@ -175,53 +188,66 @@ const Index = () => {
         {/* Main Content */}
         {user && (
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className={`grid w-full ${
-              userRole === 'teacher' || userRole === 'admin' 
-                ? 'grid-cols-4 max-w-2xl' 
-                : 'grid-cols-3 max-w-lg'
-            } mx-auto mb-8`}>
-              <TabsTrigger value="lessons" className="flex items-center gap-2">
-                <BookOpen className="h-4 w-4" />
-                Lessons
-              </TabsTrigger>
-              <TabsTrigger value="challenges" className="flex items-center gap-2">
-                <Trophy className="h-4 w-4" />
-                Challenges
-              </TabsTrigger>
-              <TabsTrigger value="portfolio" className="flex items-center gap-2">
-                <Users className="h-4 w-4" />
-                Portfolio
-              </TabsTrigger>
-              {(userRole === 'teacher' || userRole === 'admin') && (
-                <TabsTrigger value="teacher" className="flex items-center gap-2">
-                  <Target className="h-4 w-4" />
-                  Teacher
+            {!isSharedView && (
+              <TabsList className={`grid w-full ${
+                userRole === 'teacher' || userRole === 'admin' 
+                  ? 'grid-cols-4 max-w-2xl' 
+                  : 'grid-cols-3 max-w-lg'
+              } mx-auto mb-8`}>
+                <TabsTrigger value="lessons" className="flex items-center gap-2">
+                  <BookOpen className="h-4 w-4" />
+                  Lessons
                 </TabsTrigger>
-              )}
-            </TabsList>
+                <TabsTrigger value="challenges" className="flex items-center gap-2">
+                  <Trophy className="h-4 w-4" />
+                  Challenges
+                </TabsTrigger>
+                <TabsTrigger value="portfolio" className="flex items-center gap-2">
+                  <Users className="h-4 w-4" />
+                  Portfolio
+                </TabsTrigger>
+                {(userRole === 'teacher' || userRole === 'admin') && (
+                  <TabsTrigger value="teacher" className="flex items-center gap-2">
+                    <Target className="h-4 w-4" />
+                    Teacher
+                  </TabsTrigger>
+                )}
+              </TabsList>
+            )}
 
-            <TabsContent value="lessons" className="space-y-8">
-              <MiniLessonsSection onViewChallenges={() => setActiveTab("challenges")} />
-            </TabsContent>
+            {!isSharedView && (
+              <>
+                <TabsContent value="lessons" className="space-y-8">
+                  <MiniLessonsSection onViewChallenges={() => setActiveTab("challenges")} />
+                </TabsContent>
 
-            <TabsContent value="challenges" className="space-y-8">
-              <ChallengesSection />
-            </TabsContent>
+                <TabsContent value="challenges" className="space-y-8">
+                  <ChallengesSection />
+                </TabsContent>
+              </>
+            )}
 
             <TabsContent value="portfolio" className="space-y-8">
               <div className="text-center mb-8">
-                <h2 className="text-3xl font-bold mb-4">Your Portfolio</h2>
+                <h2 className="text-3xl font-bold mb-4">
+                  {isSharedView ? "Student Portfolio" : "Your Portfolio"}
+                </h2>
                 <p className="text-muted-foreground">
-                  Showcase your completed challenges and achievements
+                  {isSharedView 
+                    ? "View this student's completed challenges and achievements"
+                    : "Showcase your completed challenges and achievements"
+                  }
                 </p>
               </div>
-              <div className="max-w-md mx-auto mb-8">
-                <EvidenceTracker />
-              </div>
-              <StudentPortfolio />
+              {!isSharedView && (
+                <div className="max-w-md mx-auto mb-8">
+                  <EvidenceTracker />
+                </div>
+              )}
+              <StudentPortfolio isSharedView={isSharedView} />
             </TabsContent>
 
-            {(userRole === 'teacher' || userRole === 'admin') && (
+            {!isSharedView && (userRole === 'teacher' || userRole === 'admin') && (
               <TabsContent value="teacher" className="space-y-8">
                 <TeacherDashboard />
               </TabsContent>

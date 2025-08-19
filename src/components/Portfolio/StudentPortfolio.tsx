@@ -10,6 +10,7 @@ import { ChallengePeerGallery } from "@/components/Challenges/ChallengePeerGalle
 import { Folder, Star, Calendar, Trophy, BookOpen, Target, Users, Share, Link, Download, ExternalLink } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 
 // Lesson data for getting lesson titles and questions
 const miniLessons = [
@@ -65,13 +66,18 @@ const getLessonQuestion = (lessonId: number, questionId: string): string => {
   return lesson?.questions[questionId as keyof typeof lesson.questions] || `Question: ${questionId}`;
 };
 
-export const StudentPortfolio = () => {
+interface StudentPortfolioProps {
+  isSharedView?: boolean;
+}
+
+export const StudentPortfolio = ({ isSharedView = false }: StudentPortfolioProps) => {
   const { portfolioItems, loading, toggleFeatured, syncPortfolioFromChallenges } = usePortfolio();
   const { getGroupedReflections, loading: reflectionsLoading } = useLessonReflections();
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [peerGalleryOpen, setPeerGalleryOpen] = useState(false);
   const [selectedChallenge, setSelectedChallenge] = useState<any>(null);
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const isPortfolioComplete = portfolioItems.length >= 20;
 
@@ -145,21 +151,27 @@ export const StudentPortfolio = () => {
         </TabsList>
 
         <TabsContent value="my-portfolio">
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex items-center justify-between mb-6">
             <div>
-              <h3 className="text-lg font-semibold">Your Portfolio ({portfolioItems.length} items)</h3>
-              <p className="text-sm text-muted-foreground">Your completed challenges and lessons</p>
+              <h3 className="text-lg font-semibold">
+                {isSharedView ? `Portfolio (${portfolioItems.length} items)` : `Your Portfolio (${portfolioItems.length} items)`}
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                {isSharedView ? "Completed challenges and lessons" : "Your completed challenges and lessons"}
+              </p>
             </div>
-            <Button 
-              variant="outline" 
-              onClick={syncPortfolioFromChallenges}
-              className="text-sm"
-            >
-              <Folder className="h-4 w-4 mr-2" />
-              Sync Missing Items
-            </Button>
+            {!isSharedView && (
+              <Button 
+                variant="outline" 
+                onClick={syncPortfolioFromChallenges}
+                className="text-sm"
+              >
+                <Folder className="h-4 w-4 mr-2" />
+                Sync Missing Items
+              </Button>
+            )}
           </div>
-          {isPortfolioComplete && (
+          {isPortfolioComplete && !isSharedView && (
             <div className="mb-8 p-6 bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-lg">
               <div className="flex items-center justify-between">
                 <div>
@@ -172,7 +184,7 @@ export const StudentPortfolio = () => {
                   <Button 
                     variant="outline"
                     onClick={() => {
-                      const portfolioUrl = `${window.location.origin}/?tab=portfolio&share=${btoa('portfolio-complete')}`;
+                      const portfolioUrl = `${window.location.origin}/?tab=portfolio&share=${btoa(user?.id || 'anonymous')}`;
                       navigator.clipboard.writeText(portfolioUrl);
                       toast({
                         title: "Portfolio link copied!",
@@ -185,7 +197,15 @@ export const StudentPortfolio = () => {
                   </Button>
                   <Button
                     onClick={() => {
-                      const portfolioData = JSON.stringify(portfolioItems, null, 2);
+                      const portfolioData = JSON.stringify(portfolioItems.map(item => ({
+                        title: item.title,
+                        description: item.description,
+                        category: item.category,
+                        evidence_type: item.evidence_type,
+                        reflection: item.reflection,
+                        submission_images: item.submission_images,
+                        created_at: item.created_at
+                      })), null, 2);
                       const blob = new Blob([portfolioData], { type: 'application/json' });
                       const url = URL.createObjectURL(blob);
                       const a = document.createElement('a');
