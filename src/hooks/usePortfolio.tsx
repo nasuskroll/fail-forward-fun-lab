@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
@@ -27,7 +27,7 @@ export const usePortfolio = () => {
   const { user } = useAuth();
   const { toast } = useToast();
 
-  const fetchPortfolioItems = useCallback(async (userId?: string) => {
+  const fetchPortfolioItems = async (userId?: string) => {
     try {
       setLoading(true);
       
@@ -171,15 +171,15 @@ export const usePortfolio = () => {
    } finally {
      setLoading(false);
    }
- }, [user?.id, toast]);
+ };
 
  useEffect(() => {
-   if (user) {
+   if (user?.id) {
      fetchPortfolioItems();
    } else {
      setLoading(false);
    }
- }, [user?.id, fetchPortfolioItems]);
+ }, [user?.id]);
 
   const addToPortfolio = async (
     title: string,
