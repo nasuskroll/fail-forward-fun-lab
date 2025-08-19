@@ -100,26 +100,18 @@ export const PortfolioCard = ({
         </div>
         
         <CardTitle className="text-lg flex items-center gap-2">
-          <span className="text-xl">{evidenceIcons[evidenceType]}</span>
+          {hasEvidence ? (
+            <button
+              onClick={() => setShowEvidence(!showEvidence)}
+              className="text-xl hover:scale-110 transition-transform cursor-pointer"
+            >
+              {evidenceIcons[evidenceType]}
+            </button>
+          ) : (
+            <span className="text-xl">{evidenceIcons[evidenceType]}</span>
+          )}
           {title}
         </CardTitle>
-        
-        {hasEvidence && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setShowEvidence(!showEvidence)}
-            className="w-fit mt-2 text-xs"
-          >
-            <span className="text-lg mr-2">{evidenceIcons[evidenceType]}</span>
-            View Evidence ({evidenceType})
-            {showEvidence ? (
-              <ChevronUp className="ml-2 h-3 w-3" />
-            ) : (
-              <ChevronDown className="ml-2 h-3 w-3" />
-            )}
-          </Button>
-        )}
       </CardHeader>
 
       <CardContent className="space-y-4">
