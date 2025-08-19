@@ -64,6 +64,7 @@ export const PortfolioGrid = () => {
               evidenceType={portfolio.evidence_type as "video" | "photo" | "social" | "written" || "written"}
               evidenceUrl={portfolio.image_url}
               submission_images={portfolio.submission_images}
+              submission_files={portfolio.submission_files}
               reflection={portfolio.reflection || portfolio.description || "No reflection provided"}
               completedAt={portfolio.created_at}
               likes={0}

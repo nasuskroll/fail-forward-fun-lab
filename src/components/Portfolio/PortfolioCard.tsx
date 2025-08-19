@@ -13,6 +13,7 @@ interface PortfolioCardProps {
   evidenceType: "video" | "photo" | "social" | "written";
   evidenceUrl?: string;
   submission_images?: string[];
+  submission_files?: string[];
   submissionFiles?: string[]; // Keep for backward compatibility
   reflection: string;
   completedAt: string;
@@ -45,6 +46,7 @@ export const PortfolioCard = ({
   evidenceType,
   evidenceUrl,
   submission_images,
+  submission_files,
   submissionFiles,
   reflection,
   completedAt,
@@ -57,12 +59,13 @@ export const PortfolioCard = ({
 }: PortfolioCardProps) => {
   const [showEvidence, setShowEvidence] = useState(false);
   
-  // Use submission_images if available, fallback to submissionFiles for backward compatibility
-  const evidenceFiles = submission_images || submissionFiles || [];
+  // Use both submission_images and submission_files, prioritizing submission_files
+  const evidenceFiles = submission_files || submission_images || submissionFiles || [];
   
   // Debug logging
   console.log('Portfolio card data:', { 
     submission_images,
+    submission_files,
     submissionFiles, 
     evidenceFiles,
     evidenceUrl, 
