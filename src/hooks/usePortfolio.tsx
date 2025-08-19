@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
@@ -27,19 +27,12 @@ export const usePortfolio = () => {
   const { user } = useAuth();
   const { toast } = useToast();
 
-  useEffect(() => {
-    if (user) {
-      fetchPortfolioItems();
-    } else {
-      setLoading(false);
-    }
-  }, [user?.id]); // Use user.id instead of user object to prevent unnecessary re-renders
-
-  const fetchPortfolioItems = async (userId?: string) => {
+  const fetchPortfolioItems = useCallback(async (userId?: string) => {
     try {
       setLoading(true);
       
       // First try to fetch from challenge_completions which has the actual data
+      console.log('Fetching challenge completions...');
       const { data: challengeData, error: challengeError } = await supabase
         .from('challenge_completions')
         .select('*')
@@ -69,116 +62,124 @@ export const usePortfolio = () => {
                    }
                  }
                }
-            }
-          } catch (parseError) {
-            console.warn('Failed to parse submission_images for item:', item.id, parseError);
-            cleanedImages = [];
-          }
+           }
+         } catch (parseError) {
+           console.warn('Failed to parse submission_images for item:', item.id, parseError);
+           cleanedImages = [];
+         }
 
-          // Transform to portfolio format
-          const challengeTitles: Record<number, string> = {
-            1: "Turn $20 into $200 in 1 Hour",
-            2: "Sell Lemonade & Then the Empty Cups", 
-            3: "Trade a paperclip up as many times as possible within an hour",
-            4: "Barter a pack of Starburst for a full breakfast",
-            5: "Collect as many food donations as possible in an hour and host a party",
-            6: "Sell an item you own but no longer use, documenting how price negotiation played a role",
-            7: "Buy a thrift store item and resell it for a profit within 24 hours",
-            9: "Partner with a local business to sell their product on commission",
-            11: "Try to get people to donate to a cause of your choice using only your pitch",
-            13: "Post content daily for a week, analyzing engagement and making data-driven adjustments",
-            14: "Attempt to get a verified celebrity to respond to your social media post in an hour",
-            15: "Create a viral challenge and get as many people as possible to participate",
-            26: "Challenge 26",
-            27: "Negotiate a discount at a store and document the experience",
-            32: "Find a mentor and document a 15-minute conversation with them about entrepreneurship",
-            39: "Create a humorous fake product and make a commercial for it",
-            40: "Build a mini escape room experience using items from your house"
-          };
+         // Transform to portfolio format
+         const challengeTitles: Record<number, string> = {
+           1: "Turn $20 into $200 in 1 Hour",
+           2: "Sell Lemonade & Then the Empty Cups", 
+           3: "Trade a paperclip up as many times as possible within an hour",
+           4: "Barter a pack of Starburst for a full breakfast",
+           5: "Collect as many food donations as possible in an hour and host a party",
+           6: "Sell an item you own but no longer use, documenting how price negotiation played a role",
+           7: "Buy a thrift store item and resell it for a profit within 24 hours",
+           9: "Partner with a local business to sell their product on commission",
+           11: "Try to get people to donate to a cause of your choice using only your pitch",
+           13: "Post content daily for a week, analyzing engagement and making data-driven adjustments",
+           14: "Attempt to get a verified celebrity to respond to your social media post in an hour",
+           15: "Create a viral challenge and get as many people as possible to participate",
+           26: "Challenge 26",
+           27: "Negotiate a discount at a store and document the experience",
+           32: "Find a mentor and document a 15-minute conversation with them about entrepreneurship",
+           39: "Create a humorous fake product and make a commercial for it",
+           40: "Build a mini escape room experience using items from your house"
+         };
 
-          return {
-            id: item.id,
-            user_id: item.user_id,
-            title: challengeTitles[item.challenge_id] || `Challenge ${item.challenge_id}`,
-            description: item.submission_text || '',
-            image_url: cleanedImages[0] || undefined,
-            category: 'challenge',
-            challenge_id: item.challenge_id,
-            lesson_id: undefined,
-            is_featured: false,
-            created_at: item.completed_at,
-            updated_at: item.completed_at,
-            evidence_type: item.evidence_type,
-            submission_images: cleanedImages,
-            reflection: item.reflection,
-            submission_files: []
-          };
-        });
-        
-        console.log('Fetched and cleaned portfolio items:', cleanedData.length, 'items');
-        setPortfolioItems(cleanedData);
-        return;
-      }
-      
-      // Fallback to portfolios table
-      console.log('Trying portfolios table...');
-      const { data, error } = await supabase
-        .from('portfolios')
-        .select('*')
-        .eq('user_id', userId || user?.id)
-        .order('created_at', { ascending: false })
-        .limit(50);
-        
-      if (error) throw error;
-      
-      console.log('Fetched portfolio items from portfolios table:', data?.length || 0, 'items');
-      setPortfolioItems(data || []);
-    } catch (error) {
-      console.error('Error fetching portfolio items:', error);
-      
-      // Final fallback - try to get basic data without problematic fields
-      try {
-        console.log('Trying minimal query fallback...');
-        const { data: fallbackData, error: fallbackError } = await supabase
-          .from('challenge_completions')
-          .select('id, user_id, challenge_id, submission_text, evidence_type, completed_at')
-          .eq('user_id', userId || user?.id)
-          .order('completed_at', { ascending: false })
-          .limit(20);
-          
-        if (fallbackError) throw fallbackError;
-        
-        const minimalItems = fallbackData?.map(item => ({
-          id: item.id,
-          user_id: item.user_id,
-          title: `Challenge ${item.challenge_id}`,
-          description: item.submission_text || '',
-          category: 'challenge',
-          challenge_id: item.challenge_id,
-          is_featured: false,
-          created_at: item.completed_at,
-          updated_at: item.completed_at,
-          evidence_type: item.evidence_type,
-          submission_images: [],
-          reflection: '',
-          submission_files: []
-        })) || [];
-        
-        console.log('Fallback fetched:', minimalItems.length, 'items');
-        setPortfolioItems(minimalItems);
-      } catch (fallbackError) {
-        console.error('All fetching methods failed:', fallbackError);
-        toast({
-          title: "Portfolio loading issue",
-          description: "Try using 'Sync Missing Items' to rebuild your portfolio.",
-          variant: "destructive",
-        });
-        setPortfolioItems([]);
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
+         return {
+           id: item.id,
+           user_id: item.user_id,
+           title: challengeTitles[item.challenge_id] || `Challenge ${item.challenge_id}`,
+           description: item.submission_text || '',
+           image_url: cleanedImages[0] || undefined,
+           category: 'challenge',
+           challenge_id: item.challenge_id,
+           lesson_id: undefined,
+           is_featured: false,
+           created_at: item.completed_at,
+           updated_at: item.completed_at,
+           evidence_type: item.evidence_type,
+           submission_images: cleanedImages,
+           reflection: item.reflection,
+           submission_files: []
+         };
+       });
+       
+       console.log('Fetched and cleaned portfolio items:', cleanedData.length, 'items');
+       setPortfolioItems(cleanedData);
+       return;
+     }
+     
+     // Fallback to portfolios table
+     console.log('Trying portfolios table...');
+     const { data, error } = await supabase
+       .from('portfolios')
+       .select('*')
+       .eq('user_id', userId || user?.id)
+       .order('created_at', { ascending: false })
+       .limit(50);
+       
+     if (error) throw error;
+     
+     console.log('Fetched portfolio items from portfolios table:', data?.length || 0, 'items');
+     setPortfolioItems(data || []);
+   } catch (error) {
+     console.error('Error fetching portfolio items:', error);
+     
+     // Final fallback - try to get basic data without problematic fields
+     try {
+       console.log('Trying minimal query fallback...');
+       const { data: fallbackData, error: fallbackError } = await supabase
+         .from('challenge_completions')
+         .select('id, user_id, challenge_id, submission_text, evidence_type, completed_at')
+         .eq('user_id', userId || user?.id)
+         .order('completed_at', { ascending: false })
+         .limit(20);
+         
+       if (fallbackError) throw fallbackError;
+       
+       const minimalItems = fallbackData?.map(item => ({
+         id: item.id,
+         user_id: item.user_id,
+         title: `Challenge ${item.challenge_id}`,
+         description: item.submission_text || '',
+         category: 'challenge',
+         challenge_id: item.challenge_id,
+         is_featured: false,
+         created_at: item.completed_at,
+         updated_at: item.completed_at,
+         evidence_type: item.evidence_type,
+         submission_images: [],
+         reflection: '',
+         submission_files: []
+       })) || [];
+       
+       console.log('Fallback fetched:', minimalItems.length, 'items');
+       setPortfolioItems(minimalItems);
+     } catch (fallbackError) {
+       console.error('All fetching methods failed:', fallbackError);
+       toast({
+         title: "Portfolio loading issue",
+         description: "Try using 'Sync Missing Items' to rebuild your portfolio.",
+         variant: "destructive",
+       });
+       setPortfolioItems([]);
+     }
+   } finally {
+     setLoading(false);
+   }
+ }, [user?.id, toast]);
+
+ useEffect(() => {
+   if (user) {
+     fetchPortfolioItems();
+   } else {
+     setLoading(false);
+   }
+ }, [user?.id, fetchPortfolioItems]);
 
   const addToPortfolio = async (
     title: string,
