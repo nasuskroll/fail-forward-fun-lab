@@ -64,22 +64,26 @@ export const ChallengeSubmissionModal = ({
         const fileType = file.type.startsWith('image/') ? 'image' : 
                         file.type.startsWith('video/') ? 'video' : 'other';
         
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const result = e.target?.result as string;
-          setSubmissionFiles(prev => [...prev, {
-            file,
-            preview: result,
-            type: fileType
-          }]);
-        };
-        reader.readAsDataURL(file);
+        // Create preview URL for display only
+        const previewUrl = URL.createObjectURL(file);
+        setSubmissionFiles(prev => [...prev, {
+          file,
+          preview: previewUrl,
+          type: fileType
+        }]);
       });
     }
   };
 
   const removeFile = (index: number) => {
-    setSubmissionFiles(prev => prev.filter((_, i) => i !== index));
+    setSubmissionFiles(prev => {
+      const fileToRemove = prev[index];
+      // Clean up the object URL to prevent memory leaks
+      if (fileToRemove?.preview.startsWith('blob:')) {
+        URL.revokeObjectURL(fileToRemove.preview);
+      }
+      return prev.filter((_, i) => i !== index);
+    });
   };
 
   const toggleReflectionQuestion = (questionId: string) => {
