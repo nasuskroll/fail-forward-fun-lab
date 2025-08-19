@@ -128,8 +128,18 @@ export const PortfolioCard = ({
             <div className="text-sm text-muted-foreground mb-2">Evidence Files:</div>
             <div className="grid grid-cols-2 gap-2">
               {evidenceFiles.slice(0, 4).map((fileUrl, index) => {
-                const isVideo = fileUrl.startsWith('data:video/') || evidenceType === 'video';
-                const isDocument = fileUrl.startsWith('data:application/pdf') || fileUrl.startsWith('data:application/');
+                // Check if it's a video file by URL extension or evidence type
+                const isVideo = evidenceType === 'video' || 
+                               fileUrl.includes('.mp4') || 
+                               fileUrl.includes('.mov') || 
+                               fileUrl.includes('.avi') || 
+                               fileUrl.includes('.webm') ||
+                               fileUrl.startsWith('data:video/');
+                               
+                const isDocument = fileUrl.includes('.pdf') || 
+                                  fileUrl.includes('.doc') || 
+                                  fileUrl.includes('.docx') ||
+                                  fileUrl.startsWith('data:application/');
                 
                 if (isVideo) {
                   return (
