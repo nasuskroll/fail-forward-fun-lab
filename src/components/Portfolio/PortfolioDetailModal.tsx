@@ -61,7 +61,10 @@ export const PortfolioDetailModal = ({ isOpen, onClose, portfolio, showEvidenceB
   const evidenceFiles = portfolio.submission_files || portfolio.submission_images || [];
   const hasEvidence = (evidenceFiles && evidenceFiles.length > 0) || 
                      portfolio.submission_text || 
-                     portfolio.reflection;
+                     portfolio.evidence_type === 'video' || 
+                     portfolio.evidence_type === 'social' ||
+                     portfolio.evidence_type === 'photo' ||
+                     portfolio.evidence_type === 'written';
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
