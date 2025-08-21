@@ -29,19 +29,19 @@ export const usePortfolio = (sharedUserId?: string) => {
   const { user } = useAuth();
   const { toast } = useToast();
 
-  // Fetch portfolio items function
+  // Fetch portfolio items function - optimized for speed
   async function fetchPortfolioItems(userId?: string) {
     try {
       setLoading(true);
       
-      // Try to fetch with essential fields only to avoid timeouts
+      // Fast query with minimal data for better performance
       console.log('Fetching challenge completions...');
       const { data: challengeData, error: challengeError } = await supabase
         .from('challenge_completions')
-        .select('id, user_id, challenge_id, submission_text, evidence_type, completed_at, reflection, challenge_category, submission_images')
+        .select('id, user_id, challenge_id, submission_text, evidence_type, completed_at, reflection, submission_images')
         .eq('user_id', userId || user?.id)
         .order('completed_at', { ascending: false })
-        .limit(30);
+        .limit(25);
         
       if (!challengeError && challengeData) {
         // Clean up any corrupted JSON data and transform to portfolio format

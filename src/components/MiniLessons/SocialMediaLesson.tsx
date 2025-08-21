@@ -38,7 +38,7 @@ export const SocialMediaLesson = () => {
       setIsSubmitted(true);
       setCompletedSections([1, 2, 3, 4]);
     }
-  }, [isLessonComplete]);
+  }, [isLessonComplete, lessonId]);
 
   const markSectionComplete = (section: number) => {
     if (!completedSections.includes(section)) {

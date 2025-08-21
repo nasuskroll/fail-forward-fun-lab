@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { LessonLayout } from "./LessonLayout";
 import { LessonReflection } from "./LessonReflection";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,7 +32,16 @@ export const NetworkingLesson = () => {
   const [currentSection, setCurrentSection] = useState(1);
   const [completedSections, setCompletedSections] = useState<number[]>([]);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const { markLessonComplete } = useLessonProgress();
+  const { markLessonComplete, isLessonComplete } = useLessonProgress();
+
+  const lessonId = 3;
+
+  useEffect(() => {
+    if (isLessonComplete(lessonId)) {
+      setIsSubmitted(true);
+      setCompletedSections([1, 2, 3, 4]);
+    }
+  }, [isLessonComplete, lessonId]);
 
   const totalSections = 4;
   const progress = (completedSections.length / totalSections) * 100;
@@ -49,8 +58,7 @@ export const NetworkingLesson = () => {
   const handleReflectionSubmit = async (responses: Record<string, string>) => {
     setIsSubmitted(true);
     markSectionComplete(4);
-    // Mark the lesson as complete in Supabase
-    await markLessonComplete(3); // Lesson ID 3 for Networking
+    await markLessonComplete(lessonId);
   };
 
   const resources = [
@@ -249,7 +257,7 @@ export const NetworkingLesson = () => {
         return (
           <LessonReflection
             questions={reflectionQuestions}
-            lessonId={3}
+            lessonId={lessonId}
             onSubmit={handleReflectionSubmit}
             isSubmitted={isSubmitted}
           />
