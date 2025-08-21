@@ -50,7 +50,7 @@ export const SalesROILesson = () => {
       setIsSubmitted(true);
       setCompletedSections([1, 2, 3, 4]);
     }
-  }, [isLessonComplete]);
+  }, [isLessonComplete, lessonId]);
 
   const markSectionComplete = (section: number) => {
     if (!completedSections.includes(section)) {
@@ -174,7 +174,11 @@ export const SalesROILesson = () => {
                 <Button 
                   variant="outline" 
                   size="sm"
-                  onClick={() => window.open(resource.url, '_blank')}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    window.open(resource.url, '_blank', 'noopener,noreferrer');
+                  }}
                   className="hover:bg-secondary/10"
                 >
                   <ExternalLink className="h-4 w-4 mr-2" />

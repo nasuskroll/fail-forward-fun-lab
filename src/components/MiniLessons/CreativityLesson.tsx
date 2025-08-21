@@ -151,7 +151,11 @@ export const CreativityLesson = () => {
                 <Button 
                   variant="outline" 
                   size="sm"
-                  onClick={() => window.open(resource.url, '_blank')}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    window.open(resource.url, '_blank', 'noopener,noreferrer');
+                  }}
                   className="hover:bg-warning/10"
                 >
                   <ExternalLink className="h-4 w-4 mr-2" />
