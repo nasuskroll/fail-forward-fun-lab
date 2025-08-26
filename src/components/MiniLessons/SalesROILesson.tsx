@@ -80,7 +80,7 @@ export const SalesROILesson = () => {
     {
       type: "watch",
       title: "The Return On Investment (ROI) in One Minute",
-      url: "https://youtu.be/O-wq-C-52NY?si=PrmY0fn9ypq2u6s5",
+      url: "https://www.youtube.com/watch?v=O-wq-C-52NY",
       description: "Quick explanation of ROI with examples and formula."
     },
     {
@@ -92,7 +92,7 @@ export const SalesROILesson = () => {
     {
       type: "watch",
       title: "Mark Cuban: How to Sell Anything",
-      url: "https://youtu.be/xu21KLDwIsk?si=bVJoFTSXP5HrUVX2",
+      url: "https://www.youtube.com/watch?v=xu21KLDwIsk",
       description: "Sales wisdom from billionaire entrepreneur Mark Cuban."
     },
     {

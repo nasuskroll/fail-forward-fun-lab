@@ -71,7 +71,7 @@ export const NetworkingLesson = () => {
     {
       type: "watch",
       title: "Ask for 10% Off - The Coffee Challenge from Noah Kagan",
-      url: "https://youtu.be/09_qsDjOpsg?si=befSa958Qhf2s51A",
+      url: "https://www.youtube.com/watch?v=09_qsDjOpsg",
       description: "Real-world exercise in overcoming fear of rejection and learning to ask."
     }
   ];

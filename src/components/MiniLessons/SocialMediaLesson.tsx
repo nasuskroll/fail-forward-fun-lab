@@ -65,7 +65,7 @@ export const SocialMediaLesson = () => {
     {
       type: "watch",
       title: "Contagious: Why do Things Go Viral",
-      url: "https://youtu.be/iRMdvhBiOQU?si=m0qEimGjyP7PEHcX",
+      url: "https://www.youtube.com/watch?v=iRMdvhBiOQU",
       description: "Learn the science behind viral content and what makes things spread."
     }
   ];

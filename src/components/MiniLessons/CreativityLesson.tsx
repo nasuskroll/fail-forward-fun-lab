@@ -65,7 +65,7 @@ export const CreativityLesson = () => {
     {
       type: "watch",
       title: "The Power of Constraints",
-      url: "https://youtu.be/BgoAFS3xu74?si=ghMUqdixKxk1cynJ",
+      url: "https://www.youtube.com/watch?v=BgoAFS3xu74",
       description: "Visual exploration of how constraints drive breakthrough innovation."
     }
   ];
