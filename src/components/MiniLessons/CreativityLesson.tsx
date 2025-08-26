@@ -152,15 +152,22 @@ export const CreativityLesson = () => {
                   variant="outline" 
                   size="sm"
                   className="hover:bg-warning/10"
-                  onClick={() => {
+                  onClick={async () => {
                     try {
-                      if (window.top) {
-                        window.top.location.href = resource.url;
-                      } else {
-                        window.location.href = resource.url;
+                      // Try to open in new tab first
+                      const newWindow = window.open(resource.url, '_blank', 'noopener,noreferrer');
+                      if (!newWindow || newWindow.closed || typeof newWindow.closed === 'undefined') {
+                        throw new Error('Popup blocked');
                       }
                     } catch (e) {
-                      window.location.href = resource.url;
+                      // Fallback: copy to clipboard
+                      try {
+                        await navigator.clipboard.writeText(resource.url);
+                        alert(`Link copied to clipboard: ${resource.url}\nPlease paste it in your browser to view the ${resource.type === "read" ? "article" : "video"}.`);
+                      } catch (clipboardError) {
+                        // Final fallback: show URL
+                        prompt('Copy this URL to view the content:', resource.url);
+                      }
                     }
                   }}
                 >
