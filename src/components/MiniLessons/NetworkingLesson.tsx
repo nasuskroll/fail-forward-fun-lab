@@ -157,18 +157,11 @@ export const NetworkingLesson = () => {
                 <Button 
                   variant="outline" 
                   size="sm"
-                  asChild
                   className="hover:bg-success/10"
+                  onClick={() => window.open(resource.url, '_blank', 'noopener,noreferrer')}
                 >
-                  <a 
-                    href={resource.url} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center"
-                  >
-                    <ExternalLink className="h-4 w-4 mr-2" />
-                    {resource.type === "read" ? "Read Article" : "Watch Video"}
-                  </a>
+                  <ExternalLink className="h-4 w-4 mr-2" />
+                  {resource.type === "read" ? "Read Article" : "Watch Video"}
                 </Button>
               </div>
             </div>
