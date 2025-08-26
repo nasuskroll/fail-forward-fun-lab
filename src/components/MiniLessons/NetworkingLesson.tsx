@@ -158,7 +158,15 @@ export const NetworkingLesson = () => {
                   variant="outline" 
                   size="sm"
                   className="hover:bg-success/10"
-                  onClick={() => window.open(resource.url, '_blank', 'noopener,noreferrer')}
+                  onClick={() => {
+                    const link = document.createElement('a');
+                    link.href = resource.url;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                  }}
                 >
                   <ExternalLink className="h-4 w-4 mr-2" />
                   {resource.type === "read" ? "Read Article" : "Watch Video"}
