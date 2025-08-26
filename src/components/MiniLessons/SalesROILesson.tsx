@@ -179,13 +179,15 @@ export const SalesROILesson = () => {
                   size="sm"
                   className="hover:bg-secondary/10"
                   onClick={() => {
-                    const link = document.createElement('a');
-                    link.href = resource.url;
-                    link.target = '_blank';
-                    link.rel = 'noopener noreferrer';
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
+                    try {
+                      if (window.top) {
+                        window.top.location.href = resource.url;
+                      } else {
+                        window.location.href = resource.url;
+                      }
+                    } catch (e) {
+                      window.location.href = resource.url;
+                    }
                   }}
                 >
                   <ExternalLink className="h-4 w-4 mr-2" />
