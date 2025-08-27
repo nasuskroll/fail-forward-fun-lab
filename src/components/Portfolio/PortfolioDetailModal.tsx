@@ -58,7 +58,7 @@ export const PortfolioDetailModal = ({ isOpen, onClose, portfolio, showEvidenceB
     setShowEvidence(showEvidenceByDefault);
   }, [showEvidenceByDefault]);
   
-  const evidenceFiles = portfolio.submission_files || portfolio.submission_images || [];
+  const evidenceFiles = portfolio.submission_images || portfolio.submission_files || [];
   const hasEvidence = (evidenceFiles && evidenceFiles.length > 0) || 
                      portfolio.submission_text || 
                      portfolio.evidence_type === 'video' || 

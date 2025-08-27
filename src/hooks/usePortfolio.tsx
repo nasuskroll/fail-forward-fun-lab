@@ -72,31 +72,84 @@ export const usePortfolio = (sharedUserId?: string) => {
            cleanedImages = [];
          }
 
-         // Transform to portfolio format
-         const challengeTitles: Record<number, string> = {
-           1: "Turn $20 into $200 in 1 Hour",
-           2: "Sell Lemonade & Then the Empty Cups", 
-           3: "Trade a paperclip up as many times as possible within an hour",
-           4: "Barter a pack of Starburst for a full breakfast",
-           5: "Collect as many food donations as possible in an hour and host a party",
-           6: "Sell an item you own but no longer use, documenting how price negotiation played a role",
-           7: "Buy a thrift store item and resell it for a profit within 24 hours",
-           9: "Partner with a local business to sell their product on commission",
-           11: "Try to get people to donate to a cause of your choice using only your pitch",
-           13: "Post content daily for a week, analyzing engagement and making data-driven adjustments",
-           14: "Attempt to get a verified celebrity to respond to your social media post in an hour",
-           15: "Create a viral challenge and get as many people as possible to participate",
-           26: "Challenge 26",
-           27: "Negotiate a discount at a store and document the experience",
-           32: "Find a mentor and document a 15-minute conversation with them about entrepreneurship",
-           39: "Create a humorous fake product and make a commercial for it",
-           40: "Build a mini escape room experience using items from your house"
-         };
+          // Transform to portfolio format - use comprehensive challenge titles
+          const getChallengeTitle = (challengeId: number): string => {
+            const challengeCategories = {
+              sales: {
+                title: "Sales & Revenue",
+                challenges: [
+                  { id: 1, title: "Turn $20 into $200 in 1 Hour" },
+                  { id: 2, title: "Sell Lemonade & Then the Empty Cups" },
+                  { id: 3, title: "Trade a paperclip up as many times as possible within an hour" },
+                  { id: 4, title: "Barter a pack of Starburst for a full breakfast" },
+                  { id: 5, title: "Collect as many food donations as possible in an hour and host a party" },
+                  { id: 6, title: "Sell an item you own but no longer use, documenting how price negotiation played a role" },
+                  { id: 7, title: "Buy a thrift store item and resell it for a profit within 24 hours" },
+                  { id: 8, title: "Create and sell a simple product (stickers, keychains, handmade bracelets, etc.)" },
+                  { id: 9, title: "Partner with a local business to sell their product on commission" },
+                  { id: 10, title: "Sell digital products (e.g., a guide, template, or printable)" },
+                  { id: 11, title: "Try to get people to donate to a cause of your choice using only your pitch" },
+                  { id: 12, title: "Offer a service (e.g., car wash, dog walking, tutoring) and generate at least $50" }
+                ]
+              },
+              marketing: {
+                title: "Social Media Marketing",
+                challenges: [
+                  { id: 13, title: "Post content daily for a week, analyzing engagement and making data-driven adjustments" },
+                  { id: 14, title: "Attempt to get a verified celebrity to respond to your social media post in an hour" },
+                  { id: 15, title: "Create a viral challenge and get as many people as possible to participate" },
+                  { id: 16, title: "Run a one-day contest to grow social media engagement" },
+                  { id: 17, title: "Get as many strangers as possible to take selfies with you and post with a set hashtag" },
+                  { id: 18, title: "Create a meme related to entrepreneurship and track its shares" },
+                  { id: 19, title: "Make a product advertisement video and compare engagement between different styles" },
+                  { id: 20, title: "Get people to trade shirts with you (goal: trade five times)" },
+                  { id: 21, title: "Generate 100 likes/comments on a single post within 24 hours" },
+                  { id: 22, title: "Grow a brand-new social media account to 1000+ followers within a week" },
+                  { id: 23, title: "Interview a local entrepreneur and post it as a short-form video" },
+                  { id: 24, title: "Create a series of \"entrepreneur tip of the day\" posts for one week" },
+                  { id: 25, title: "A/B test two pieces of content and compare the results" }
+                ]
+              },
+              networking: {
+                title: "Networking & Negotiation",
+                challenges: [
+                  { id: 26, title: "Get as many verified celebrities on the phone as possible in an hour" },
+                  { id: 27, title: "Negotiate a discount at a store and document the experience" },
+                  { id: 28, title: "Convince a stranger to lend you a unique item for 24 hours" },
+                  { id: 29, title: "Collect ten semi-ridiculous items from strangers" },
+                  { id: 30, title: "Convince a local business to sponsor a mini-event or giveaway" },
+                  { id: 31, title: "Partner with an influencer or small business to cross-promote on social media" },
+                  { id: 32, title: "Find a mentor and document a 15-minute conversation with them about entrepreneurship" },
+                  { id: 33, title: "Pitch yourself to be featured on someone else's platform" }
+                ]
+              },
+              creativity: {
+                title: "Creativity & Problem-Solving",
+                challenges: [
+                  { id: 34, title: "Complete a 1000-piece puzzle in one hour using only teamwork and strategy" },
+                  { id: 35, title: "Use AI tools to generate an innovative business idea and pitch it" },
+                  { id: 36, title: "Reverse-engineer a failed social media campaign and improve it" },
+                  { id: 37, title: "Design and launch a one-day marketing stunt that captures attention" },
+                  { id: 38, title: "Host a pop-up experience that markets an imaginary product" },
+                  { id: 39, title: "Create a humorous fake product and make a commercial for it" },
+                  { id: 40, title: "Build a mini escape room experience using items from your house" }
+                ]
+              }
+            };
+          
+            for (const category of Object.values(challengeCategories)) {
+              const challenge = category.challenges.find(c => c.id === challengeId);
+              if (challenge) {
+                return challenge.title;
+              }
+            }
+            return `Challenge ${challengeId}`;
+          };
 
           return {
             id: item.id,
             user_id: item.user_id,
-            title: challengeTitles[item.challenge_id] || `Challenge ${item.challenge_id}`,
+            title: getChallengeTitle(item.challenge_id),
             description: item.submission_text || '',
             image_url: cleanedImages[0] || undefined,
             category: 'challenge',
@@ -108,7 +161,7 @@ export const usePortfolio = (sharedUserId?: string) => {
             evidence_type: item.evidence_type,
             submission_images: cleanedImages,
             reflection: item.reflection,
-            submission_files: [],
+            submission_files: cleanedImages,
             submission_text: item.submission_text,
             reflection_questions: {}
           };
@@ -376,26 +429,81 @@ export const usePortfolio = (sharedUserId?: string) => {
        return;
      }
 
-     const existingChallengeIds = existing?.map(item => item.challenge_id) || [];
-     const challengeTitles: Record<number, string> = {
-       1: "Turn $20 into $200 in 1 Hour",
-       2: "Sell Lemonade & Then the Empty Cups", 
-       3: "Trade a paperclip up as many times as possible within an hour",
-       4: "Barter a pack of Starburst for a full breakfast",
-       5: "Collect as many food donations as possible in an hour and host a party",
-       6: "Sell an item you own but no longer use, documenting how price negotiation played a role",
-       7: "Buy a thrift store item and resell it for a profit within 24 hours",
-       9: "Partner with a local business to sell their product on commission",
-       11: "Try to get people to donate to a cause of your choice using only your pitch",
-       13: "Post content daily for a week, analyzing engagement and making data-driven adjustments",
-       14: "Attempt to get a verified celebrity to respond to your social media post in an hour",
-       15: "Create a viral challenge and get as many people as possible to participate",
-       26: "Challenge 26",
-       27: "Negotiate a discount at a store and document the experience",
-       32: "Find a mentor and document a 15-minute conversation with them about entrepreneurship",
-       39: "Create a humorous fake product and make a commercial for it",
-       40: "Build a mini escape room experience using items from your house"
-     };
+      const existingChallengeIds = existing?.map(item => item.challenge_id) || [];
+      
+      // Helper function to get challenge title
+      const getChallengeTitle = (challengeId: number): string => {
+        const challengeCategories = {
+          sales: {
+            title: "Sales & Revenue",
+            challenges: [
+              { id: 1, title: "Turn $20 into $200 in 1 Hour" },
+              { id: 2, title: "Sell Lemonade & Then the Empty Cups" },
+              { id: 3, title: "Trade a paperclip up as many times as possible within an hour" },
+              { id: 4, title: "Barter a pack of Starburst for a full breakfast" },
+              { id: 5, title: "Collect as many food donations as possible in an hour and host a party" },
+              { id: 6, title: "Sell an item you own but no longer use, documenting how price negotiation played a role" },
+              { id: 7, title: "Buy a thrift store item and resell it for a profit within 24 hours" },
+              { id: 8, title: "Create and sell a simple product (stickers, keychains, handmade bracelets, etc.)" },
+              { id: 9, title: "Partner with a local business to sell their product on commission" },
+              { id: 10, title: "Sell digital products (e.g., a guide, template, or printable)" },
+              { id: 11, title: "Try to get people to donate to a cause of your choice using only your pitch" },
+              { id: 12, title: "Offer a service (e.g., car wash, dog walking, tutoring) and generate at least $50" }
+            ]
+          },
+          marketing: {
+            title: "Social Media Marketing",  
+            challenges: [
+              { id: 13, title: "Post content daily for a week, analyzing engagement and making data-driven adjustments" },
+              { id: 14, title: "Attempt to get a verified celebrity to respond to your social media post in an hour" },
+              { id: 15, title: "Create a viral challenge and get as many people as possible to participate" },
+              { id: 16, title: "Run a one-day contest to grow social media engagement" },
+              { id: 17, title: "Get as many strangers as possible to take selfies with you and post with a set hashtag" },
+              { id: 18, title: "Create a meme related to entrepreneurship and track its shares" },
+              { id: 19, title: "Make a product advertisement video and compare engagement between different styles" },
+              { id: 20, title: "Get people to trade shirts with you (goal: trade five times)" },
+              { id: 21, title: "Generate 100 likes/comments on a single post within 24 hours" },
+              { id: 22, title: "Grow a brand-new social media account to 1000+ followers within a week" },
+              { id: 23, title: "Interview a local entrepreneur and post it as a short-form video" },
+              { id: 24, title: "Create a series of \"entrepreneur tip of the day\" posts for one week" },
+              { id: 25, title: "A/B test two pieces of content and compare the results" }
+            ]
+          },
+          networking: {
+            title: "Networking & Negotiation",
+            challenges: [
+              { id: 26, title: "Get as many verified celebrities on the phone as possible in an hour" },
+              { id: 27, title: "Negotiate a discount at a store and document the experience" },
+              { id: 28, title: "Convince a stranger to lend you a unique item for 24 hours" },
+              { id: 29, title: "Collect ten semi-ridiculous items from strangers" },
+              { id: 30, title: "Convince a local business to sponsor a mini-event or giveaway" },
+              { id: 31, title: "Partner with an influencer or small business to cross-promote on social media" },
+              { id: 32, title: "Find a mentor and document a 15-minute conversation with them about entrepreneurship" },
+              { id: 33, title: "Pitch yourself to be featured on someone else's platform" }
+            ]
+          },
+          creativity: {
+            title: "Creativity & Problem-Solving",
+            challenges: [
+              { id: 34, title: "Complete a 1000-piece puzzle in one hour using only teamwork and strategy" },
+              { id: 35, title: "Use AI tools to generate an innovative business idea and pitch it" },
+              { id: 36, title: "Reverse-engineer a failed social media campaign and improve it" },
+              { id: 37, title: "Design and launch a one-day marketing stunt that captures attention" },
+              { id: 38, title: "Host a pop-up experience that markets an imaginary product" },
+              { id: 39, title: "Create a humorous fake product and make a commercial for it" },
+              { id: 40, title: "Build a mini escape room experience using items from your house" }
+            ]
+          }
+        };
+      
+        for (const category of Object.values(challengeCategories)) {
+          const challenge = category.challenges.find(c => c.id === challengeId);
+          if (challenge) {
+            return challenge.title;
+          }
+        }
+        return `Challenge ${challengeId}`;
+      };
 
      let updatedCount = 0;
      let addedCount = 0;
@@ -422,26 +530,26 @@ export const usePortfolio = (sharedUserId?: string) => {
        }
      }
 
-     // Add missing portfolio items
-     for (const completion of completions) {
-       if (!existingChallengeIds.includes(completion.challenge_id)) {
-         const title = challengeTitles[completion.challenge_id] || `Challenge ${completion.challenge_id}`;
-         const success = await addToPortfolio(
-           title,
-           completion.submission_text || '',
-           completion.submission_images?.[0],
-           'challenge',
-           completion.challenge_id,
-           undefined,
-           completion.evidence_type,
-           completion.submission_images,
-           completion.reflection
-         );
-         if (success) {
-           addedCount++;
-         }
-       }
-     }
+      // Add missing portfolio items
+      for (const completion of completions) {
+        if (!existingChallengeIds.includes(completion.challenge_id)) {
+          const title = getChallengeTitle(completion.challenge_id);
+          const success = await addToPortfolio(
+            title,
+            completion.submission_text || '',
+            completion.submission_images?.[0],
+            'challenge',
+            completion.challenge_id,
+            undefined,
+            completion.evidence_type,
+            completion.submission_images,
+            completion.reflection
+          );
+          if (success) {
+            addedCount++;
+          }
+        }
+      }
 
      toast({
        title: "Portfolio Synced! 📁",
