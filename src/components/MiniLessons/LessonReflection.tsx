@@ -32,7 +32,11 @@ export const LessonReflection = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loadingReflections, setLoadingReflections] = useState(true);
   const { toast } = useToast();
-  const { saveReflection, getReflections } = useLessonProgress();
+  const { saveReflection, getReflections, isLessonComplete } = useLessonProgress();
+
+  // Check if lesson is already complete
+  const lessonAlreadyComplete = isLessonComplete(lessonId);
+  const finalIsSubmitted = isSubmitted || lessonAlreadyComplete;
 
   useEffect(() => {
     loadSavedReflections();
@@ -142,7 +146,7 @@ export const LessonReflection = ({
     );
   }
 
-  if (isSubmitted) {
+  if (finalIsSubmitted) {
     return (
       <Card className="border-success/50 bg-success/5">
         <CardHeader>
@@ -201,7 +205,7 @@ export const LessonReflection = ({
                 value={responses[question.id] || ""}
                 onChange={(e) => handleResponseChange(question.id, e.target.value)}
                 className="min-h-[120px] resize-none"
-                disabled={isSubmitted}
+                disabled={finalIsSubmitted}
               />
               
               {charCount > 0 && charCount < minLength && (
