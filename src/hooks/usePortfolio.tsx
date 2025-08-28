@@ -23,7 +23,7 @@ export interface PortfolioItem {
   reflection_questions?: Record<string, string>;
 }
 
-export const usePortfolio = (sharedUserId?: string) => {
+export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: string) => {
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([]);
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
@@ -234,13 +234,64 @@ export const usePortfolio = (sharedUserId?: string) => {
 
   // Effect to load portfolio items when user changes
   useEffect(() => {
-    const targetUserId = sharedUserId || user?.id;
-    if (targetUserId) {
-      fetchPortfolioItems(targetUserId);
+    if (sharedPortfolioToken) {
+      // Handle shared portfolio via token
+      fetchSharedPortfolio();
     } else {
+      const targetUserId = sharedUserId || user?.id;
+      if (targetUserId) {
+        fetchPortfolioItems(targetUserId);
+      } else {
+        setLoading(false);
+      }
+    }
+  }, [user?.id, sharedUserId, sharedPortfolioToken]);
+
+  // Fetch shared portfolio by token
+  async function fetchSharedPortfolio() {
+    if (!sharedPortfolioToken) return;
+    
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .rpc('get_portfolio_by_share_token', { share_token_param: sharedPortfolioToken });
+
+      if (error) throw error;
+      
+      if (data && data.length > 0) {
+        // Transform the shared portfolio data to match our interface
+        const portfolioItem = data[0];
+        const transformedItem = {
+          id: portfolioItem.portfolio_id,
+          user_id: portfolioItem.user_id,
+          title: portfolioItem.title,
+          description: portfolioItem.description,
+          image_url: portfolioItem.image_url,
+          category: portfolioItem.category,
+          challenge_id: portfolioItem.challenge_id,
+          lesson_id: portfolioItem.lesson_id,
+          is_featured: portfolioItem.is_featured,
+          created_at: portfolioItem.created_at,
+          updated_at: portfolioItem.created_at,
+          evidence_type: portfolioItem.evidence_type,
+          submission_images: portfolioItem.submission_images || [],
+          reflection: portfolioItem.reflection,
+          submission_files: portfolioItem.submission_images || [],
+          submission_text: portfolioItem.submission_text,
+          reflection_questions: {}
+        };
+        
+        setPortfolioItems([transformedItem]);
+      } else {
+        setPortfolioItems([]);
+      }
+    } catch (error) {
+      console.error('Error fetching shared portfolio:', error);
+      setPortfolioItems([]);
+    } finally {
       setLoading(false);
     }
-  }, [user?.id, sharedUserId]);
+  }
 
  // Add to portfolio function
  async function addToPortfolio(

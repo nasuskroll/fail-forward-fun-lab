@@ -128,6 +128,39 @@ export type Database = {
         }
         Relationships: []
       }
+      portfolio_shares: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          is_active: boolean
+          portfolio_id: string
+          share_token: string
+          user_id: string
+          view_count: number
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          is_active?: boolean
+          portfolio_id: string
+          share_token?: string
+          user_id: string
+          view_count?: number
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          is_active?: boolean
+          portfolio_id?: string
+          share_token?: string
+          user_id?: string
+          view_count?: number
+        }
+        Relationships: []
+      }
       portfolios: {
         Row: {
           category: string
@@ -278,6 +311,29 @@ export type Database = {
       get_current_user_role: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      get_portfolio_by_share_token: {
+        Args: { share_token_param: string }
+        Returns: {
+          category: string
+          challenge_id: number
+          created_at: string
+          description: string
+          evidence_type: string
+          image_url: string
+          is_featured: boolean
+          lesson_id: number
+          portfolio_id: string
+          reflection: string
+          submission_images: string[]
+          submission_text: string
+          title: string
+          user_id: string
+        }[]
+      }
+      increment_portfolio_share_views: {
+        Args: { share_token_param: string }
+        Returns: undefined
       }
       user_has_completed_challenge: {
         Args: { challenge_id_param: number }

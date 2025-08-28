@@ -8,6 +8,7 @@ import { usePortfolio } from "@/hooks/usePortfolio";
 import { useLessonReflections } from "@/hooks/useLessonReflections";
 import { ChallengePeerGallery } from "@/components/Challenges/ChallengePeerGallery";
 import { PortfolioDetailModal } from "./PortfolioDetailModal";
+import { usePortfolioSharing } from "@/hooks/usePortfolioSharing";
 import { Folder, Star, Calendar, Trophy, BookOpen, Target, Users, Share, Link, Download, ExternalLink } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
@@ -69,11 +70,13 @@ const getLessonQuestion = (lessonId: number, questionId: string): string => {
 
 interface StudentPortfolioProps {
   sharedUserId?: string;
+  sharedPortfolioToken?: string;
 }
 
-export const StudentPortfolio = ({ sharedUserId }: StudentPortfolioProps) => {
-  const { portfolioItems, loading, toggleFeatured, syncPortfolioFromChallenges } = usePortfolio(sharedUserId);
+export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken }: StudentPortfolioProps) => {
+  const { portfolioItems, loading, toggleFeatured, syncPortfolioFromChallenges } = usePortfolio(sharedUserId, sharedPortfolioToken);
   const { getGroupedReflections, loading: reflectionsLoading } = useLessonReflections();
+  const { createPortfolioShare } = usePortfolioSharing();
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [peerGalleryOpen, setPeerGalleryOpen] = useState(false);
   const [selectedChallenge, setSelectedChallenge] = useState<any>(null);
@@ -81,7 +84,7 @@ export const StudentPortfolio = ({ sharedUserId }: StudentPortfolioProps) => {
   const { toast } = useToast();
   const { user } = useAuth();
 
-  const isSharedView = !!sharedUserId;
+  const isSharedView = !!sharedUserId || !!sharedPortfolioToken;
   const isPortfolioComplete = portfolioItems.length >= 20;
 
   const getCategoryIcon = (category: string) => {
@@ -186,13 +189,10 @@ export const StudentPortfolio = ({ sharedUserId }: StudentPortfolioProps) => {
                 <div className="flex gap-2">
                   <Button 
                     variant="outline"
-                    onClick={() => {
-                      const portfolioUrl = `${window.location.origin}/?share=${user?.id || 'anonymous'}`;
-                      navigator.clipboard.writeText(portfolioUrl);
-                      toast({
-                        title: "Portfolio link copied!",
-                        description: "Share this link with colleges and employers.",
-                      });
+                    onClick={async () => {
+                      if (portfolioItems.length > 0) {
+                        await createPortfolioShare(portfolioItems[0].id);
+                      }
                     }}
                   >
                     <Link className="h-4 w-4 mr-2" />

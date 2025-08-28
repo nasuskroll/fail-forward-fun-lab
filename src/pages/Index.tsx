@@ -12,6 +12,7 @@ import { TeacherDashboard } from "@/components/Teacher/TeacherDashboard";
 import { EvidenceTracker } from "@/components/Progress/EvidenceTracker";
 import { UserProfile } from "@/components/Navigation/UserProfile";
 import { useAuth } from "@/contexts/AuthContext";
+import { usePortfolioSharing } from "@/hooks/usePortfolioSharing";
 import { useLessonProgress } from "@/hooks/useLessonProgress";
 import { useChallengeProgress } from "@/hooks/useChallengeProgress";
 import { supabase } from "@/integrations/supabase/client";
@@ -33,12 +34,13 @@ import {
 const Index = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { getSharedPortfolio } = usePortfolioSharing();
   const { completedLessons, loading: lessonsLoading } = useLessonProgress();
   const { completedChallenges, loading: challengesLoading } = useChallengeProgress();
   const [activeTab, setActiveTab] = useState(() => {
     const params = new URLSearchParams(window.location.search);
-    const shareParam = params.get('share');
-    if (shareParam) {
+    const portfolioParam = params.get('portfolio');
+    if (portfolioParam) {
       return 'portfolio';
     }
     return params.get('tab') || 'lessons';
@@ -48,14 +50,14 @@ const Index = () => {
   const [lastCompletedChallenge, setLastCompletedChallenge] = useState<number | null>(null);
   const { celebrationState, stopCelebration } = useCelebration();
   const [isSharedView, setIsSharedView] = useState(false);
-  const [sharedUserId, setSharedUserId] = useState<string | null>(null);
+  const [sharedPortfolioToken, setSharedPortfolioToken] = useState<string | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const shareParam = params.get('share');
-    if (shareParam) {
+    const portfolioParam = params.get('portfolio');
+    if (portfolioParam) {
       setIsSharedView(true);
-      setSharedUserId(shareParam);
+      setSharedPortfolioToken(portfolioParam);
       setActiveTab('portfolio');
     }
 
@@ -71,7 +73,7 @@ const Index = () => {
           if (data?.role) {
             setUserRole(data.role);
             // Set default tab based on role (but not if we're in shared view)
-            if (!shareParam && (data.role === 'teacher' || data.role === 'admin')) {
+            if (!portfolioParam && (data.role === 'teacher' || data.role === 'admin')) {
               setActiveTab('teacher');
             }
           }
@@ -245,7 +247,7 @@ const Index = () => {
                   <EvidenceTracker />
                 </div>
               )}
-              <StudentPortfolio sharedUserId={sharedUserId} />
+              <StudentPortfolio sharedPortfolioToken={sharedPortfolioToken} />
             </TabsContent>
 
             {!isSharedView && (userRole === 'teacher' || userRole === 'admin') && (
