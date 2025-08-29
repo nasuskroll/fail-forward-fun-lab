@@ -189,7 +189,7 @@ const Index = () => {
         </div>
 
         {/* Main Content */}
-        {user && (
+        {user || isSharedView ? (
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             {!isSharedView && (
               <TabsList className={`grid w-full ${
@@ -256,6 +256,21 @@ const Index = () => {
               </TabsContent>
             )}
           </Tabs>
+        ) : (
+          <div className="text-center py-16">
+            <div className="max-w-md mx-auto">
+              <Zap className="h-16 w-16 mx-auto mb-6 text-primary" />
+              <h3 className="text-2xl font-bold mb-4">Ready to Start Failing Forward?</h3>
+              <p className="text-muted-foreground mb-8">
+                Sign in to access lessons, challenges, and build your entrepreneurial portfolio.
+              </p>
+              <Button onClick={() => navigate('/auth')} size="lg" className="gap-2">
+                <Heart className="h-4 w-4" />
+                Get Started
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
         )}
 
       </div>
