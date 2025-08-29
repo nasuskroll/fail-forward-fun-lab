@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { usePortfolio } from '@/hooks/usePortfolio';
 import { useGlobalCelebration } from '@/contexts/CelebrationContext';
-import { useEvidenceTracking } from '@/hooks/useEvidenceTracking';
+import { useOptimizedUserData } from '@/hooks/useOptimizedUserData';
 
 // Import challenge data to get titles
 const challengeCategories = {
@@ -201,55 +201,13 @@ const getChallengeTitle = (challengeId: number): string => {
 };
 
 export const useChallengeProgress = () => {
-  const [completedChallenges, setCompletedChallenges] = useState<number[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { completedChallenges, loading, refreshData } = useOptimizedUserData();
   const { user } = useAuth();
   const { toast } = useToast();
   const { addToPortfolio } = usePortfolio();
   const { triggerCelebration } = useGlobalCelebration();
-  const { refreshStats } = useEvidenceTracking();
 
-  useEffect(() => {
-    if (user) {
-      fetchCompletedChallenges();
-    } else {
-      setLoading(false);
-    }
-  }, [user]);
-
-  const fetchCompletedChallenges = async () => {
-    const retryOperation = async (operation: () => Promise<any>, maxRetries = 3) => {
-      for (let i = 0; i < maxRetries; i++) {
-        try {
-          return await operation();
-        } catch (error: any) {
-          if (i === maxRetries - 1 || !error.code || error.code !== '57014') {
-            throw error;
-          }
-          // Wait before retry
-          await new Promise(resolve => setTimeout(resolve, 1000 * (i + 1)));
-        }
-      }
-    };
-
-    try {
-      const data = await retryOperation(async () => {
-        const { data, error } = await supabase
-          .from('challenge_completions')
-          .select('challenge_id')
-          .eq('user_id', user?.id);
-
-        if (error) throw error;
-        return data;
-      });
-
-      setCompletedChallenges(data?.map(item => item.challenge_id) || []);
-    } catch (error) {
-      console.error('Error fetching completed challenges:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Remove redundant data fetching since it's handled by useOptimizedUserData
 
   const markChallengeComplete = async (
     challengeId: number,
@@ -268,15 +226,15 @@ export const useChallengeProgress = () => {
       return false;
     }
 
-    // Check if challenge is already completed
-    if (completedChallenges.includes(challengeId)) {
-      toast({
-        title: "Already Completed",
-        description: "You have already completed this challenge!",
-        variant: "default",
-      });
-      return false;
-    }
+      // Check if challenge is already completed
+      if (completedChallenges.includes(challengeId)) {
+        toast({
+          title: "Already Completed",
+          description: "You have already completed this challenge!",
+          variant: "default",
+        });
+        return false;
+      }
 
     try {
       // Retry logic for database operations
@@ -313,8 +271,6 @@ export const useChallengeProgress = () => {
       // Trigger celebration after successful database save
       console.log('Triggering celebration for challenge:', challengeId);
       triggerCelebration(challengeId);
-
-      setCompletedChallenges(prev => [...new Set([...prev, challengeId])]);
       
       // Add to portfolio if submission has content
       if (submissionText || submissionImages?.length || reflection) {
@@ -343,8 +299,8 @@ export const useChallengeProgress = () => {
         description: "Your submission has been saved!",
       });
       
-      // Refresh evidence tracking stats
-      refreshStats();
+      // Refresh all user data
+      refreshData();
       
       return true;
     } catch (error) {

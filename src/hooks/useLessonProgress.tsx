@@ -1,39 +1,14 @@
-
-import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import { useOptimizedUserData } from '@/hooks/useOptimizedUserData';
 
 export const useLessonProgress = () => {
-  const [completedLessons, setCompletedLessons] = useState<number[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { completedLessons, loading, refreshData } = useOptimizedUserData();
   const { user } = useAuth();
   const { toast } = useToast();
 
-  useEffect(() => {
-    if (user) {
-      fetchCompletedLessons();
-    } else {
-      setLoading(false);
-    }
-  }, [user]);
-
-  const fetchCompletedLessons = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('lesson_completions')
-        .select('lesson_id')
-        .eq('user_id', user?.id);
-
-      if (error) throw error;
-
-      setCompletedLessons(data?.map(item => item.lesson_id) || []);
-    } catch (error) {
-      console.error('Error fetching completed lessons:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Remove redundant data fetching since it's handled by useOptimizedUserData
 
   const markLessonComplete = async (lessonId: number) => {
     if (!user) {
@@ -55,7 +30,8 @@ export const useLessonProgress = () => {
 
       if (error) throw error;
 
-      setCompletedLessons(prev => [...new Set([...prev, lessonId])]);
+      // Refresh user data to update completed lessons
+      refreshData();
       
       toast({
         title: "Lesson Complete! 🎉",

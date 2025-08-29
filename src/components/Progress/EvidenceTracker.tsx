@@ -57,7 +57,7 @@ export const EvidenceTracker = () => {
     );
   }
 
-  const evidenceProgress = getEvidenceProgress();
+  const evidenceProgress = getEvidenceProgress;
 
   return (
     <Card>
@@ -74,7 +74,8 @@ export const EvidenceTracker = () => {
         {Object.entries(evidenceProgress).map(([type, progress]) => {
           const config = evidenceTypeConfig[type as keyof typeof evidenceTypeConfig];
           const IconComponent = config.icon;
-          const isCompleted = progress.count >= progress.required;
+          const progressData = progress as { count: number; required: number; percentage: number; };
+          const isCompleted = progressData.count >= progressData.required;
 
           return (
             <div key={type} className="space-y-2">
@@ -91,11 +92,11 @@ export const EvidenceTracker = () => {
                   )}
                 </div>
                 <span className="text-sm text-muted-foreground">
-                  {progress.count} / {progress.required}
+                  {progressData.count} / {progressData.required}
                 </span>
               </div>
               <Progress 
-                value={progress.percentage} 
+                value={progressData.percentage} 
                 className="h-2"
                 // Apply color styling based on completion
               />
