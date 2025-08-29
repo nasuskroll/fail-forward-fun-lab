@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import { getLessonReflectionQuestions, getLessonTitle, getLessonCategory } from '@/hooks/useLessonReflectionQuestions';
 
 export interface PortfolioItem {
   id: string;
@@ -167,9 +168,65 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
           };
        });
        
-       console.log('Fetched and cleaned portfolio items:', cleanedData.length, 'items');
-       setPortfolioItems(cleanedData);
-       return;
+        // Also fetch lesson completions to include reflections
+        console.log('Fetching lesson completions...');
+        const { data: lessonData, error: lessonError } = await supabase
+          .from('lesson_completions')
+          .select('*')
+          .eq('user_id', userId || user?.id)
+          .order('completed_at', { ascending: false });
+          
+        let allPortfolioItems = cleanedData;
+        
+        if (!lessonError && lessonData && lessonData.length > 0) {
+          // For each lesson completion, fetch reflection questions
+          const lessonPortfolioItems = await Promise.all(lessonData.map(async (lessonItem) => {
+            const { data: reflectionData, error: reflectionError } = await supabase
+              .from('lesson_reflections')
+              .select('question_id, response')
+              .eq('user_id', lessonItem.user_id)
+              .eq('lesson_id', lessonItem.lesson_id);
+              
+            const reflection_questions: Record<string, string> = {};
+            
+            if (!reflectionError && reflectionData) {
+              const questionMap = getLessonReflectionQuestions(lessonItem.lesson_id);
+              reflectionData.forEach(ref => {
+                const questionText = questionMap[ref.question_id];
+                if (questionText) {
+                  reflection_questions[questionText] = ref.response;
+                }
+              });
+            }
+            
+            return {
+              id: lessonItem.id,
+              user_id: lessonItem.user_id,
+              title: getLessonTitle(lessonItem.lesson_id),
+              description: 'Lesson reflection and learning outcomes',
+              image_url: undefined,
+              category: getLessonCategory(lessonItem.lesson_id),
+              challenge_id: undefined,
+              lesson_id: lessonItem.lesson_id,
+              is_featured: false,
+              created_at: lessonItem.completed_at,
+              updated_at: lessonItem.completed_at,
+              evidence_type: 'written',
+              submission_images: [],
+              reflection: '',
+              submission_files: [],
+              submission_text: '',
+              reflection_questions
+            };
+          }));
+          
+          // Combine challenge completions and lesson completions
+          allPortfolioItems = [...cleanedData, ...lessonPortfolioItems];
+        }
+        
+        console.log('Fetched and cleaned portfolio items:', allPortfolioItems.length, 'items');
+        setPortfolioItems(allPortfolioItems);
+        return;
      }
      
      // Fallback to portfolios table
@@ -261,6 +318,27 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
       if (data && data.length > 0) {
         // Transform the shared portfolio data to match our interface
         const portfolioItem = data[0];
+        
+        // If it's a lesson portfolio item, fetch the reflections
+        let reflection_questions: Record<string, string> = {};
+        if (portfolioItem.lesson_id) {
+          const { data: reflectionData, error: reflectionError } = await supabase
+            .from('lesson_reflections')
+            .select('question_id, response')
+            .eq('user_id', portfolioItem.user_id)
+            .eq('lesson_id', portfolioItem.lesson_id);
+            
+          if (!reflectionError && reflectionData) {
+            const questionMap = getLessonReflectionQuestions(portfolioItem.lesson_id);
+            reflectionData.forEach(ref => {
+              const questionText = questionMap[ref.question_id];
+              if (questionText) {
+                reflection_questions[questionText] = ref.response;
+              }
+            });
+          }
+        }
+        
         const transformedItem = {
           id: portfolioItem.portfolio_id,
           user_id: portfolioItem.user_id,
@@ -278,7 +356,7 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
           reflection: portfolioItem.reflection,
           submission_files: portfolioItem.submission_images || [],
           submission_text: portfolioItem.submission_text,
-          reflection_questions: {}
+          reflection_questions
         };
         
         setPortfolioItems([transformedItem]);
