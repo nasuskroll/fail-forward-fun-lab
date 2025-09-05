@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
+import { getLessonReflectionQuestions } from "@/hooks/useLessonReflectionQuestions";
 
 interface PortfolioDetailModalProps {
   isOpen: boolean;
@@ -112,12 +113,19 @@ export const PortfolioDetailModal = ({ isOpen, onClose, portfolio, showEvidenceB
             <div>
               <h3 className="font-semibold mb-3">Reflection Questions & Answers</h3>
               <div className="space-y-4">
-                {Object.entries(portfolio.reflection_questions).map(([question, answer], index) => (
-                  <div key={index} className="bg-muted/50 p-4 rounded-lg">
-                    <div className="font-medium text-sm mb-2 text-primary">{question}</div>
-                    <div className="text-sm leading-relaxed">{answer}</div>
-                  </div>
-                ))}
+                {Object.entries(portfolio.reflection_questions).map(([questionId, answer], index) => {
+                  const lessonQuestions = portfolio.lesson_id ? getLessonReflectionQuestions(portfolio.lesson_id) : {};
+                  const questionText = lessonQuestions[questionId] || questionId;
+                  
+                  return (
+                    <div key={index} className="bg-muted/50 p-4 rounded-lg">
+                      <div className="font-medium text-sm mb-2 text-primary">Question: {questionText}</div>
+                      <div className="text-sm leading-relaxed text-muted-foreground mb-1">{answer.length} characters</div>
+                      <div className="font-medium text-sm mb-1">Your Response:</div>
+                      <div className="text-sm leading-relaxed">{answer}</div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
