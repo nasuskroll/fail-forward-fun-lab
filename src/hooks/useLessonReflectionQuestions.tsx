@@ -7,7 +7,7 @@ export const getLessonReflectionQuestions = (lessonId: number) => {
       "selling-perspective": "How did the videos and readings change your perspective on what it means to 'sell'?",
       "cuban-advice": "What pieces of selling advice from Mark Cuban did you find most helpful?"
     },
-    2: { // Social Media Lesson
+    2: { // Social Media Lesson 
       "recent-posts": "What are two posts you shared recently?",
       "shareability-factors": "What made them memorable, clever, emotional and ultimately shareable?",
       "limitations-creativity": "When have limitations helped you come up with a creative idea?", 
