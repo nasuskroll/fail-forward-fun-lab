@@ -190,12 +190,8 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
             const reflection_questions: Record<string, string> = {};
             
             if (!reflectionError && reflectionData) {
-              const questionMap = getLessonReflectionQuestions(lessonItem.lesson_id);
               reflectionData.forEach(ref => {
-                const questionText = questionMap[ref.question_id];
-                if (questionText) {
-                  reflection_questions[questionText] = ref.response;
-                }
+                reflection_questions[ref.question_id] = ref.response;
               });
             }
             
@@ -329,12 +325,8 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
             .eq('lesson_id', portfolioItem.lesson_id);
             
           if (!reflectionError && reflectionData) {
-            const questionMap = getLessonReflectionQuestions(portfolioItem.lesson_id);
             reflectionData.forEach(ref => {
-              const questionText = questionMap[ref.question_id];
-              if (questionText) {
-                reflection_questions[questionText] = ref.response;
-              }
+              reflection_questions[ref.question_id] = ref.response;
             });
           }
         }
