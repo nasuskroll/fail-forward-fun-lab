@@ -9,7 +9,9 @@ export const getLessonReflectionQuestions = (lessonId: number) => {
     },
     2: { // Social Media Lesson
       "recent-posts": "What are two posts you shared recently?",
-      "shareability-factors": "What made them memorable, clever, emotional and ultimately shareable?"
+      "shareability-factors": "What made them memorable, clever, emotional and ultimately shareable?",
+      "limitations-creativity": "When have limitations helped you come up with a creative idea?", 
+      "create-constraints": "Create constraints for a creative project of your choice."
     },
     3: { // Networking Lesson
       "afraid-to-ask": "What's something you've wanted to ask for but were afraid to?",
