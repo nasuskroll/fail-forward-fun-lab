@@ -114,6 +114,11 @@ export const PortfolioDetailModal = ({ isOpen, onClose, portfolio, showEvidenceB
               <h3 className="font-semibold mb-3">Reflection Questions & Answers</h3>
               <div className="space-y-4">
                 {Object.entries(portfolio.reflection_questions).map(([questionId, answer], index) => {
+                  // Debug logging
+                  console.log('Portfolio category:', portfolio.category);
+                  console.log('Portfolio lesson_id:', portfolio.lesson_id);
+                  console.log('Question ID:', questionId);
+                  
                   // Get the lesson questions mapping
                   let lessonQuestions: Record<string, string> = {};
                   
@@ -124,17 +129,24 @@ export const PortfolioDetailModal = ({ isOpen, onClose, portfolio, showEvidenceB
                     const categoryToLessonMap: Record<string, number> = {
                       "Sales & ROI": 1,
                       "Social Media": 2,
+                      "Social Media Marketing": 2,
                       "Networking": 3,
-                      "Creativity": 4
+                      "Networking & Negotiation": 3,
+                      "Creativity": 4,
+                      "Creativity & Problem-Solving": 4
                     };
                     const inferredLessonId = categoryToLessonMap[portfolio.category];
+                    console.log('Inferred lesson ID:', inferredLessonId);
                     if (inferredLessonId) {
                       lessonQuestions = getLessonReflectionQuestions(inferredLessonId);
                     }
                   }
                   
+                  console.log('Available lesson questions:', Object.keys(lessonQuestions));
+                  
                   // Try to get the full question text, fallback to formatted question ID
                   let questionText = lessonQuestions[questionId];
+                  console.log('Found question text:', questionText);
                   if (!questionText) {
                     // Format the question ID as a fallback (replace hyphens with spaces and capitalize)
                     questionText = questionId.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
