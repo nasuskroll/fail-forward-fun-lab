@@ -114,8 +114,31 @@ export const PortfolioDetailModal = ({ isOpen, onClose, portfolio, showEvidenceB
               <h3 className="font-semibold mb-3">Reflection Questions & Answers</h3>
               <div className="space-y-4">
                 {Object.entries(portfolio.reflection_questions).map(([questionId, answer], index) => {
-                  const lessonQuestions = portfolio.lesson_id ? getLessonReflectionQuestions(portfolio.lesson_id) : {};
-                  const questionText = lessonQuestions[questionId] || questionId;
+                  // Get the lesson questions mapping
+                  let lessonQuestions: Record<string, string> = {};
+                  
+                  if (portfolio.lesson_id) {
+                    lessonQuestions = getLessonReflectionQuestions(portfolio.lesson_id);
+                  } else {
+                    // If no lesson_id, try to infer from category
+                    const categoryToLessonMap: Record<string, number> = {
+                      "Sales & ROI": 1,
+                      "Social Media": 2,
+                      "Networking": 3,
+                      "Creativity": 4
+                    };
+                    const inferredLessonId = categoryToLessonMap[portfolio.category];
+                    if (inferredLessonId) {
+                      lessonQuestions = getLessonReflectionQuestions(inferredLessonId);
+                    }
+                  }
+                  
+                  // Try to get the full question text, fallback to formatted question ID
+                  let questionText = lessonQuestions[questionId];
+                  if (!questionText) {
+                    // Format the question ID as a fallback (replace hyphens with spaces and capitalize)
+                    questionText = questionId.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                  }
                   
                   return (
                     <div key={index} className="bg-muted/50 p-4 rounded-lg">
