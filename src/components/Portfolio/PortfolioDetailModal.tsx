@@ -114,20 +114,18 @@ export const PortfolioDetailModal = ({ isOpen, onClose, portfolio, showEvidenceB
               <h3 className="font-semibold mb-3">Reflection Questions & Answers</h3>
               <div className="space-y-4">
                 {Object.entries(portfolio.reflection_questions).map(([questionId, answer], index) => {
-                  // Debug logging
-                  console.log('Portfolio category:', portfolio.category);
-                  console.log('Portfolio lesson_id:', portfolio.lesson_id);
-                  console.log('Question ID:', questionId);
-                  
                   // Get the lesson questions mapping
                   let lessonQuestions: Record<string, string> = {};
+                  let lessonId: number | null = null;
                   
+                  // First try to use the lesson_id from portfolio
                   if (portfolio.lesson_id) {
-                    lessonQuestions = getLessonReflectionQuestions(portfolio.lesson_id);
+                    lessonId = portfolio.lesson_id;
                   } else {
-                    // If no lesson_id, try to infer from category
+                    // If no lesson_id, infer from category
                     const categoryToLessonMap: Record<string, number> = {
                       "Sales & ROI": 1,
+                      "Sales & ROI Fundamentals": 1,
                       "Social Media": 2,
                       "Social Media Marketing": 2,
                       "Networking": 3,
@@ -135,20 +133,19 @@ export const PortfolioDetailModal = ({ isOpen, onClose, portfolio, showEvidenceB
                       "Creativity": 4,
                       "Creativity & Problem-Solving": 4
                     };
-                    const inferredLessonId = categoryToLessonMap[portfolio.category];
-                    console.log('Inferred lesson ID:', inferredLessonId);
-                    if (inferredLessonId) {
-                      lessonQuestions = getLessonReflectionQuestions(inferredLessonId);
-                    }
+                    lessonId = categoryToLessonMap[portfolio.category] || null;
                   }
                   
-                  console.log('Available lesson questions:', Object.keys(lessonQuestions));
+                  // Get the questions for the determined lesson ID
+                  if (lessonId) {
+                    lessonQuestions = getLessonReflectionQuestions(lessonId);
+                  }
                   
-                  // Try to get the full question text, fallback to formatted question ID
+                  // Try to get the full question text
                   let questionText = lessonQuestions[questionId];
-                  console.log('Found question text:', questionText);
+                  
+                  // If no question text found, create a readable fallback
                   if (!questionText) {
-                    // Format the question ID as a fallback (replace hyphens with spaces and capitalize)
                     questionText = questionId.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
                   }
                   
