@@ -114,6 +114,13 @@ export const PortfolioDetailModal = ({ isOpen, onClose, portfolio, showEvidenceB
               <h3 className="font-semibold mb-3">Reflection Questions & Answers</h3>
               <div className="space-y-4">
                 {Object.entries(portfolio.reflection_questions).map(([questionId, answer], index) => {
+                  // Helper function to normalize keys for matching
+                  const normalizeKey = (key: string) => {
+                    return key.toLowerCase()
+                      .replace(/[^a-z0-9]/g, '')
+                      .replace(/\s+/g, '');
+                  };
+                  
                   // Get the lesson questions mapping
                   let lessonQuestions: Record<string, string> = {};
                   let lessonId: number | null = null;
@@ -141,13 +148,30 @@ export const PortfolioDetailModal = ({ isOpen, onClose, portfolio, showEvidenceB
                     lessonQuestions = getLessonReflectionQuestions(lessonId);
                   }
                   
-                  // Try to get the full question text
-                  let questionText = lessonQuestions[questionId];
+                  // Create extended question map with normalized keys for robust matching
+                  const extendedQuestionMap: Record<string, string> = {};
+                  Object.entries(lessonQuestions).forEach(([key, fullText]) => {
+                    // Add original key
+                    extendedQuestionMap[key] = fullText;
+                    // Add normalized key
+                    extendedQuestionMap[normalizeKey(key)] = fullText;
+                    // Add normalized version of the full question text as key
+                    extendedQuestionMap[normalizeKey(fullText)] = fullText;
+                  });
                   
-                  // If no question text found, create a readable fallback
-                  if (!questionText) {
-                    questionText = questionId.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-                  }
+                  // Try multiple matching strategies
+                  let questionText = 
+                    // 1. Direct key match
+                    lessonQuestions[questionId] ||
+                    // 2. Extended map match (includes normalized keys)
+                    extendedQuestionMap[questionId] ||
+                    // 3. Normalized key match
+                    extendedQuestionMap[normalizeKey(questionId)] ||
+                    // 4. Fallback: create readable text from questionId
+                    questionId.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                  
+                  // Remove "Question:" prefix if it exists to avoid duplication
+                  questionText = questionText.replace(/^Question:\s*/i, '');
                   
                   return (
                     <div key={index} className="bg-muted/50 p-4 rounded-lg">
