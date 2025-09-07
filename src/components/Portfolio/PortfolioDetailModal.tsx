@@ -114,14 +114,13 @@ export const PortfolioDetailModal = ({ isOpen, onClose, portfolio, showEvidenceB
               <h3 className="font-semibold mb-3">Reflection Questions & Answers</h3>
               <div className="space-y-4">
                 {Object.entries(portfolio.reflection_questions).map(([questionId, answer], index) => {
-                  // Helper function to normalize reflection keys
-                  const normalizeReflectionKey = (key: string) => {
-                    return key
-                      .replace(/^Question:\s*/i, '') // Strip 'Question:' prefix
-                      .toLowerCase()
-                      .replace(/[^\w\s]/g, '') // Remove punctuation except word chars and spaces
-                      .replace(/\s+/g, '-'); // Collapse spaces to hyphens
-                  };
+                  // Normalize function for robust key matching
+                  const normalize = (s: string) => s
+                    .toLowerCase()
+                    .trim()
+                    .replace(/^question:\s*/i, '')
+                    .replace(/[^\p{L}\p{N}]+/gu, '-')
+                    .replace(/^-+|-+$/g, '');
                   
                   // Derive lesson ID from portfolio.lesson_id or category
                   let lessonId: number | null = portfolio.lesson_id || null;
@@ -140,30 +139,25 @@ export const PortfolioDetailModal = ({ isOpen, onClose, portfolio, showEvidenceB
                     lessonId = categoryToLessonMap[portfolio.category] || null;
                   }
                   
-                  // Build extended question map from getLessonReflectionQuestions
+                  // Build extended question map
                   let questionText = questionId; // Fallback
                   
                   if (lessonId) {
-                    const lessonQuestions = getLessonReflectionQuestions(lessonId);
-                    const extendedQuestionMap: Record<string, string> = {};
+                    const base = getLessonReflectionQuestions(lessonId);
+                    const extended: Record<string, string> = { ...base };
                     
-                    // Build map with both slug keys and normalized full-text keys
-                    Object.entries(lessonQuestions).forEach(([slugKey, fullText]) => {
-                      // Add original slug key
-                      extendedQuestionMap[slugKey] = fullText;
-                      // Add normalized version of full question text as key
-                      extendedQuestionMap[normalizeReflectionKey(fullText)] = fullText;
-                    });
+                    // Add normalized versions of full question text as keys
+                    for (const [slug, text] of Object.entries(base)) {
+                      extended[normalize(text)] = text;
+                    }
                     
-                    // Resolve question text using normalized key
-                    const normalizedQuestionId = normalizeReflectionKey(questionId);
-                    questionText = extendedQuestionMap[questionId] || 
-                                  extendedQuestionMap[normalizedQuestionId] || 
+                    // Resolve question text with priority
+                    const keyNorm = normalize(questionId);
+                    questionText = extended[keyNorm] ?? 
+                                  extended[questionId] ?? 
+                                  base[questionId] ?? 
                                   questionId.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
                   }
-                  
-                  // Ensure we strip any existing "Question:" prefix to show only one
-                  questionText = questionText.replace(/^Question:\s*/i, '');
                   
                   return (
                     <div key={index} className="bg-muted/50 p-4 rounded-lg">
