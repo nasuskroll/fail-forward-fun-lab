@@ -139,7 +139,7 @@ export const PortfolioDetailModal = ({ isOpen, onClose, portfolio, showEvidenceB
                     lessonId = categoryToLessonMap[portfolio.category] || null;
                   }
                   
-                  // Build extended question map
+                  // Build extended question map for robust text resolution
                   let questionText = questionId; // Fallback
                   
                   if (lessonId) {
@@ -151,17 +151,24 @@ export const PortfolioDetailModal = ({ isOpen, onClose, portfolio, showEvidenceB
                       extended[normalize(text)] = text;
                     }
                     
-                    // Resolve question text with priority
+                    // Resolve question text with priority:
+                    // 1. Try normalized incoming key
+                    // 2. Try original incoming key
+                    // 3. Try base lesson questions
+                    // 4. Format fallback
                     const keyNorm = normalize(questionId);
-                    questionText = extended[keyNorm] ?? 
-                                  extended[questionId] ?? 
-                                  base[questionId] ?? 
+                    questionText = extended[keyNorm] || 
+                                  extended[questionId] || 
+                                  base[questionId] || 
                                   questionId.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
                   }
                   
+                  // Clean any duplicate "Question:" prefix that might exist
+                  const cleanQuestionText = questionText.replace(/^question:\s*/i, '');
+                  
                   return (
                     <div key={index} className="bg-muted/50 p-4 rounded-lg">
-                      <div className="font-medium text-sm mb-2 text-primary">Question: {questionText}</div>
+                      <div className="font-medium text-sm mb-2 text-primary">Question: {cleanQuestionText}</div>
                       <div className="text-sm leading-relaxed text-muted-foreground mb-1">{answer.length} characters</div>
                       <div className="font-medium text-sm mb-1">Your Response:</div>
                       <div className="text-sm leading-relaxed">{answer}</div>
