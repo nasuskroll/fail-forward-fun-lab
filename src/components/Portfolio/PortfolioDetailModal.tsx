@@ -127,6 +127,7 @@ export const PortfolioDetailModal = ({ isOpen, onClose, portfolio, showEvidenceB
                   
                   if (!lessonId) {
                     const categoryToLessonMap: Record<string, number> = {
+                      // Original category names
                       "Sales & ROI": 1,
                       "Sales & ROI Fundamentals": 1,
                       "Social Media": 2,
@@ -134,9 +135,22 @@ export const PortfolioDetailModal = ({ isOpen, onClose, portfolio, showEvidenceB
                       "Networking": 3,
                       "Networking & Negotiation": 3,
                       "Creativity": 4,
-                      "Creativity & Problem-Solving": 4
+                      "Creativity & Problem-Solving": 4,
+                      // Normalized versions
+                      "sales-roi": 1,
+                      "sales-roi-fundamentals": 1,
+                      "social-media": 2,
+                      "social-media-marketing": 2,
+                      "networking": 3,
+                      "networking-negotiation": 3,
+                      "creativity": 4,
+                      "creativity-problem-solving": 4,
+                      "creativity-and-problem-solving": 4
                     };
-                    lessonId = categoryToLessonMap[portfolio.category] || null;
+                    
+                    lessonId = categoryToLessonMap[portfolio.category] || 
+                              categoryToLessonMap[normalize(portfolio.category)] || 
+                              null;
                   }
                   
                   // Build extended question map for robust text resolution
