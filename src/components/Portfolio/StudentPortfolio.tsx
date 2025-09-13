@@ -200,20 +200,51 @@ export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken }: Student
                   </Button>
                   <Button
                     onClick={() => {
-                      const portfolioData = JSON.stringify(portfolioItems.map(item => ({
-                        title: item.title,
-                        description: item.description,
-                        category: item.category,
-                        evidence_type: item.evidence_type,
-                        reflection: item.reflection,
-                        submission_images: item.submission_images,
-                        created_at: item.created_at
-                      })), null, 2);
-                      const blob = new Blob([portfolioData], { type: 'application/json' });
+                      // Create a well-formatted document
+                      const userName = user?.user_metadata?.full_name || user?.email || "Student";
+                      const currentDate = new Date().toLocaleDateString();
+                      
+                      // Format portfolio items into readable content
+                      const portfolioContent = portfolioItems.map((item, index) => {
+                        return `
+${index + 1}. ${item.title}
+   Category: ${item.category}
+   Evidence Type: ${item.evidence_type || 'Not specified'}
+   Date Completed: ${new Date(item.created_at).toLocaleDateString()}
+   
+   Description:
+   ${item.description || 'No description provided'}
+   
+   Reflection:
+   ${item.reflection || 'No reflection provided'}
+   
+   ${item.submission_images && item.submission_images.length > 0 ? 
+     `Images: ${item.submission_images.length} file(s) submitted` : 
+     'No images submitted'}
+   
+   ──────────────────────────────────────
+`;
+                      }).join('\n');
+
+                      const documentContent = `
+STUDENT PORTFOLIO EXPORT
+========================
+
+Student: ${userName}
+Export Date: ${currentDate}
+Total Portfolio Items: ${portfolioItems.length}
+
+PORTFOLIO CONTENTS:
+${portfolioContent}
+
+This portfolio represents completed entrepreneurial challenges and learning experiences. Each item demonstrates practical business skills, creativity, and reflective learning.
+`;
+
+                      const blob = new Blob([documentContent], { type: 'text/plain' });
                       const url = URL.createObjectURL(blob);
                       const a = document.createElement('a');
                       a.href = url;
-                      a.download = 'portfolio-export.json';
+                      a.download = `${userName.replace(/\s+/g, '_')}_Portfolio_${new Date().toISOString().split('T')[0]}.txt`;
                       document.body.appendChild(a);
                       a.click();
                       document.body.removeChild(a);

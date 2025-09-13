@@ -19,11 +19,17 @@ export const usePortfolioSharing = () => {
   const createPortfolioShare = async (portfolioId: string): Promise<string | null> => {
     setLoading(true);
     try {
+      // Get current user
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        throw new Error('User not authenticated');
+      }
+
       const { data, error } = await supabase
         .from('portfolio_shares')
         .insert({
           portfolio_id: portfolioId,
-          user_id: (await supabase.auth.getUser()).data.user?.id
+          user_id: user.id
         })
         .select('share_token')
         .single();
