@@ -25,27 +25,46 @@ export const usePortfolioSharing = () => {
         throw new Error('User not authenticated');
       }
 
-      const { data, error } = await supabase
+      // Check for existing active share first
+      const { data: existingShare } = await supabase
         .from('portfolio_shares')
-        .insert({
-          portfolio_id: portfolioId,
-          user_id: user.id
-        })
         .select('share_token')
-        .single();
+        .eq('portfolio_id', portfolioId)
+        .eq('user_id', user.id)
+        .eq('is_active', true)
+        .gt('expires_at', new Date().toISOString())
+        .maybeSingle();
 
-      if (error) throw error;
+      let shareToken: string;
 
-      const shareUrl = `${window.location.origin}/?portfolio=${data.share_token}`;
+      if (existingShare) {
+        shareToken = existingShare.share_token;
+      } else {
+        // Create new share - the trigger will generate the share_token
+        const { data, error } = await supabase
+          .from('portfolio_shares')
+          .insert({
+            portfolio_id: portfolioId,
+            user_id: user.id,
+            share_token: '' // Will be overridden by trigger
+          } as any)
+          .select('share_token')
+          .single();
+
+        if (error) throw error;
+        shareToken = data.share_token;
+      }
+
+      const shareUrl = `${window.location.origin}/?portfolio=${shareToken}`;
       
       await navigator.clipboard.writeText(shareUrl);
       
       toast({
-        title: "Portfolio Link Copied!",
+        title: "Portfolio Link Copied! 📁",
         description: "Share this link with colleges and employers.",
       });
 
-      return data.share_token;
+      return shareToken;
     } catch (error) {
       console.error('Error creating portfolio share:', error);
       toast({

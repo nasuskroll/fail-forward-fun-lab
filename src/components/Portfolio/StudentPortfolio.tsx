@@ -199,52 +199,80 @@ export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken }: Student
                     Copy Link
                   </Button>
                   <Button
-                    onClick={() => {
-                      // Create a well-formatted document
+                    onClick={async () => {
+                      // Create a comprehensive portfolio export
                       const userName = user?.user_metadata?.full_name || user?.email || "Student";
                       const currentDate = new Date().toLocaleDateString();
                       
-                      // Format portfolio items into readable content
-                      const portfolioContent = portfolioItems.map((item, index) => {
-                        return `
-${index + 1}. ${item.title}
-   Category: ${item.category}
-   Evidence Type: ${item.evidence_type || 'Not specified'}
-   Date Completed: ${new Date(item.created_at).toLocaleDateString()}
-   
-   Description:
-   ${item.description || 'No description provided'}
-   
-   Reflection:
-   ${item.reflection || 'No reflection provided'}
-   
-   ${item.submission_images && item.submission_images.length > 0 ? 
-     `Images: ${item.submission_images.length} file(s) submitted` : 
-     'No images submitted'}
-   
-   ──────────────────────────────────────
-`;
-                      }).join('\n');
-
-                      const documentContent = `
-STUDENT PORTFOLIO EXPORT
-========================
+                      let exportContent = `
+COMPREHENSIVE STUDENT PORTFOLIO EXPORT
+=====================================
 
 Student: ${userName}
 Export Date: ${currentDate}
 Total Portfolio Items: ${portfolioItems.length}
 
-PORTFOLIO CONTENTS:
-${portfolioContent}
+DETAILED PORTFOLIO CONTENTS:
+============================
 
-This portfolio represents completed entrepreneurial challenges and learning experiences. Each item demonstrates practical business skills, creativity, and reflective learning.
 `;
 
-                      const blob = new Blob([documentContent], { type: 'text/plain' });
+                      // Process each portfolio item with full details
+                      for (let i = 0; i < portfolioItems.length; i++) {
+                        const item = portfolioItems[i];
+                        const itemNumber = i + 1;
+                        
+                        exportContent += `
+${itemNumber}. ${item.title}
+${'='.repeat(item.title.length + 3)}
+
+Basic Information:
+  • Category: ${item.category}
+  • Evidence Type: ${item.evidence_type || 'Not specified'}
+  • Date Completed: ${new Date(item.created_at).toLocaleDateString()}
+  • Featured: ${item.is_featured ? 'Yes' : 'No'}
+
+Project Description:
+${item.description || 'No description provided'}
+
+Student Reflection:
+${item.reflection || 'No reflection provided'}
+
+Submission Details:
+  • Text Submission: ${item.submission_text || 'No text submission'}
+  • Images Submitted: ${item.submission_images && item.submission_images.length > 0 ? 
+    `${item.submission_images.length} file(s)` : 'None'}
+  ${item.submission_images && item.submission_images.length > 0 ? 
+    `\n  • Image Files:\n${item.submission_images.map((img, idx) => `    ${idx + 1}. ${img.includes('data:') ? 'Embedded image data' : img}`).join('\n')}` : ''}
+
+Reflection Questions & Answers:
+${item.reflection_questions ? 
+  Object.entries(item.reflection_questions).map(([question, answer]) => 
+    `  Q: ${question}\n  A: ${answer || 'No answer provided'}`
+  ).join('\n\n') : 
+  'No structured reflection questions available'}
+
+${'─'.repeat(80)}
+
+`;
+                      }
+
+                      exportContent += `
+EXPORT SUMMARY:
+===============
+This comprehensive export includes all portfolio submissions, reflections, 
+questions/answers, and media references. For full media files (videos, images), 
+please access the original digital portfolio or contact the student directly.
+
+Generated from Student Portfolio System
+Export completed: ${new Date().toLocaleString()}
+`;
+
+                      const blob = new Blob([exportContent], { type: 'text/plain; charset=utf-8' });
                       const url = URL.createObjectURL(blob);
                       const a = document.createElement('a');
                       a.href = url;
-                      a.download = `${userName.replace(/\s+/g, '_')}_Portfolio_${new Date().toISOString().split('T')[0]}.txt`;
+                      a.download = `${userName.replace(/\s+/g, '_')}_Complete_Portfolio_${new Date().toISOString().split('T')[0]}.txt`;
                       document.body.appendChild(a);
                       a.click();
                       document.body.removeChild(a);

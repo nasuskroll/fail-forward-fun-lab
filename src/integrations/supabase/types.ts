@@ -145,7 +145,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           portfolio_id: string
-          share_token?: string
+          share_token: string
           user_id: string
           view_count?: number
         }
