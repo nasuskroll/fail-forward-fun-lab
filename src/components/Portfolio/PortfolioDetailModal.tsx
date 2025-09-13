@@ -108,81 +108,82 @@ export const PortfolioDetailModal = ({ isOpen, onClose, portfolio, showEvidenceB
             </div>
           )}
 
-          {/* Reflection Questions and Answers */}
+          {/* Reflection Questions & Answers */}
           {portfolio.reflection_questions && Object.keys(portfolio.reflection_questions).length > 0 && (
             <div>
               <h3 className="font-semibold mb-3">Reflection Questions & Answers</h3>
               <div className="space-y-4">
                 {Object.entries(portfolio.reflection_questions).map(([questionId, answer], index) => {
-                  // Normalize function for robust key matching
-                  const normalize = (s: string) => s
-                    .toLowerCase()
-                    .trim()
-                    .replace(/^question:\s*/i, '')
-                    .replace(/[^\p{L}\p{N}]+/gu, '-')
-                    .replace(/^-+|-+$/g, '');
+                  // Global question registry for all lessons
+                  const globalQuestions: Record<string, string> = {
+                    // Lesson 1 (Sales & ROI)
+                    "roi-calculation": "Can you walk me through how you calculated the ROI for this campaign?",
+                    "key-metrics": "What were the key metrics you tracked to measure success?",
+                    "improvement-strategies": "What strategies would you implement to improve the ROI next time?",
+                    
+                    // Lesson 2 (Social Media)  
+                    "recent-posts": "Which of your recent posts performed best and why do you think that was?",
+                    "shareability-factors": "What factors make content more shareable on social media?",
+                    "limitations-creativity": "How do platform limitations affect your creativity?",
+                    "create-constraints": "How can you create within constraints while maintaining your unique voice?",
+                    
+                    // Lesson 3 (Networking)
+                    "networking-approach": "How do you typically approach networking in professional settings?",
+                    "valuable-connections": "What makes a professional connection valuable to you?",
+                    "maintain-relationships": "How do you maintain and nurture your professional relationships?",
+                    
+                    // Lesson 4 (Creativity)
+                    "creative-process": "Walk me through your creative process for this project.",
+                    "inspiration-sources": "What were your main sources of inspiration?"
+                  };
                   
-                  // Derive lesson ID from portfolio.lesson_id or category
-                  let lessonId: number | null = portfolio.lesson_id || null;
+                  // Normalize function
+                  const normalize = (text: string): string => {
+                    if (!text) return '';
+                    return text.toLowerCase()
+                      .trim()
+                      .replace(/^question:\s*/i, '')
+                      .replace(/[^a-z0-9]+/g, '-')
+                      .replace(/^-+|-+$/g, '');
+                  };
                   
+                  // Get lesson ID 
+                  let lessonId = portfolio.lesson_id;
                   if (!lessonId) {
-                    const categoryToLessonMap: Record<string, number> = {
-                      // Original category names
-                      "Sales & ROI": 1,
-                      "Sales & ROI Fundamentals": 1,
-                      "Social Media": 2,
-                      "Social Media Marketing": 2,
-                      "Networking": 3,
-                      "Networking & Negotiation": 3,
-                      "Creativity": 4,
-                      "Creativity & Problem-Solving": 4,
-                      // Normalized versions
-                      "sales-roi": 1,
-                      "sales-roi-fundamentals": 1,
-                      "social-media": 2,
-                      "social-media-marketing": 2,
-                      "networking": 3,
-                      "networking-negotiation": 3,
-                      "creativity": 4,
-                      "creativity-problem-solving": 4,
-                      "creativity-and-problem-solving": 4
+                    const categoryMap: Record<string, number> = {
+                      "Sales & ROI": 1, "Sales & ROI Fundamentals": 1, "sales-roi": 1, "sales-roi-fundamentals": 1,
+                      "Social Media": 2, "Social Media Marketing": 2, "social-media": 2, "social-media-marketing": 2,
+                      "Networking": 3, "Networking & Negotiation": 3, "networking": 3, "networking-negotiation": 3,
+                      "Creativity": 4, "Creativity & Problem-Solving": 4, "creativity": 4, "creativity-problem-solving": 4, "creativity-and-problem-solving": 4
                     };
-                    
-                    lessonId = categoryToLessonMap[portfolio.category] || 
-                              categoryToLessonMap[normalize(portfolio.category)] || 
-                              null;
+                    lessonId = categoryMap[portfolio.category] || categoryMap[normalize(portfolio.category)] || null;
                   }
                   
-                  // Build extended question map for robust text resolution
-                  let questionText = questionId; // Fallback
+                  // Build extended map
+                  const lessonQuestions = lessonId ? getLessonReflectionQuestions(lessonId) : {};
+                  const extendedMap: Record<string, string> = { ...globalQuestions, ...lessonQuestions };
                   
-                  if (lessonId) {
-                    const base = getLessonReflectionQuestions(lessonId);
-                    const extended: Record<string, string> = { ...base };
-                    
-                    // Add normalized versions of full question text as keys
-                    for (const [slug, text] of Object.entries(base)) {
-                      extended[normalize(text)] = text;
+                  // Add normalized keys for lesson questions
+                  Object.entries(lessonQuestions).forEach(([key, text]) => {
+                    const normalizedKey = normalize(text);
+                    if (normalizedKey && !extendedMap[normalizedKey]) {
+                      extendedMap[normalizedKey] = text;
                     }
-                    
-                    // Resolve question text with priority:
-                    // 1. Try normalized incoming key
-                    // 2. Try original incoming key
-                    // 3. Try base lesson questions
-                    // 4. Format fallback
-                    const keyNorm = normalize(questionId);
-                    questionText = extended[keyNorm] || 
-                                  extended[questionId] || 
-                                  base[questionId] || 
-                                  questionId.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-                  }
+                  });
                   
-                  // Clean any duplicate "Question:" prefix that might exist
-                  const cleanQuestionText = questionText.replace(/^question:\s*/i, '');
+                  // Resolve question text
+                  const normalizedQuestionId = normalize(questionId);
+                  let questionText = extendedMap[normalizedQuestionId] || 
+                                    extendedMap[questionId] || 
+                                    lessonQuestions[questionId] ||
+                                    questionId.charAt(0).toUpperCase() + questionId.slice(1).replace(/-/g, ' ');
+                  
+                  // Clean up text
+                  questionText = questionText.replace(/^Question:\s*/i, '').trim();
                   
                   return (
                     <div key={index} className="bg-muted/50 p-4 rounded-lg">
-                      <div className="font-medium text-sm mb-2 text-primary">Question: {cleanQuestionText}</div>
+                      <div className="font-medium text-sm mb-2 text-primary">Question: {questionText}</div>
                       <div className="text-sm leading-relaxed text-muted-foreground mb-1">{answer.length} characters</div>
                       <div className="font-medium text-sm mb-1">Your Response:</div>
                       <div className="text-sm leading-relaxed">{answer}</div>
