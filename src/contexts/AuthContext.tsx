@@ -77,7 +77,34 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    try {
+      console.log('🔒 Sign-out initiated...');
+      setLoading(true);
+      
+      // Clear any cached user data
+      console.log('🔒 Clearing session state...');
+      setUser(null);
+      setSession(null);
+      
+      console.log('🔒 Calling Supabase signOut...');
+      const { error } = await supabase.auth.signOut();
+      
+      if (error) {
+        console.error('🔒 Sign-out error:', error);
+        throw error;
+      }
+      
+      console.log('🔒 Sign-out successful');
+      
+      // Clear any localStorage data if needed
+      localStorage.removeItem('sb-hebbrpcpwhpylwipraky-auth-token');
+      
+    } catch (error) {
+      console.error('🔒 Sign-out failed:', error);
+      throw error;
+    } finally {
+      setLoading(false);
+    }
   };
 
   const value = {

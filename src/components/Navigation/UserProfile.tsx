@@ -22,6 +22,7 @@ import {
   Flame,
   Award
 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 interface UserProfileProps {
   isAuthenticated: boolean;
@@ -46,6 +47,30 @@ const mockUser = {
 
 export const UserProfile = ({ isAuthenticated, onSignIn, onSignOut }: UserProfileProps) => {
   const [showFullProfile, setShowFullProfile] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const { toast } = useToast();
+
+  const handleSignOut = async () => {
+    setIsSigningOut(true);
+    try {
+      console.log('🔒 UserProfile: Starting sign-out process...');
+      await onSignOut();
+      toast({
+        title: "Signed out successfully",
+        description: "You have been logged out of your account.",
+      });
+      console.log('🔒 UserProfile: Sign-out completed successfully');
+    } catch (error) {
+      console.error('🔒 UserProfile: Sign-out error:', error);
+      toast({
+        variant: "destructive",
+        title: "Sign-out failed",
+        description: "There was an error signing you out. Please try again.",
+      });
+    } finally {
+      setIsSigningOut(false);
+    }
+  };
 
   if (!isAuthenticated) {
     return (
@@ -130,11 +155,12 @@ export const UserProfile = ({ isAuthenticated, onSignIn, onSignOut }: UserProfil
           <DropdownMenuSeparator />
           
           <DropdownMenuItem 
-            onClick={onSignOut}
+            onClick={handleSignOut}
+            disabled={isSigningOut}
             className="cursor-pointer text-red-600"
           >
             <LogOut className="mr-2 h-4 w-4" />
-            Sign Out
+            {isSigningOut ? "Signing Out..." : "Sign Out"}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
