@@ -78,33 +78,69 @@ export const ClassManagement = () => {
       return;
     }
 
+    console.log('🚀 Starting class creation...');
+    console.log('User authenticated:', !!user);
+    console.log('User ID:', user?.id);
+    console.log('User object:', user);
+    console.log('Class data:', newClass);
+
+    if (!user?.id) {
+      console.error('❌ No user ID found!');
+      toast({
+        variant: 'destructive',
+        title: 'Authentication Error',
+        description: 'You must be logged in to create a class.'
+      });
+      return;
+    }
+
     setIsCreating(true);
     try {
-      console.log('Creating class with user ID:', user?.id);
-      console.log('User object:', user);
+      console.log('📝 Generating class code...');
+      console.log('Subject prefix:', newClass.subject_prefix.toUpperCase() || 'CLASS');
+      
       // Generate class code using the database function
       const { data: codeData, error: codeError } = await supabase
         .rpc('generate_class_code', { 
           subject_prefix: newClass.subject_prefix.toUpperCase() || 'CLASS' 
         });
 
-      if (codeError) throw codeError;
+      console.log('Class code response:', { codeData, codeError });
+
+      if (codeError) {
+        console.error('❌ Error generating class code:', codeError);
+        throw codeError;
+      }
+
+      console.log('✅ Generated class code:', codeData);
+      console.log('📚 Creating class record...');
 
       // Create the class
+      const insertData = {
+        teacher_id: user?.id,
+        name: newClass.name,
+        description: newClass.description || null,
+        class_code: codeData
+      };
+      
+      console.log('Insert data:', insertData);
+
       const { data, error } = await supabase
         .from('classes')
-        .insert([{
-          teacher_id: user?.id,
-          name: newClass.name,
-          description: newClass.description || null,
-          class_code: codeData
-        }])
+        .insert([insertData])
         .select()
         .single();
 
+      console.log('Class creation response:', { data, error });
+
       if (error) {
-        console.error('Error creating class:', error);
-        console.error('Error details:', error.details, error.hint, error.message);
+        console.error('❌ Error creating class:', error);
+        console.error('Error details:', {
+          message: error.message,
+          details: error.details,
+          hint: error.hint,
+          code: error.code
+        });
         throw error;
       }
 
