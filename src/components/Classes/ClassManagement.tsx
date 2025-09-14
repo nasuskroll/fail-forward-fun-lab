@@ -80,6 +80,8 @@ export const ClassManagement = () => {
 
     setIsCreating(true);
     try {
+      console.log('Creating class with user ID:', user?.id);
+      console.log('User object:', user);
       // Generate class code using the database function
       const { data: codeData, error: codeError } = await supabase
         .rpc('generate_class_code', { 
@@ -100,7 +102,11 @@ export const ClassManagement = () => {
         .select()
         .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error creating class:', error);
+        console.error('Error details:', error.details, error.hint, error.message);
+        throw error;
+      }
 
       toast({
         title: 'Class created!',
