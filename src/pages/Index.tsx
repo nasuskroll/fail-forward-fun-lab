@@ -33,7 +33,7 @@ import {
 
 const Index = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const { getSharedPortfolio } = usePortfolioSharing();
   const { completedLessons, loading: lessonsLoading } = useLessonProgress();
   const { completedChallenges, loading: challengesLoading } = useChallengeProgress();
@@ -155,7 +155,7 @@ const Index = () => {
       <UserProfile 
         isAuthenticated={!!user}
         onSignIn={() => navigate('/auth')}
-        onSignOut={() => {}}
+        onSignOut={signOut}
       />
           </div>
         </div>

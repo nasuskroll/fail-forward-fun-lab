@@ -8,11 +8,11 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
-import { BookOpen, UserPlus, LogIn } from 'lucide-react';
+import { BookOpen, UserPlus, LogIn, GraduationCap, Users } from 'lucide-react';
 
 export const AuthPage = () => {
   const [signInData, setSignInData] = useState({ email: '', password: '' });
-  const [signUpData, setSignUpData] = useState({ email: '', password: '', fullName: '', confirmPassword: '' });
+  const [signUpData, setSignUpData] = useState({ email: '', password: '', fullName: '', confirmPassword: '', role: 'student' });
   const [loading, setLoading] = useState(false);
   const { signIn, signUp } = useAuth();
   const { toast } = useToast();
@@ -54,7 +54,7 @@ export const AuthPage = () => {
 
     setLoading(true);
     
-    const { error } = await signUp(signUpData.email, signUpData.password, signUpData.fullName);
+    const { error } = await signUp(signUpData.email, signUpData.password, signUpData.fullName, signUpData.role);
     
     if (error) {
       toast({
@@ -189,6 +189,43 @@ export const AuthPage = () => {
                       onChange={(e) => setSignUpData(prev => ({ ...prev, confirmPassword: e.target.value }))}
                       required
                     />
+                  </div>
+                  <div className="space-y-3">
+                    <Label>I am a:</Label>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div 
+                        className={`p-4 border rounded-lg cursor-pointer transition-all ${
+                          signUpData.role === 'student' 
+                            ? 'border-primary bg-primary/5' 
+                            : 'border-border hover:border-primary/50'
+                        }`}
+                        onClick={() => setSignUpData(prev => ({ ...prev, role: 'student' }))}
+                      >
+                        <div className="flex items-center gap-2 mb-2">
+                          <GraduationCap className="h-5 w-5" />
+                          <span className="font-medium">Student</span>
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          Learn and build your portfolio
+                        </p>
+                      </div>
+                      <div 
+                        className={`p-4 border rounded-lg cursor-pointer transition-all ${
+                          signUpData.role === 'teacher' 
+                            ? 'border-primary bg-primary/5' 
+                            : 'border-border hover:border-primary/50'
+                        }`}
+                        onClick={() => setSignUpData(prev => ({ ...prev, role: 'teacher' }))}
+                      >
+                        <div className="flex items-center gap-2 mb-2">
+                          <Users className="h-5 w-5" />
+                          <span className="font-medium">Teacher</span>
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          Manage classes and grade students
+                        </p>
+                      </div>
+                    </div>
                   </div>
                   <Button type="submit" className="w-full" disabled={loading}>
                     {loading ? "Creating Account..." : "Create Account"}
