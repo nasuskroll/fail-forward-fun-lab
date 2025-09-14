@@ -10,8 +10,9 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from '@/integrations/supabase/client';
 import { useTeacherFeedback } from "@/hooks/useTeacherFeedback";
-import { Users, Trophy, BookOpen, Star, MessageSquare, GraduationCap, School } from "lucide-react";
+import { Users, Trophy, BookOpen, Star, MessageSquare, GraduationCap, School, ClipboardList } from "lucide-react";
 import { ClassManagement } from "@/components/Classes/ClassManagement";
+import { AssignmentManagement } from "@/components/Assignments/AssignmentManagement";
 import { formatDistanceToNow } from "date-fns";
 
 interface StudentSubmission {
@@ -170,8 +171,9 @@ export const TeacherDashboard = () => {
         </div>
 
         <Tabs defaultValue="classes" className="w-full">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="classes">Classes</TabsTrigger>
+            <TabsTrigger value="assignments">Assignments</TabsTrigger>
             <TabsTrigger value="submissions">Submissions</TabsTrigger>
             <TabsTrigger value="portfolios">Portfolios</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
@@ -179,6 +181,10 @@ export const TeacherDashboard = () => {
 
           <TabsContent value="classes" className="space-y-4">
             <ClassManagement />
+          </TabsContent>
+
+          <TabsContent value="assignments" className="space-y-4">
+            <AssignmentManagement />
           </TabsContent>
 
           <TabsContent value="submissions" className="space-y-4">
