@@ -526,6 +526,14 @@ export type Database = {
         Args: { challenge_id_param: number }
         Returns: boolean
       }
+      user_is_student_in_class: {
+        Args: { class_id_param: string }
+        Returns: boolean
+      }
+      user_is_teacher_of_class: {
+        Args: { class_id_param: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
