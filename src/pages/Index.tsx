@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MiniLessonsSection } from "@/components/MiniLessons/MiniLessonsSection";
 import { ChallengesSection } from "@/components/ChallengesSection";
 import { StudentPortfolio } from "@/components/Portfolio/StudentPortfolio";
-import { TeacherDashboard } from "@/components/Teacher/TeacherDashboard";
+import { EnhancedTeacherDashboard } from "@/components/Teacher/EnhancedTeacherDashboard";
 import { EvidenceTracker } from "@/components/Progress/EvidenceTracker";
 import { UserProfile } from "@/components/Navigation/UserProfile";
 import { JoinClass } from "@/components/Classes/JoinClass";
@@ -273,7 +273,7 @@ const Index = () => {
 
             {!isSharedView && (userRole === 'teacher' || userRole === 'admin') && (
               <TabsContent value="teacher" className="space-y-8">
-                <TeacherDashboard />
+                <EnhancedTeacherDashboard />
               </TabsContent>
             )}
           </Tabs>
