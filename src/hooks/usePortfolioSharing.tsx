@@ -16,7 +16,11 @@ export const usePortfolioSharing = () => {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
-  const createPortfolioShare = async (portfolioId: string): Promise<string | null> => {
+  const createPortfolioShare = async (
+    portfolioId: string, 
+    teacherCollection?: string, 
+    notes?: string
+  ): Promise<string | null> => {
     setLoading(true);
     try {
       // Get current user
@@ -39,6 +43,17 @@ export const usePortfolioSharing = () => {
 
       if (existingShare) {
         shareToken = existingShare.share_token;
+        
+        // Update with teacher collection and notes if provided
+        if (teacherCollection || notes) {
+          await supabase
+            .from('portfolio_shares')
+            .update({
+              teacher_collection: teacherCollection,
+              notes: notes
+            })
+            .eq('share_token', shareToken);
+        }
       } else {
         // Create new share - the trigger will generate the share_token
         const { data, error } = await supabase
@@ -46,7 +61,9 @@ export const usePortfolioSharing = () => {
           .insert({
             portfolio_id: portfolioId,
             user_id: user.id,
-            share_token: '' // Will be overridden by trigger
+            share_token: '', // Will be overridden by trigger
+            teacher_collection: teacherCollection,
+            notes: notes
           } as any)
           .select('share_token')
           .single();
@@ -61,7 +78,9 @@ export const usePortfolioSharing = () => {
       
       toast({
         title: "Portfolio Link Copied! 📁",
-        description: "Share this link with colleges and employers.",
+        description: teacherCollection 
+          ? `Portfolio shared with ${teacherCollection}` 
+          : "Share this link with teachers, colleges, and employers.",
       });
 
       return shareToken;
@@ -75,6 +94,28 @@ export const usePortfolioSharing = () => {
       return null;
     } finally {
       setLoading(false);
+    }
+  };
+
+  const shareWithTeacher = async (portfolioId: string, teacherEmail: string, message?: string): Promise<boolean> => {
+    try {
+      const shareToken = await createPortfolioShare(portfolioId, teacherEmail, message);
+      if (shareToken) {
+        toast({
+          title: "Shared with Teacher! 👩‍🏫",
+          description: `Portfolio shared with ${teacherEmail}`,
+        });
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.error('Error sharing with teacher:', error);
+      toast({
+        title: "Error",
+        description: "Failed to share with teacher. Please try again.",
+        variant: "destructive",
+      });
+      return false;
     }
   };
 
@@ -135,6 +176,7 @@ export const usePortfolioSharing = () => {
 
   return {
     createPortfolioShare,
+    shareWithTeacher,
     getSharedPortfolio,
     deactivateShare,
     getUserShares,

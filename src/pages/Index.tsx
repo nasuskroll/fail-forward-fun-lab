@@ -8,10 +8,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MiniLessonsSection } from "@/components/MiniLessons/MiniLessonsSection";
 import { ChallengesSection } from "@/components/ChallengesSection";
 import { StudentPortfolio } from "@/components/Portfolio/StudentPortfolio";
-import { EnhancedTeacherDashboard } from "@/components/Teacher/EnhancedTeacherDashboard";
+import { SimplifiedTeacherDashboard } from "@/components/Teacher/SimplifiedTeacherDashboard";
 import { EvidenceTracker } from "@/components/Progress/EvidenceTracker";
 import { UserProfile } from "@/components/Navigation/UserProfile";
-import { JoinClass } from "@/components/Classes/JoinClass";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePortfolioSharing } from "@/hooks/usePortfolioSharing";
 import { useLessonProgress } from "@/hooks/useLessonProgress";
@@ -195,7 +194,7 @@ const Index = () => {
             {!isSharedView && (
               <TabsList className={`grid w-full ${
                 userRole === 'teacher' || userRole === 'admin' 
-                  ? 'grid-cols-4 max-w-2xl' 
+                  ? 'grid-cols-3 max-w-lg' 
                   : 'grid-cols-3 max-w-lg'
               } mx-auto mb-8`}>
                 <TabsTrigger value="lessons" className="flex items-center gap-2">
@@ -210,12 +209,6 @@ const Index = () => {
                    <Users className="h-4 w-4" />
                    Portfolio
                  </TabsTrigger>
-                 {userRole === 'student' && (
-                   <TabsTrigger value="classes" className="flex items-center gap-2">
-                     <Target className="h-4 w-4" />
-                     Classes
-                   </TabsTrigger>
-                 )}
                 {(userRole === 'teacher' || userRole === 'admin') && (
                   <TabsTrigger value="teacher" className="flex items-center gap-2">
                     <Target className="h-4 w-4" />
@@ -257,23 +250,9 @@ const Index = () => {
               <StudentPortfolio sharedPortfolioToken={sharedPortfolioToken} />
             </TabsContent>
 
-            {!isSharedView && userRole === 'student' && (
-              <TabsContent value="classes" className="space-y-8">
-                <div className="text-center mb-8">
-                  <h2 className="text-3xl font-bold mb-4">Join Classes</h2>
-                  <p className="text-muted-foreground">
-                    Connect with teachers and join their classes to get assignments and feedback
-                  </p>
-                </div>
-                <div className="max-w-md mx-auto">
-                  <JoinClass />
-                </div>
-              </TabsContent>
-            )}
-
             {!isSharedView && (userRole === 'teacher' || userRole === 'admin') && (
               <TabsContent value="teacher" className="space-y-8">
-                <EnhancedTeacherDashboard />
+                <SimplifiedTeacherDashboard />
               </TabsContent>
             )}
           </Tabs>
