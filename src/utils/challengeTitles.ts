@@ -3,7 +3,7 @@ export const getChallengeTitle = (challengeId: number): string => {
   const challengeMap: Record<number, string> = {
     // Sales & Revenue
     1: "Turn $20 into $200 in 1 Hour",
-    2: "Sell Lemonade & Then the Empty Cups",
+    2: "Sell Lemonade & Then the Empty Cups", 
     3: "Trade a paperclip up as many times as possible within an hour",
     4: "Barter a pack of Starburst for a full breakfast",
     5: "Collect as many food donations as possible in an hour and host a party",
@@ -15,8 +15,8 @@ export const getChallengeTitle = (challengeId: number): string => {
     11: "Try to get people to donate to a cause of your choice using only your pitch",
     12: "Offer a service (e.g., car wash, dog walking, tutoring) and generate at least $50",
     
-    // Social Media Marketing
-    13: "Post content daily for a week, analyzing engagement and making data-driven adjustments",
+    // Social Media Marketing  
+    13: "Social Media Audit & Content Calendar",
     14: "Attempt to get a verified celebrity to respond to your social media post in an hour",
     15: "Create a viral challenge and get as many people as possible to participate",
     16: "Run a one-day contest to grow social media engagement",

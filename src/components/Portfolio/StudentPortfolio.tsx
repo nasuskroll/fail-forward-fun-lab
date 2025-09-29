@@ -90,8 +90,16 @@ export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken }: Student
   const getCategoryIcon = (category: string) => {
     switch (category) {
       case 'challenge':
+      case 'Sales & Revenue':
+      case 'Social Media Marketing':
+      case 'Networking & Negotiation':
+      case 'Creativity & Problem-Solving':
         return Target;
       case 'lesson':
+      case 'Sales & ROI':
+      case 'Social Media':
+      case 'Networking':
+      case 'Creativity':
         return BookOpen;
       default:
         return Trophy;
@@ -101,8 +109,19 @@ export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken }: Student
   const getCategoryColor = (category: string) => {
     switch (category) {
       case 'challenge':
+      case 'Sales & Revenue':
         return 'success';
+      case 'Social Media Marketing':
+      case 'Social Media':
+        return 'primary';
+      case 'Networking & Negotiation':
+      case 'Networking':
+        return 'secondary';
+      case 'Creativity & Problem-Solving':
+      case 'Creativity':
+        return 'warning';
       case 'lesson':
+      case 'Sales & ROI':
         return 'primary';
       default:
         return 'secondary';

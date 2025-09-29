@@ -25,76 +25,149 @@ export interface PortfolioItem {
   reflection_questions?: Record<string, string>;
 }
 
-// Optimized basic portfolio data query - only essential fields for grid view
+// Enhanced portfolio data query - fetch complete data including submission content
 const fetchBasicPortfolioData = async (userId: string): Promise<PortfolioItem[]> => {
   try {
-    // Fetch challenge completions with minimal fields
+    console.log('Fetching enhanced portfolio data for user:', userId);
+    
+    // Fetch challenge completions with all necessary fields
     const { data: challengeData, error: challengeError } = await supabase
       .from('challenge_completions')
-      .select('id, user_id, challenge_id, evidence_type, completed_at')
+      .select('id, user_id, challenge_id, evidence_type, completed_at, submission_text, submission_images, reflection')
       .eq('user_id', userId)
       .order('completed_at', { ascending: false })
-      .limit(20);
+      .limit(25);
 
     if (challengeError) throw challengeError;
 
-    // Fetch lesson completions with minimal fields
+    // Fetch lesson completions with all necessary fields  
     const { data: lessonData, error: lessonError } = await supabase
       .from('lesson_completions')
       .select('id, user_id, lesson_id, completed_at')
       .eq('user_id', userId)
       .order('completed_at', { ascending: false })
-      .limit(20);
+      .limit(25);
 
     if (lessonError) throw lessonError;
 
-    // Transform challenge data
-    const challengeItems: PortfolioItem[] = (challengeData || []).map(item => ({
-      id: item.id,
-      user_id: item.user_id,
-      title: getChallengeTitle(item.challenge_id),
-      category: getChallengeCategory(item.challenge_id),
-      challenge_id: item.challenge_id,
-      is_featured: false,
-      created_at: item.completed_at,
-      updated_at: item.completed_at,
-      evidence_type: item.evidence_type,
-      submission_images: [],
-      reflection: '',
-      submission_files: []
+    // Transform challenge data with proper content handling
+    const challengeItems: PortfolioItem[] = (challengeData || []).map(item => {
+      let cleanedImages: string[] = [];
+      
+          // Handle submission_images properly
+          try {
+            if (item.submission_images) {
+              if (Array.isArray(item.submission_images)) {
+                cleanedImages = item.submission_images.filter(img => img && img.length > 0);
+              } else if (typeof item.submission_images === 'string') {
+                try {
+                  const parsed = JSON.parse(item.submission_images);
+                  cleanedImages = Array.isArray(parsed) ? parsed.filter(img => img && img.length > 0) : [];
+                } catch {
+                  // If JSON parsing fails, treat as single URL
+                  const strValue = item.submission_images as string;
+                  if (strValue.startsWith('http') || strValue.startsWith('data:') || strValue.startsWith('blob:')) {
+                    cleanedImages = [strValue];
+                  }
+                }
+              }
+            }
+          } catch (error) {
+            console.warn('Failed to process submission_images for challenge:', item.id, error);
+            cleanedImages = [];
+          }
+
+      return {
+        id: item.id,
+        user_id: item.user_id,
+        title: getChallengeTitle(item.challenge_id),
+        description: item.submission_text || '',
+        category: getChallengeCategory(item.challenge_id),
+        challenge_id: item.challenge_id,
+        is_featured: false,
+        created_at: item.completed_at,
+        updated_at: item.completed_at,
+        evidence_type: item.evidence_type || 'written',
+        submission_images: cleanedImages,
+        reflection: item.reflection || '',
+        submission_files: cleanedImages,
+        submission_text: item.submission_text || '',
+        image_url: cleanedImages[0] || undefined
+      };
+    });
+
+    // Transform lesson data with reflection questions
+    const lessonItems: PortfolioItem[] = await Promise.all((lessonData || []).map(async (item) => {
+      // Fetch reflection questions for this lesson
+      const { data: reflectionData, error: reflectionError } = await supabase
+        .from('lesson_reflections')
+        .select('question_id, response')
+        .eq('user_id', item.user_id)
+        .eq('lesson_id', item.lesson_id);
+        
+      const reflection_questions: Record<string, string> = {};
+      
+      if (!reflectionError && reflectionData) {
+        reflectionData.forEach(ref => {
+          reflection_questions[ref.question_id] = ref.response;
+        });
+      }
+
+      return {
+        id: item.id,
+        user_id: item.user_id,
+        title: getLessonTitle(item.lesson_id),
+        description: 'Lesson reflection and learning outcomes',
+        category: getLessonCategory(item.lesson_id),
+        lesson_id: item.lesson_id,
+        is_featured: false,
+        created_at: item.completed_at,
+        updated_at: item.completed_at,
+        evidence_type: 'written',
+        submission_images: [],
+        reflection: '',
+        submission_files: [],
+        submission_text: '',
+        reflection_questions
+      };
     }));
 
-    // Transform lesson data
-    const lessonItems: PortfolioItem[] = (lessonData || []).map(item => ({
-      id: item.id,
-      user_id: item.user_id,
-      title: getLessonTitle(item.lesson_id),
-      category: getLessonCategory(item.lesson_id),
-      lesson_id: item.lesson_id,
-      is_featured: false,
-      created_at: item.completed_at,
-      updated_at: item.completed_at,
-      evidence_type: 'written',
-      submission_images: [],
-      reflection: '',
-      submission_files: []
-    }));
-
-    return [...challengeItems, ...lessonItems].sort((a, b) => 
+    const allItems = [...challengeItems, ...lessonItems].sort((a, b) => 
       new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     );
 
+    console.log('Successfully fetched portfolio data:', allItems.length, 'items');
+    allItems.forEach((item, index) => {
+      console.log(`Item ${index + 1}:`, {
+        title: item.title,
+        category: item.category,
+        evidence_type: item.evidence_type,
+        has_submission_images: !!(item.submission_images && item.submission_images.length > 0),
+        has_submission_text: !!item.submission_text,
+        has_reflection: !!item.reflection,
+        has_reflection_questions: !!(item.reflection_questions && Object.keys(item.reflection_questions).length > 0)
+      });
+    });
+    return allItems;
+
   } catch (error) {
-    console.error('Error fetching basic portfolio data:', error);
+    console.error('Error fetching enhanced portfolio data:', error);
     return [];
   }
 };
 
-// Fetch detailed data for a specific portfolio item (for modal)
+// Enhanced detailed data fetching - now less needed since basic fetch is comprehensive
 const fetchDetailedPortfolioItem = async (item: PortfolioItem): Promise<PortfolioItem> => {
   try {
+    // Since our basic fetch now includes most data, only fetch if missing key content
+    const needsDetailedFetch = !item.submission_text && !item.submission_images?.length && !item.reflection_questions;
+    
+    if (!needsDetailedFetch) {
+      return item; // Already has the data we need
+    }
+
     if (item.challenge_id) {
-      // Fetch full challenge completion data
+      // Fetch any missing challenge completion data
       const { data, error } = await supabase
         .from('challenge_completions')
         .select('submission_text, submission_images, reflection')
@@ -103,15 +176,40 @@ const fetchDetailedPortfolioItem = async (item: PortfolioItem): Promise<Portfoli
 
       if (error) throw error;
 
+      // Process submission_images properly
+      let cleanedImages: string[] = [];
+      try {
+        if (data?.submission_images) {
+          if (Array.isArray(data.submission_images)) {
+            cleanedImages = data.submission_images.filter(img => img && img.length > 0);
+          } else if (typeof data.submission_images === 'string') {
+            try {
+              const parsed = JSON.parse(data.submission_images);
+              cleanedImages = Array.isArray(parsed) ? parsed.filter(img => img && img.length > 0) : [];
+            } catch {
+              const strValue = data.submission_images as string;
+              if (strValue.startsWith('http') || strValue.startsWith('data:') || strValue.startsWith('blob:')) {
+                cleanedImages = [strValue];
+              }
+            }
+          }
+        }
+      } catch (error) {
+        console.warn('Failed to process submission_images:', error);
+        cleanedImages = [];
+      }
+
       return {
         ...item,
-        description: data?.submission_text || '',
-        submission_images: data?.submission_images || [],
+        description: data?.submission_text || item.description || '',
+        submission_text: data?.submission_text || '',
+        submission_images: cleanedImages,
         reflection: data?.reflection || '',
-        image_url: data?.submission_images?.[0]
+        image_url: cleanedImages[0] || item.image_url,
+        submission_files: cleanedImages
       };
-    } else if (item.lesson_id) {
-      // Fetch lesson reflections
+    } else if (item.lesson_id && !item.reflection_questions) {
+      // Fetch lesson reflections if not already present
       const { data, error } = await supabase
         .from('lesson_reflections')
         .select('question_id, response')
@@ -127,7 +225,6 @@ const fetchDetailedPortfolioItem = async (item: PortfolioItem): Promise<Portfoli
 
       return {
         ...item,
-        description: 'Lesson reflection and learning outcomes',
         reflection_questions
       };
     }
@@ -153,7 +250,10 @@ export const useOptimizedPortfolio = (sharedUserId?: string) => {
     error
   } = useQuery({
     queryKey: ['portfolio', userId],
-    queryFn: () => fetchBasicPortfolioData(userId!),
+    queryFn: () => {
+      console.log('📁 Fetching portfolio data for user:', userId);
+      return fetchBasicPortfolioData(userId!);
+    },
     enabled: !!userId,
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 10 * 60 * 1000, // 10 minutes
