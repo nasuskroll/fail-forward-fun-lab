@@ -102,10 +102,22 @@ export const PortfolioCard = ({
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <div className="space-y-2">
-          <div className="text-sm font-medium text-muted-foreground">Reflection Preview:</div>
-          <p className="text-sm leading-relaxed line-clamp-3">{reflection}</p>
-        </div>
+        {reflection && (
+          <div className="space-y-2">
+            <div className="text-sm font-medium text-muted-foreground">Reflection Preview:</div>
+            <p className="text-sm leading-relaxed line-clamp-3">{reflection}</p>
+          </div>
+        )}
+        
+        {/* Show evidence indicator */}
+        {(submission_images?.length || submission_files?.length || submissionFiles?.length) && (
+          <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/30 px-3 py-2 rounded">
+            <span>{evidenceIcons[evidenceType]}</span>
+            <span>
+              {submission_images?.length || submission_files?.length || submissionFiles?.length} file(s) submitted
+            </span>
+          </div>
+        )}
 
         <div className="flex items-center justify-between text-sm text-muted-foreground">
           <div className="flex items-center gap-1">
