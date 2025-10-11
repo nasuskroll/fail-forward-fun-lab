@@ -96,23 +96,36 @@ const fetchBasicPortfolioData = async (userId: string): Promise<PortfolioItem[]>
       };
     });
 
-    // Transform lesson data with reflection questions
-    const lessonItems: PortfolioItem[] = await Promise.all((lessonData || []).map(async (item) => {
-      // Fetch reflection questions for this lesson
-      const { data: reflectionData, error: reflectionError } = await supabase
-        .from('lesson_reflections')
-        .select('question_id, response')
-        .eq('user_id', item.user_id)
-        .eq('lesson_id', item.lesson_id);
-        
-      const reflection_questions: Record<string, string> = {};
-      
-      if (!reflectionError && reflectionData) {
-        reflectionData.forEach(ref => {
-          reflection_questions[ref.question_id] = ref.response;
-        });
-      }
+    // OPTIMIZED: Batch fetch ALL reflections for ALL lessons in ONE query (fixes N+1 problem)
+    const lessonIds = (lessonData || []).map(item => item.lesson_id);
+    let reflectionsByLesson: Record<number, Record<string, string>> = {};
+    
+    if (lessonIds.length > 0) {
+      try {
+        const { data: allReflections, error: reflectionError } = await supabase
+          .from('lesson_reflections')
+          .select('lesson_id, question_id, response')
+          .eq('user_id', userId)
+          .in('lesson_id', lessonIds);
 
+        if (!reflectionError && allReflections) {
+          // Group reflections by lesson_id in memory
+          allReflections.forEach(ref => {
+            if (!reflectionsByLesson[ref.lesson_id]) {
+              reflectionsByLesson[ref.lesson_id] = {};
+            }
+            reflectionsByLesson[ref.lesson_id][ref.question_id] = ref.response;
+          });
+        } else if (reflectionError) {
+          console.warn('Failed to fetch lesson reflections, continuing without them:', reflectionError);
+        }
+      } catch (error) {
+        console.warn('Error batch-fetching reflections, continuing without them:', error);
+      }
+    }
+
+    // Transform lesson data with pre-fetched reflections (no more individual queries!)
+    const lessonItems: PortfolioItem[] = (lessonData || []).map(item => {
       return {
         id: item.id,
         user_id: item.user_id,
@@ -128,9 +141,9 @@ const fetchBasicPortfolioData = async (userId: string): Promise<PortfolioItem[]>
         reflection: '',
         submission_files: [],
         submission_text: '',
-        reflection_questions
+        reflection_questions: reflectionsByLesson[item.lesson_id] || {}
       };
-    }));
+    });
 
     const allItems = [...challengeItems, ...lessonItems].sort((a, b) => 
       new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
