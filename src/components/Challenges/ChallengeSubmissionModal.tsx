@@ -139,12 +139,29 @@ export const ChallengeSubmissionModal = ({
       let uploadErrors: string[] = [];
 
       if (submissionFiles.length > 0) {
+        // Calculate total size before upload
+        const totalSize = submissionFiles.reduce((sum, item) => sum + item.file.size, 0);
+        const maxTotalSize = 200 * 1024 * 1024; // 200MB total per submission
+
+        if (totalSize > maxTotalSize) {
+          toast({
+            title: "Files Too Large",
+            description: `Total file size (${(totalSize / 1024 / 1024).toFixed(2)}MB) exceeds 200MB limit. Please reduce file sizes or number of files.`,
+            variant: "destructive"
+          });
+          setIsSubmitting(false);
+          return;
+        }
+
         for (const item of submissionFiles) {
           try {
-            // Validate file size (10MB limit)
-            const maxFileSize = 10 * 1024 * 1024; // 10MB
+            // Validate file size based on file type
+            const isVideo = item.file.type.startsWith('video/');
+            const maxFileSize = isVideo ? 100 * 1024 * 1024 : 10 * 1024 * 1024; // 100MB for videos, 10MB for others
+            const maxSizeLabel = isVideo ? '100MB' : '10MB';
+
             if (item.file.size > maxFileSize) {
-              uploadErrors.push(`${item.file.name} is too large (max 10MB)`);
+              uploadErrors.push(`${item.file.name} is too large (max ${maxSizeLabel})`);
               console.error(`File too large: ${item.file.name} (${(item.file.size / 1024 / 1024).toFixed(2)}MB)`);
               continue;
             }
@@ -318,10 +335,11 @@ export const ChallengeSubmissionModal = ({
                   Upload Files {getSelectedEvidenceType()?.fileRequirement === "required" ? "*" : "(optional)"}
                 </Label>
                 <div className="text-sm text-muted-foreground mb-2">
-                  {getSelectedEvidenceType()?.value === "photo" && "Upload 3-5 images for your photo journal"}
-                  {getSelectedEvidenceType()?.value === "video" && "Upload your video documentation"}
-                  {getSelectedEvidenceType()?.value === "written" && "Upload supporting documents if needed"}
-                  {getSelectedEvidenceType()?.value === "social" && "Upload multiple photos/videos from your social media post"}
+                  {getSelectedEvidenceType()?.value === "photo" && "Upload 3-5 images for your photo journal (max 10MB each)"}
+                  {getSelectedEvidenceType()?.value === "video" && "Upload your video documentation (max 100MB each)"}
+                  {getSelectedEvidenceType()?.value === "written" && "Upload supporting documents if needed (max 10MB each)"}
+                  {getSelectedEvidenceType()?.value === "social" && "Upload multiple photos/videos from your social media post (max 100MB for videos, 10MB for images)"}
+                  <span className="block mt-1">Total submission limit: 200MB</span>
                 </div>
                 <Input
                   id="files"
