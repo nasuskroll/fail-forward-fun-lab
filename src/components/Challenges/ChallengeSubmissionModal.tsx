@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Upload, X, Camera, Video, FileText, Share2 } from "lucide-react";
 import { useChallengeProgress } from "@/hooks/useChallengeProgress";
 import { supabase } from '@/integrations/supabase/client';
+import { useToast } from "@/hooks/use-toast";
 
 interface ChallengeSubmissionModalProps {
   challenge: {
@@ -56,6 +57,7 @@ export const ChallengeSubmissionModal = ({
   const [reflectionAnswers, setReflectionAnswers] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { markChallengeComplete } = useChallengeProgress();
+  const { toast } = useToast();
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
@@ -132,18 +134,30 @@ export const ChallengeSubmissionModal = ({
         })
         .join('\n');
       
-      // Upload files to storage if any
+      // Upload files to storage with proper error handling
       let fileUrls: string[] = [];
+      let uploadErrors: string[] = [];
+
       if (submissionFiles.length > 0) {
-        const uploadPromises = submissionFiles.map(async (item) => {
+        for (const item of submissionFiles) {
           try {
+            // Validate file size (10MB limit)
+            const maxFileSize = 10 * 1024 * 1024; // 10MB
+            if (item.file.size > maxFileSize) {
+              uploadErrors.push(`${item.file.name} is too large (max 10MB)`);
+              console.error(`File too large: ${item.file.name} (${(item.file.size / 1024 / 1024).toFixed(2)}MB)`);
+              continue;
+            }
+
             // Create folder name based on challenge and evidence type
             const folder = `challenge-${challenge.id}-${evidenceType}`;
             const fileExt = item.file.name.split('.').pop();
             const fileName = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}.${fileExt}`;
             const filePath = `${folder}/${fileName}`;
 
-            const { error: uploadError } = await supabase.storage
+            console.log(`Uploading file: ${fileName} (${(item.file.size / 1024).toFixed(2)}KB)`);
+
+            const { data, error: uploadError } = await supabase.storage
               .from('challenge-submissions')
               .upload(filePath, item.file, {
                 cacheControl: '3600',
@@ -151,28 +165,61 @@ export const ChallengeSubmissionModal = ({
               });
 
             if (uploadError) {
-              throw uploadError;
+              console.error('Upload error:', uploadError);
+              uploadErrors.push(`${item.file.name}: ${uploadError.message}`);
+              continue;
             }
 
             // Get public URL
-            const { data } = supabase.storage
+            const { data: urlData } = supabase.storage
               .from('challenge-submissions')
               .getPublicUrl(filePath);
 
-            return data.publicUrl;
+            if (urlData?.publicUrl) {
+              fileUrls.push(urlData.publicUrl);
+              console.log('Successfully uploaded:', fileName, 'URL:', urlData.publicUrl);
+            } else {
+              uploadErrors.push(`${item.file.name}: Could not get public URL`);
+            }
           } catch (error) {
-            console.error('Error uploading file:', error);
-            return null;
+            console.error('Upload exception:', error);
+            uploadErrors.push(`${item.file.name}: Upload failed`);
           }
-        });
+        }
 
-        const uploadResults = await Promise.all(uploadPromises);
-        fileUrls = uploadResults.filter(url => url !== null) as string[];
-        
-        if (fileUrls.length !== submissionFiles.length) {
-          console.warn('Some files failed to upload');
+        // Check if required files failed
+        const selectedType = getSelectedEvidenceType();
+        if (selectedType?.fileRequirement === 'required' && fileUrls.length === 0) {
+          toast({
+            title: "Upload Failed",
+            description: uploadErrors.join(', ') || "All files failed to upload. Please try again.",
+            variant: "destructive"
+          });
+          setIsSubmitting(false);
+          return;
+        }
+
+        // Warn about partial failures
+        if (uploadErrors.length > 0) {
+          toast({
+            title: uploadErrors.length === submissionFiles.length ? "Upload Failed" : "Some Files Failed",
+            description: fileUrls.length > 0 
+              ? `${fileUrls.length} uploaded, ${uploadErrors.length} failed` 
+              : uploadErrors.slice(0, 2).join(', '),
+            variant: uploadErrors.length === submissionFiles.length ? "destructive" : "default"
+          });
+          
+          // If ALL files failed for a required type, stop submission
+          if (selectedType?.fileRequirement === 'required' && fileUrls.length === 0) {
+            setIsSubmitting(false);
+            return;
+          }
+        } else if (fileUrls.length > 0) {
+          console.log(`Successfully uploaded ${fileUrls.length} file(s)`);
         }
       }
+
+      console.log('Final fileUrls to save:', fileUrls);
       
       console.log('Calling markChallengeComplete with:', {
         challengeId: challenge.id,
