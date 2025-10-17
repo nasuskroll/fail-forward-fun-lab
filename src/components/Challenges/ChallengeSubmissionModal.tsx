@@ -157,8 +157,8 @@ export const ChallengeSubmissionModal = ({
           try {
             // Validate file size based on file type
             const isVideo = item.file.type.startsWith('video/');
-            const maxFileSize = isVideo ? 100 * 1024 * 1024 : 10 * 1024 * 1024; // 100MB for videos, 10MB for others
-            const maxSizeLabel = isVideo ? '100MB' : '10MB';
+            const maxFileSize = isVideo ? 50 * 1024 * 1024 : 10 * 1024 * 1024; // 50MB for videos (free tier max), 10MB for others
+            const maxSizeLabel = isVideo ? '50MB' : '10MB';
 
             if (item.file.size > maxFileSize) {
               uploadErrors.push(`${item.file.name} is too large (max ${maxSizeLabel})`);
@@ -336,9 +336,9 @@ export const ChallengeSubmissionModal = ({
                 </Label>
                 <div className="text-sm text-muted-foreground mb-2">
                   {getSelectedEvidenceType()?.value === "photo" && "Upload 3-5 images for your photo journal (max 10MB each)"}
-                  {getSelectedEvidenceType()?.value === "video" && "Upload your video documentation (max 100MB each)"}
+                  {getSelectedEvidenceType()?.value === "video" && "Upload your video documentation (max 50MB each)"}
                   {getSelectedEvidenceType()?.value === "written" && "Upload supporting documents if needed (max 10MB each)"}
-                  {getSelectedEvidenceType()?.value === "social" && "Upload multiple photos/videos from your social media post (max 100MB for videos, 10MB for images)"}
+                  {getSelectedEvidenceType()?.value === "social" && "Upload multiple photos/videos from your social media post (max 50MB for videos, 10MB for images)"}
                   <span className="block mt-1">Total submission limit: 200MB</span>
                 </div>
                 <Input
