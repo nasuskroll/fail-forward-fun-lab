@@ -8,6 +8,7 @@ import { usePortfolio } from "@/hooks/usePortfolio";
 import { useLessonReflections } from "@/hooks/useLessonReflections";
 import { ChallengePeerGallery } from "@/components/Challenges/ChallengePeerGallery";
 import { PortfolioDetailModal } from "./PortfolioDetailModal";
+import { supabase } from "@/integrations/supabase/client";
 import { usePortfolioSharing } from "@/hooks/usePortfolioSharing";
 import { Folder, Star, Calendar, Trophy, BookOpen, Target, Users, Share, Link, Download, ExternalLink } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
@@ -209,9 +210,52 @@ export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken }: Student
                   <Button 
                     variant="outline"
                     onClick={async () => {
-                      if (portfolioItems.length > 0) {
-                        await createPortfolioShare(portfolioItems[0].id);
+                      if (!user) {
+                        toast({
+                          title: "Error",
+                          description: "You must be logged in to share your portfolio",
+                          variant: "destructive",
+                        });
+                        return;
                       }
+                      
+                      // Find or create a portfolio entry to share
+                      const { data: existingPortfolio, error: fetchError } = await supabase
+                        .from('portfolios')
+                        .select('id')
+                        .eq('user_id', user.id)
+                        .limit(1)
+                        .maybeSingle();
+                      
+                      let portfolioId: string;
+                      
+                      if (existingPortfolio) {
+                        portfolioId = existingPortfolio.id;
+                      } else {
+                        // Create a default portfolio entry for sharing
+                        const { data: newPortfolio, error: createError } = await supabase
+                          .from('portfolios')
+                          .insert({
+                            user_id: user.id,
+                            title: 'My Portfolio',
+                            category: 'challenge',
+                          })
+                          .select('id')
+                          .single();
+                        
+                        if (createError || !newPortfolio) {
+                          toast({
+                            title: "Error",
+                            description: "Failed to create portfolio entry",
+                            variant: "destructive",
+                          });
+                          return;
+                        }
+                        
+                        portfolioId = newPortfolio.id;
+                      }
+                      
+                      await createPortfolioShare(portfolioId);
                     }}
                   >
                     <Link className="h-4 w-4 mr-2" />
