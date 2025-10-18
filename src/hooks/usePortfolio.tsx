@@ -47,7 +47,18 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
         
       if (!challengeError && challengeData) {
         // Clean up any corrupted JSON data and transform to portfolio format
-        const cleanedData = challengeData.map(item => {
+        const cleanedData = challengeData.filter(item => {
+          // Filter out any items that might have corrupted data
+          try {
+            if (item.submission_images) {
+              JSON.stringify(item.submission_images);
+            }
+            return true;
+          } catch {
+            console.warn('Skipping item with corrupted data:', item.id);
+            return false;
+          }
+        }).map(item => {
           let cleanedImages: string[] = [];
           
           try {
@@ -99,9 +110,10 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
         console.log('Fetching lesson completions...');
         const { data: lessonData, error: lessonError } = await supabase
           .from('lesson_completions')
-          .select('*')
+          .select('id, user_id, lesson_id, completed_at')
           .eq('user_id', userId || user?.id)
-          .order('completed_at', { ascending: false });
+          .order('completed_at', { ascending: false })
+          .limit(50);
           
         let allPortfolioItems = cleanedData;
         
