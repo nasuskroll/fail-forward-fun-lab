@@ -61,7 +61,6 @@ export const usePortfolioSharing = () => {
           .insert({
             portfolio_id: portfolioId,
             user_id: user.id,
-            share_token: '', // Will be overridden by trigger
             teacher_collection: teacherCollection,
             notes: notes
           } as any)
