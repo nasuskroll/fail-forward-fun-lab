@@ -29,12 +29,12 @@ export const usePortfolioSharing = () => {
         throw new Error('User not authenticated');
       }
 
-      // Check for existing active share first
+      // Check for existing active share for this user's entire portfolio
       const { data: existingShare } = await supabase
         .from('portfolio_shares')
         .select('share_token')
-        .eq('portfolio_id', portfolioId)
         .eq('user_id', user.id)
+        .is('portfolio_id', null) // Looking for portfolio-level shares
         .eq('is_active', true)
         .gt('expires_at', new Date().toISOString())
         .maybeSingle();
@@ -55,11 +55,11 @@ export const usePortfolioSharing = () => {
             .eq('share_token', shareToken);
         }
       } else {
-        // Create new share - the trigger will generate the share_token
+        // Create new share for entire portfolio - the trigger will generate the share_token
         const { data, error } = await supabase
           .from('portfolio_shares')
           .insert({
-            portfolio_id: portfolioId,
+            portfolio_id: null, // Sharing entire portfolio, not a specific item
             user_id: user.id,
             teacher_collection: teacherCollection,
             notes: notes

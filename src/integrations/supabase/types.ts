@@ -135,7 +135,7 @@ export type Database = {
           id: string
           is_active: boolean
           notes: string | null
-          portfolio_id: string
+          portfolio_id: string | null
           share_token: string
           teacher_collection: string | null
           user_id: string
@@ -147,7 +147,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           notes?: string | null
-          portfolio_id: string
+          portfolio_id?: string | null
           share_token: string
           teacher_collection?: string | null
           user_id: string
@@ -159,7 +159,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           notes?: string | null
-          portfolio_id?: string
+          portfolio_id?: string | null
           share_token?: string
           teacher_collection?: string | null
           user_id?: string
