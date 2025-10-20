@@ -1,9 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { useToast, toast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { getLessonReflectionQuestions, getLessonTitle, getLessonCategory } from '@/hooks/useLessonReflectionQuestions';
 import { getChallengeTitle, getChallengeCategory } from '@/utils/challengeTitles';
+
+const QUERY_TIMEOUT_MS = 10000; // 10 second timeout
+const INITIAL_LOAD_LIMIT = 10; // Load 10 items initially for fast load
 
 export interface PortfolioItem {
   id: string;
@@ -28,22 +31,41 @@ export interface PortfolioItem {
 export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: string) => {
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasMore, setHasMore] = useState(false);
+  const [offset, setOffset] = useState(0);
   const { user } = useAuth();
-  const { toast } = useToast();
 
-  // Fetch portfolio items function - optimized for speed
-  async function fetchPortfolioItems(userId?: string) {
+  // Fetch portfolio items function - optimized for speed with pagination
+  async function fetchPortfolioItems(userId?: string, loadOffset = 0, limit = INITIAL_LOAD_LIMIT) {
+    const startTime = performance.now();
+    
     try {
       setLoading(true);
+      console.log(`Fetching portfolio items (offset: ${loadOffset}, limit: ${limit})...`);
       
-      // Fast query with minimal data for better performance
-      console.log('Fetching challenge completions...');
-      const { data: challengeData, error: challengeError } = await supabase
+      // Create timeout promise
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Query timeout')), QUERY_TIMEOUT_MS)
+      );
+      
+      // Fetch challenge completions with pagination
+      const challengePromise = supabase
         .from('challenge_completions')
-        .select('id, user_id, challenge_id, submission_text, evidence_type, completed_at, reflection, submission_images')
+        .select('id, user_id, challenge_id, submission_text, evidence_type, completed_at, reflection, submission_images', { count: 'exact' })
         .eq('user_id', userId || user?.id)
         .order('completed_at', { ascending: false })
-        .limit(25);
+        .range(loadOffset, loadOffset + limit - 1);
+
+      const { data: challengeData, error: challengeError, count } = await Promise.race([
+        challengePromise,
+        timeoutPromise
+      ]) as any;
+      
+      const queryTime = performance.now() - startTime;
+      console.log(`Query completed in ${queryTime.toFixed(0)}ms`);
+      
+      // Check if there are more items to load
+      setHasMore(count ? (loadOffset + limit) < count : false);
         
       if (!challengeError && challengeData) {
         // Clean up any corrupted JSON data and transform to portfolio format
@@ -160,64 +182,81 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
         }
         
         console.log('Fetched and cleaned portfolio items:', allPortfolioItems.length, 'items');
-        setPortfolioItems(allPortfolioItems);
+        setPortfolioItems(prev => loadOffset > 0 ? [...prev, ...allPortfolioItems] : allPortfolioItems);
         return;
      }
      
      // Fallback to portfolios table
      console.log('Trying portfolios table...');
-     const { data, error } = await supabase
+     const portfolioPromise = supabase
        .from('portfolios')
        .select('*')
        .eq('user_id', userId || user?.id)
        .order('created_at', { ascending: false })
-       .limit(50);
+       .range(loadOffset, loadOffset + limit - 1);
+       
+     const { data, error } = await Promise.race([
+       portfolioPromise,
+       timeoutPromise
+     ]) as any;
        
      if (error) throw error;
      
      console.log('Fetched portfolio items from portfolios table:', data?.length || 0, 'items');
-     setPortfolioItems(data || []);
+     setPortfolioItems(prev => loadOffset > 0 ? [...prev, ...(data || [])] : (data || []));
    } catch (error) {
      console.error('Error fetching portfolio items:', error);
      
-     // Final fallback - try to get basic data without problematic fields
-     try {
-       console.log('Trying minimal query fallback...');
-       const { data: fallbackData, error: fallbackError } = await supabase
-         .from('challenge_completions')
-         .select('id, user_id, challenge_id, submission_text, evidence_type, completed_at')
-         .eq('user_id', userId || user?.id)
-         .order('completed_at', { ascending: false })
-         .limit(20);
-         
-       if (fallbackError) throw fallbackError;
-       
-       const minimalItems = fallbackData?.map(item => ({
-         id: item.id,
-         user_id: item.user_id,
-         title: `Challenge ${item.challenge_id}`,
-         description: item.submission_text || '',
-         category: 'challenge',
-         challenge_id: item.challenge_id,
-         is_featured: false,
-         created_at: item.completed_at,
-         updated_at: item.completed_at,
-         evidence_type: item.evidence_type,
-         submission_images: [],
-         reflection: '',
-         submission_files: []
-       })) || [];
-       
-       console.log('Fallback fetched:', minimalItems.length, 'items');
-       setPortfolioItems(minimalItems);
-     } catch (fallbackError) {
-       console.error('All fetching methods failed:', fallbackError);
-       toast({
-         title: "Portfolio loading issue",
-         description: "Try using 'Sync Missing Items' to rebuild your portfolio.",
-         variant: "destructive",
+     if (error instanceof Error && error.message === 'Query timeout') {
+       toast.error("Loading took too long", {
+         description: "The database query timed out after 10 seconds. Try refreshing the page.",
+         action: {
+           label: "Retry",
+           onClick: () => {
+             setOffset(0);
+             fetchPortfolioItems(userId, 0, INITIAL_LOAD_LIMIT);
+           }
+         }
        });
-       setPortfolioItems([]);
+       if (loadOffset === 0) setPortfolioItems([]);
+     } else {
+       // Final fallback - try to get basic data without problematic fields
+       try {
+         console.log('Trying minimal query fallback...');
+         const { data: fallbackData, error: fallbackError } = await supabase
+           .from('challenge_completions')
+           .select('id, user_id, challenge_id, submission_text, evidence_type, completed_at')
+           .eq('user_id', userId || user?.id)
+           .order('completed_at', { ascending: false })
+           .limit(20);
+           
+         if (fallbackError) throw fallbackError;
+         
+         const minimalItems = fallbackData?.map(item => ({
+           id: item.id,
+           user_id: item.user_id,
+           title: `Challenge ${item.challenge_id}`,
+           description: item.submission_text || '',
+           category: 'challenge',
+           challenge_id: item.challenge_id,
+           is_featured: false,
+           created_at: item.completed_at,
+           updated_at: item.completed_at,
+           evidence_type: item.evidence_type,
+           submission_images: [],
+           reflection: '',
+           submission_files: []
+         })) || [];
+         
+         console.log('Fallback fetched:', minimalItems.length, 'items');
+         setPortfolioItems(minimalItems);
+       } catch (fallbackError) {
+         console.error('All fetching methods failed:', fallbackError);
+         toast.error("Portfolio loading issue", {
+           description: "Try using 'Sync Missing Items' to rebuild your portfolio."
+         });
+         setPortfolioItems([]);
+       }
      }
    } finally {
      setLoading(false);
@@ -227,6 +266,9 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
   // Effect to load portfolio items when user changes
   useEffect(() => {
     console.log('Portfolio hook effect triggered:', { sharedPortfolioToken, sharedUserId, userId: user?.id });
+    setOffset(0);
+    setHasMore(false);
+    
     if (sharedPortfolioToken) {
       // Handle shared portfolio via token
       console.log('Using shared portfolio token path');
@@ -235,12 +277,21 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
       const targetUserId = sharedUserId || user?.id;
       if (targetUserId) {
         console.log('Using user ID path:', targetUserId);
-        fetchPortfolioItems(targetUserId);
+        fetchPortfolioItems(targetUserId, 0, INITIAL_LOAD_LIMIT);
       } else {
         setLoading(false);
       }
     }
   }, [user?.id, sharedUserId, sharedPortfolioToken]);
+
+  // Load more function
+  const loadMore = useCallback(() => {
+    if (!loading && hasMore) {
+      const newOffset = offset + INITIAL_LOAD_LIMIT;
+      setOffset(newOffset);
+      fetchPortfolioItems(sharedUserId || user?.id, newOffset, INITIAL_LOAD_LIMIT);
+    }
+  }, [loading, hasMore, offset, sharedUserId, user?.id]);
 
   // Fetch shared portfolio by token
   async function fetchSharedPortfolio() {
@@ -257,10 +308,8 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
       
       if (error) {
         console.error('Database error fetching shared portfolio:', error);
-        toast({
-          title: "Error loading portfolio",
-          description: "Failed to load the shared portfolio. Please check the link and try again.",
-          variant: "destructive",
+        toast.error("Error loading portfolio", {
+          description: "Failed to load the shared portfolio. Please check the link and try again."
         });
         throw error;
       }
@@ -313,25 +362,21 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
         
         console.log(`Successfully transformed ${transformedItems.length} portfolio items`);
         setPortfolioItems(transformedItems);
-        toast({
-          title: "Portfolio loaded",
-          description: `Loaded ${transformedItems.length} portfolio items`,
+        toast.success("Portfolio loaded", {
+          description: `Loaded ${transformedItems.length} portfolio items`
         });
       } else {
         console.warn('No portfolio data returned from database');
         setPortfolioItems([]);
-        toast({
-          title: "No portfolio items",
-          description: "This portfolio doesn't have any items yet.",
+        toast.info("No portfolio items", {
+          description: "This portfolio doesn't have any items yet."
         });
       }
     } catch (error) {
       console.error('Error fetching shared portfolio:', error);
       setPortfolioItems([]);
-      toast({
-        title: "Error",
-        description: "An unexpected error occurred while loading the portfolio.",
-        variant: "destructive",
+      toast.error("Error", {
+        description: "An unexpected error occurred while loading the portfolio."
       });
     } finally {
       setLoading(false);
@@ -349,12 +394,10 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
    evidenceType?: string,
    submissionImages?: string[],
    reflection?: string
- ) {
+  ) {
    if (!user) {
-     toast({
-       title: "Authentication Required",
-       description: "Please sign in to add to portfolio.",
-       variant: "destructive",
+     toast.error("Authentication Required", {
+       description: "Please sign in to add to portfolio."
      });
      return false;
    }
@@ -411,19 +454,16 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
 
      if (error) throw error;
 
-     toast({
-       title: "Added to Portfolio! 📁",
-       description: "Your work has been added to your portfolio.",
+     toast.success("Added to Portfolio! 📁", {
+       description: "Your work has been added to your portfolio."
      });
      
      await fetchPortfolioItems();
      return true;
    } catch (error) {
      console.error('Error adding to portfolio:', error);
-     toast({
-       title: "Error",
-       description: "Failed to add to portfolio. Please try again.",
-       variant: "destructive",
+     toast.error("Error", {
+       description: "Failed to add to portfolio. Please try again."
      });
      return false;
    }
@@ -463,19 +503,16 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
 
      if (error) throw error;
 
-     toast({
-       title: "Removed from Portfolio",
-       description: "Item has been removed from your portfolio.",
+     toast.success("Removed from Portfolio", {
+       description: "Item has been removed from your portfolio."
      });
      
      await fetchPortfolioItems();
      return true;
    } catch (error) {
      console.error('Error deleting portfolio item:', error);
-     toast({
-       title: "Error",
-       description: "Failed to remove item. Please try again.",
-       variant: "destructive",
+     toast.error("Error", {
+       description: "Failed to remove item. Please try again."
      });
      return false;
    }
@@ -517,10 +554,8 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
      console.log('Found existing portfolio items:', existing?.length || 0, existing);
 
      if (!completions || completions.length === 0) {
-       toast({
-         title: "No Completions Found",
-         description: "No challenge completions found to sync.",
-         variant: "destructive",
+       toast.error("No Completions Found", {
+         description: "No challenge completions found to sync."
        });
        return;
      }
@@ -647,9 +682,8 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
         }
       }
 
-     toast({
-       title: "Portfolio Synced! 📁",
-       description: `Updated ${updatedCount} existing items and added ${addedCount} new items to your portfolio.`,
+     toast.success("Portfolio Synced! 📁", {
+       description: `Updated ${updatedCount} existing items and added ${addedCount} new items to your portfolio.`
      });
      
      // Refresh the portfolio after sync
@@ -659,13 +693,15 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
    }
  }
 
- return {
-   portfolioItems,
-   loading,
-   addToPortfolio,
-   toggleFeatured,
-   deletePortfolioItem,
-   fetchPortfolioItems,
-   syncPortfolioFromChallenges,
- };
+  return {
+    portfolioItems,
+    loading,
+    hasMore,
+    loadMore,
+    addToPortfolio,
+    toggleFeatured,
+    deletePortfolioItem,
+    fetchPortfolioItems,
+    syncPortfolioFromChallenges,
+  };
 };
