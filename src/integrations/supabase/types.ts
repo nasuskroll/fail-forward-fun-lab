@@ -341,6 +341,7 @@ export type Database = {
           lesson_id: number
           portfolio_id: string
           reflection: string
+          reflections: Json
           submission_images: string[]
           submission_text: string
           title: string

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { useToast } from '@/hooks/use-toast';
+import { useToast, toast } from '@/hooks/use-toast';
 import { getLessonReflectionQuestions, getLessonTitle, getLessonCategory } from '@/hooks/useLessonReflectionQuestions';
 import { getChallengeTitle, getChallengeCategory } from '@/utils/challengeTitles';
 
@@ -252,60 +252,87 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
       const { data, error } = await supabase
         .rpc('get_portfolio_by_share_token', { share_token_param: sharedPortfolioToken });
 
-      console.log('Shared portfolio data:', data);
+      console.log('Shared portfolio raw data:', data);
       console.log('Shared portfolio error:', error);
       
-      if (error) throw error;
+      if (error) {
+        console.error('Database error fetching shared portfolio:', error);
+        toast({
+          title: "Error loading portfolio",
+          description: "Failed to load the shared portfolio. Please check the link and try again.",
+          variant: "destructive",
+        });
+        throw error;
+      }
       
       if (data && data.length > 0) {
-        // Transform ALL portfolio items, not just the first one
-        const transformedItems = await Promise.all(
-          data.map(async (portfolioItem) => {
-            // If it's a lesson portfolio item, fetch the reflections
-            let reflection_questions: Record<string, string> = {};
-            if (portfolioItem.lesson_id) {
-              const { data: reflectionData, error: reflectionError } = await supabase
-                .from('lesson_reflections')
-                .select('question_id, response')
-                .eq('user_id', portfolioItem.user_id)
-                .eq('lesson_id', portfolioItem.lesson_id);
-                
-              if (!reflectionError && reflectionData) {
-                reflectionData.forEach(ref => {
-                  reflection_questions[ref.question_id] = ref.response;
-                });
-              }
-            }
-            
-            return {
-              id: portfolioItem.portfolio_id,
-              user_id: portfolioItem.user_id,
-              title: portfolioItem.title,
-              description: portfolioItem.description,
-              image_url: portfolioItem.image_url,
-              category: portfolioItem.category,
-              challenge_id: portfolioItem.challenge_id,
-              lesson_id: portfolioItem.lesson_id,
-              is_featured: portfolioItem.is_featured,
-              created_at: portfolioItem.created_at,
-              updated_at: portfolioItem.created_at,
-              evidence_type: portfolioItem.evidence_type,
-              submission_images: portfolioItem.submission_images || [],
-              reflection: portfolioItem.reflection,
-              submission_files: portfolioItem.submission_images || [],
-              submission_text: portfolioItem.submission_text,
-              reflection_questions
-            };
-          })
-        );
+        console.log(`Transforming ${data.length} portfolio items...`);
         
+        // Transform portfolio items - reflections are now included in the DB response
+        const transformedItems = data.map((portfolioItem) => {
+          // Parse reflections from the jsonb field returned by DB
+          let reflection_questions: Record<string, string> = {};
+          if (portfolioItem.reflections) {
+            try {
+              // reflections is already parsed as an array from jsonb
+              const reflectionsArray = portfolioItem.reflections as any[];
+              
+              if (Array.isArray(reflectionsArray)) {
+                reflectionsArray.forEach((ref: any) => {
+                  if (ref.question_id && ref.response) {
+                    reflection_questions[ref.question_id] = ref.response;
+                  }
+                });
+                console.log(`Parsed ${Object.keys(reflection_questions).length} reflections for lesson ${portfolioItem.lesson_id}`);
+              }
+            } catch (parseError) {
+              console.error('Error parsing reflections:', parseError);
+            }
+          }
+          
+          return {
+            id: portfolioItem.portfolio_id,
+            user_id: portfolioItem.user_id,
+            title: portfolioItem.title,
+            description: portfolioItem.description,
+            image_url: portfolioItem.image_url,
+            category: portfolioItem.category,
+            challenge_id: portfolioItem.challenge_id,
+            lesson_id: portfolioItem.lesson_id,
+            is_featured: portfolioItem.is_featured,
+            created_at: portfolioItem.created_at,
+            updated_at: portfolioItem.created_at,
+            evidence_type: portfolioItem.evidence_type,
+            submission_images: portfolioItem.submission_images || [],
+            reflection: portfolioItem.reflection,
+            submission_files: portfolioItem.submission_images || [],
+            submission_text: portfolioItem.submission_text,
+            reflection_questions
+          };
+        });
+        
+        console.log(`Successfully transformed ${transformedItems.length} portfolio items`);
         setPortfolioItems(transformedItems);
+        toast({
+          title: "Portfolio loaded",
+          description: `Loaded ${transformedItems.length} portfolio items`,
+        });
       } else {
+        console.warn('No portfolio data returned from database');
         setPortfolioItems([]);
+        toast({
+          title: "No portfolio items",
+          description: "This portfolio doesn't have any items yet.",
+        });
       }
     } catch (error) {
       console.error('Error fetching shared portfolio:', error);
       setPortfolioItems([]);
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred while loading the portfolio.",
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
