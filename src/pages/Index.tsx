@@ -190,36 +190,46 @@ const Index = () => {
 
         {/* Main Content */}
         {user || isSharedView ? (
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            {!isSharedView && (
-              <TabsList className={`grid w-full ${
-                userRole === 'teacher' || userRole === 'admin' 
-                  ? 'grid-cols-3 max-w-lg' 
-                  : 'grid-cols-3 max-w-lg'
-              } mx-auto mb-8`}>
-                <TabsTrigger value="lessons" className="flex items-center gap-2">
-                  <BookOpen className="h-4 w-4" />
-                  Lessons
-                </TabsTrigger>
-                <TabsTrigger value="challenges" className="flex items-center gap-2">
-                  <Trophy className="h-4 w-4" />
-                  Challenges
-                </TabsTrigger>
-                 <TabsTrigger value="portfolio" className="flex items-center gap-2">
-                   <Users className="h-4 w-4" />
-                   Portfolio
-                 </TabsTrigger>
-                {(userRole === 'teacher' || userRole === 'admin') && (
-                  <TabsTrigger value="teacher" className="flex items-center gap-2">
-                    <Target className="h-4 w-4" />
-                    Teacher
+          <>
+            {isSharedView ? (
+              // Direct render for shared portfolios - no tabs needed
+              <div className="space-y-8">
+                <div className="text-center mb-8">
+                  <h2 className="text-3xl font-bold mb-4">Student Portfolio</h2>
+                  <p className="text-muted-foreground">
+                    View this student's completed challenges and achievements
+                  </p>
+                </div>
+                <StudentPortfolio sharedPortfolioToken={sharedPortfolioToken} />
+              </div>
+            ) : (
+              // Normal tabs for logged-in users
+              <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                <TabsList className={`grid w-full ${
+                  userRole === 'teacher' || userRole === 'admin' 
+                    ? 'grid-cols-3 max-w-lg' 
+                    : 'grid-cols-3 max-w-lg'
+                } mx-auto mb-8`}>
+                  <TabsTrigger value="lessons" className="flex items-center gap-2">
+                    <BookOpen className="h-4 w-4" />
+                    Lessons
                   </TabsTrigger>
-                )}
-              </TabsList>
-            )}
+                  <TabsTrigger value="challenges" className="flex items-center gap-2">
+                    <Trophy className="h-4 w-4" />
+                    Challenges
+                  </TabsTrigger>
+                  <TabsTrigger value="portfolio" className="flex items-center gap-2">
+                    <Users className="h-4 w-4" />
+                    Portfolio
+                  </TabsTrigger>
+                  {(userRole === 'teacher' || userRole === 'admin') && (
+                    <TabsTrigger value="teacher" className="flex items-center gap-2">
+                      <Target className="h-4 w-4" />
+                      Teacher
+                    </TabsTrigger>
+                  )}
+                </TabsList>
 
-            {!isSharedView && (
-              <>
                 <TabsContent value="lessons" className="space-y-8">
                   <MiniLessonsSection onViewChallenges={() => setActiveTab("challenges")} />
                 </TabsContent>
@@ -227,35 +237,28 @@ const Index = () => {
                 <TabsContent value="challenges" className="space-y-8">
                   <ChallengesSection />
                 </TabsContent>
-              </>
-            )}
 
-            <TabsContent value="portfolio" className="space-y-8">
-              <div className="text-center mb-8">
-                <h2 className="text-3xl font-bold mb-4">
-                  {isSharedView ? "Student Portfolio" : "Your Portfolio"}
-                </h2>
-                <p className="text-muted-foreground">
-                  {isSharedView 
-                    ? "View this student's completed challenges and achievements"
-                    : "Showcase your completed challenges and achievements"
-                  }
-                </p>
-              </div>
-              {!isSharedView && (
-                <div className="max-w-md mx-auto mb-8">
-                  <EvidenceTracker />
-                </div>
-              )}
-              <StudentPortfolio sharedPortfolioToken={sharedPortfolioToken} />
-            </TabsContent>
+                <TabsContent value="portfolio" className="space-y-8">
+                  <div className="text-center mb-8">
+                    <h2 className="text-3xl font-bold mb-4">Your Portfolio</h2>
+                    <p className="text-muted-foreground">
+                      Showcase your completed challenges and achievements
+                    </p>
+                  </div>
+                  <div className="max-w-md mx-auto mb-8">
+                    <EvidenceTracker />
+                  </div>
+                  <StudentPortfolio sharedPortfolioToken={sharedPortfolioToken} />
+                </TabsContent>
 
-            {!isSharedView && (userRole === 'teacher' || userRole === 'admin') && (
-              <TabsContent value="teacher" className="space-y-8">
-                <SimplifiedTeacherDashboard />
-              </TabsContent>
+                {(userRole === 'teacher' || userRole === 'admin') && (
+                  <TabsContent value="teacher" className="space-y-8">
+                    <SimplifiedTeacherDashboard />
+                  </TabsContent>
+                )}
+              </Tabs>
             )}
-          </Tabs>
+          </>
         ) : (
           <div className="text-center py-16">
             <div className="max-w-md mx-auto">
