@@ -226,12 +226,15 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
 
   // Effect to load portfolio items when user changes
   useEffect(() => {
+    console.log('Portfolio hook effect triggered:', { sharedPortfolioToken, sharedUserId, userId: user?.id });
     if (sharedPortfolioToken) {
       // Handle shared portfolio via token
+      console.log('Using shared portfolio token path');
       fetchSharedPortfolio();
     } else {
       const targetUserId = sharedUserId || user?.id;
       if (targetUserId) {
+        console.log('Using user ID path:', targetUserId);
         fetchPortfolioItems(targetUserId);
       } else {
         setLoading(false);
@@ -245,9 +248,13 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
     
     try {
       setLoading(true);
+      console.log('Fetching shared portfolio with token:', sharedPortfolioToken);
       const { data, error } = await supabase
         .rpc('get_portfolio_by_share_token', { share_token_param: sharedPortfolioToken });
 
+      console.log('Shared portfolio data:', data);
+      console.log('Shared portfolio error:', error);
+      
       if (error) throw error;
       
       if (data && data.length > 0) {
