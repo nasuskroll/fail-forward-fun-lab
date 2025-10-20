@@ -251,46 +251,48 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
       if (error) throw error;
       
       if (data && data.length > 0) {
-        // Transform the shared portfolio data to match our interface
-        const portfolioItem = data[0];
-        
-        // If it's a lesson portfolio item, fetch the reflections
-        let reflection_questions: Record<string, string> = {};
-        if (portfolioItem.lesson_id) {
-          const { data: reflectionData, error: reflectionError } = await supabase
-            .from('lesson_reflections')
-            .select('question_id, response')
-            .eq('user_id', portfolioItem.user_id)
-            .eq('lesson_id', portfolioItem.lesson_id);
+        // Transform ALL portfolio items, not just the first one
+        const transformedItems = await Promise.all(
+          data.map(async (portfolioItem) => {
+            // If it's a lesson portfolio item, fetch the reflections
+            let reflection_questions: Record<string, string> = {};
+            if (portfolioItem.lesson_id) {
+              const { data: reflectionData, error: reflectionError } = await supabase
+                .from('lesson_reflections')
+                .select('question_id, response')
+                .eq('user_id', portfolioItem.user_id)
+                .eq('lesson_id', portfolioItem.lesson_id);
+                
+              if (!reflectionError && reflectionData) {
+                reflectionData.forEach(ref => {
+                  reflection_questions[ref.question_id] = ref.response;
+                });
+              }
+            }
             
-          if (!reflectionError && reflectionData) {
-            reflectionData.forEach(ref => {
-              reflection_questions[ref.question_id] = ref.response;
-            });
-          }
-        }
+            return {
+              id: portfolioItem.portfolio_id,
+              user_id: portfolioItem.user_id,
+              title: portfolioItem.title,
+              description: portfolioItem.description,
+              image_url: portfolioItem.image_url,
+              category: portfolioItem.category,
+              challenge_id: portfolioItem.challenge_id,
+              lesson_id: portfolioItem.lesson_id,
+              is_featured: portfolioItem.is_featured,
+              created_at: portfolioItem.created_at,
+              updated_at: portfolioItem.created_at,
+              evidence_type: portfolioItem.evidence_type,
+              submission_images: portfolioItem.submission_images || [],
+              reflection: portfolioItem.reflection,
+              submission_files: portfolioItem.submission_images || [],
+              submission_text: portfolioItem.submission_text,
+              reflection_questions
+            };
+          })
+        );
         
-        const transformedItem = {
-          id: portfolioItem.portfolio_id,
-          user_id: portfolioItem.user_id,
-          title: portfolioItem.title,
-          description: portfolioItem.description,
-          image_url: portfolioItem.image_url,
-          category: portfolioItem.category,
-          challenge_id: portfolioItem.challenge_id,
-          lesson_id: portfolioItem.lesson_id,
-          is_featured: portfolioItem.is_featured,
-          created_at: portfolioItem.created_at,
-          updated_at: portfolioItem.created_at,
-          evidence_type: portfolioItem.evidence_type,
-          submission_images: portfolioItem.submission_images || [],
-          reflection: portfolioItem.reflection,
-          submission_files: portfolioItem.submission_images || [],
-          submission_text: portfolioItem.submission_text,
-          reflection_questions
-        };
-        
-        setPortfolioItems([transformedItem]);
+        setPortfolioItems(transformedItems);
       } else {
         setPortfolioItems([]);
       }
