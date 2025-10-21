@@ -5,14 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Search, Filter } from "lucide-react";
-import { useOptimizedPortfolio } from "@/hooks/useOptimizedPortfolio";
+import { usePortfolio } from "@/hooks/usePortfolio";
 import { useAuth } from "@/contexts/AuthContext";
 import { PortfolioCardSkeleton } from "@/components/ui/skeleton";
 import { getChallengeTitle } from "@/utils/challengeTitles";
 
 
 export const PortfolioGrid = () => {
-  const { portfolioItems, loading, getDetailedItem } = useOptimizedPortfolio();
+  const { portfolioItems, loading, hasMore, loadMore } = usePortfolio();
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
@@ -83,20 +83,18 @@ export const PortfolioGrid = () => {
                 views={0}
                 isOwner={portfolio.user_id === user?.id}
                 userName={user?.user_metadata?.full_name || user?.email || "Unknown User"}
-                onClick={async () => {
-                  const detailedPortfolio = await getDetailedItem(portfolio);
+                onClick={() => {
                   setSelectedPortfolio({
-                    ...detailedPortfolio,
+                    ...portfolio,
                     title: displayTitle,
                     user_name: user?.user_metadata?.full_name || user?.email || "Unknown User",
                     user_avatar: user?.user_metadata?.avatar_url
                   });
                   setShowEvidenceByDefault(false);
                 }}
-                onEvidenceClick={async () => {
-                  const detailedPortfolio = await getDetailedItem(portfolio);
+                onEvidenceClick={() => {
                   setSelectedPortfolio({
-                    ...detailedPortfolio,
+                    ...portfolio,
                     title: displayTitle,
                     user_name: user?.user_metadata?.full_name || user?.email || "Unknown User",
                     user_avatar: user?.user_metadata?.avatar_url
@@ -109,13 +107,25 @@ export const PortfolioGrid = () => {
         </div>
       )}
 
-      {filteredPortfolios.length === 0 && (
+      {filteredPortfolios.length === 0 && !loading && (
         <div className="text-center py-12">
           <div className="text-6xl mb-4">🔍</div>
           <h3 className="text-xl font-semibold mb-2">No portfolios found</h3>
           <p className="text-muted-foreground">
             Try adjusting your search or filter criteria
           </p>
+        </div>
+      )}
+
+      {!loading && hasMore && filteredPortfolios.length > 0 && (
+        <div className="flex justify-center mt-8">
+          <Button 
+            onClick={loadMore}
+            variant="outline"
+            size="lg"
+          >
+            Load More
+          </Button>
         </div>
       )}
 

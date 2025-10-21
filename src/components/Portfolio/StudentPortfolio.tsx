@@ -75,7 +75,7 @@ interface StudentPortfolioProps {
 }
 
 export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken }: StudentPortfolioProps) => {
-  const { portfolioItems, loading, toggleFeatured, syncPortfolioFromChallenges } = usePortfolio(sharedUserId, sharedPortfolioToken);
+  const { portfolioItems, loading, toggleFeatured, syncPortfolioFromChallenges, hasMore, loadMore } = usePortfolio(sharedUserId, sharedPortfolioToken);
   const { getGroupedReflections, loading: reflectionsLoading } = useLessonReflections();
   const { createPortfolioShare } = usePortfolioSharing();
   const [selectedItem, setSelectedItem] = useState<any>(null);
@@ -198,12 +198,29 @@ export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken }: Student
             )}
           </div>
           {isPortfolioComplete && !isSharedView && (
-            <div className="mb-8 p-6 bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-lg">
-              <div className="flex items-center justify-between">
+            <div className="mb-6 p-6 bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-lg">
+              <div className="flex items-center gap-3">
+                <Trophy className="h-6 w-6 text-green-600" />
                 <div>
-                  <h3 className="text-lg font-bold text-green-800 mb-2">🎉 Portfolio Complete!</h3>
+                  <h3 className="text-lg font-bold text-green-800">🎉 Portfolio Complete!</h3>
                   <p className="text-green-700">
-                    You've completed all 20 challenges! Your portfolio is ready to share with colleges and employers.
+                    You've completed all 20 challenges! Congratulations on this achievement.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {!isSharedView && (
+            <div className="mb-8 p-6 bg-card border rounded-lg">
+              <div className="flex items-start justify-between">
+                <div className="flex-1">
+                  <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
+                    <Share className="h-5 w-5" />
+                    Share Your Portfolio
+                  </h3>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Share your work with teachers, colleges, and employers
                   </p>
                 </div>
                 <div className="flex gap-2">
@@ -220,7 +237,7 @@ export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken }: Student
                       }
                       
                       // Find or create a portfolio entry to share
-                      const { data: existingPortfolio, error: fetchError } = await supabase
+                      const { data: existingPortfolio } = await supabase
                         .from('portfolios')
                         .select('id')
                         .eq('user_id', user.id)
@@ -259,7 +276,7 @@ export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken }: Student
                     }}
                   >
                     <Link className="h-4 w-4 mr-2" />
-                    Copy Link
+                    Copy Share Link
                   </Button>
                   <Button
                     onClick={async () => {
@@ -343,7 +360,7 @@ Export completed: ${new Date().toLocaleString()}
                     }}
                   >
                     <Download className="h-4 w-4 mr-2" />
-                    Export
+                    Export Portfolio
                   </Button>
                 </div>
               </div>
@@ -526,6 +543,18 @@ Export completed: ${new Date().toLocaleString()}
             );
           })}
           </div>
+
+          {!loading && hasMore && (
+            <div className="flex justify-center mt-8">
+              <Button 
+                onClick={loadMore}
+                variant="outline"
+                size="lg"
+              >
+                Load More
+              </Button>
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value="reflections">
