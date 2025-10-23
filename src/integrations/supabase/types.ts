@@ -320,16 +320,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      generate_share_token: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
-      get_current_user_role: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
+      generate_share_token: { Args: never; Returns: string }
+      get_current_user_role: { Args: never; Returns: string }
       get_portfolio_by_share_token: {
-        Args: { share_token_param: string }
+        Args: {
+          limit_param?: number
+          offset_param?: number
+          share_token_param: string
+        }
         Returns: {
           category: string
           challenge_id: number
