@@ -75,7 +75,7 @@ interface StudentPortfolioProps {
 }
 
 export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken }: StudentPortfolioProps) => {
-  const { portfolioItems, loading, toggleFeatured, syncPortfolioFromChallenges, hasMore, loadMore } = usePortfolio(sharedUserId, sharedPortfolioToken);
+  const { portfolioItems, loading, toggleFeatured, syncPortfolioFromChallenges } = usePortfolio(sharedUserId, sharedPortfolioToken);
   const { getGroupedReflections, loading: reflectionsLoading } = useLessonReflections();
   const { createPortfolioShare } = usePortfolioSharing();
   const [selectedItem, setSelectedItem] = useState<any>(null);
@@ -543,18 +543,6 @@ Export completed: ${new Date().toLocaleString()}
             );
           })}
           </div>
-
-          {!loading && hasMore && (
-            <div className="flex justify-center mt-8">
-              <Button 
-                onClick={loadMore}
-                variant="outline"
-                size="lg"
-              >
-                Load More
-              </Button>
-            </div>
-          )}
         </TabsContent>
 
         <TabsContent value="reflections">

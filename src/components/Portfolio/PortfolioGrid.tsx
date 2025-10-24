@@ -12,7 +12,7 @@ import { getChallengeTitle } from "@/utils/challengeTitles";
 
 
 export const PortfolioGrid = () => {
-  const { portfolioItems, loading, hasMore, loadMore } = usePortfolio();
+  const { portfolioItems, loading } = usePortfolio();
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
@@ -114,18 +114,6 @@ export const PortfolioGrid = () => {
           <p className="text-muted-foreground">
             Try adjusting your search or filter criteria
           </p>
-        </div>
-      )}
-
-      {!loading && hasMore && filteredPortfolios.length > 0 && (
-        <div className="flex justify-center mt-8">
-          <Button 
-            onClick={loadMore}
-            variant="outline"
-            size="lg"
-          >
-            Load More
-          </Button>
         </div>
       )}
 

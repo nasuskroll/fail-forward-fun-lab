@@ -6,7 +6,6 @@ import { getLessonReflectionQuestions, getLessonTitle, getLessonCategory } from 
 import { getChallengeTitle, getChallengeCategory } from '@/utils/challengeTitles';
 
 const QUERY_TIMEOUT_MS = 10000; // 10 second timeout
-const INITIAL_LOAD_LIMIT = 10; // Load 10 items initially for fast load
 
 export interface PortfolioItem {
   id: string;
@@ -31,44 +30,35 @@ export interface PortfolioItem {
 export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: string) => {
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [hasMore, setHasMore] = useState(false);
-  const [offset, setOffset] = useState(0);
   const { user } = useAuth();
 
-  // Fetch portfolio items function - optimized for speed with pagination
-  async function fetchPortfolioItems(userId?: string, loadOffset = 0, limit = INITIAL_LOAD_LIMIT) {
+  // Fetch all portfolio items at once - simple and reliable
+  async function fetchPortfolioItems(userId?: string) {
     const startTime = performance.now();
     
     try {
       setLoading(true);
-      console.log(`Fetching portfolio items (offset: ${loadOffset}, limit: ${limit})...`);
+      console.log('Fetching all portfolio items...');
       
       // Create timeout promise
       const timeoutPromise = new Promise((_, reject) => 
         setTimeout(() => reject(new Error('Query timeout')), QUERY_TIMEOUT_MS)
       );
       
-      // Fetch challenge completions with pagination
+      // Fetch all challenge completions
       const challengePromise = supabase
         .from('challenge_completions')
-        .select('id, user_id, challenge_id, submission_text, evidence_type, completed_at, reflection, submission_images', { count: 'exact' })
+        .select('id, user_id, challenge_id, submission_text, evidence_type, completed_at, reflection, submission_images')
         .eq('user_id', userId || user?.id)
-        .order('completed_at', { ascending: false })
-        .range(loadOffset, loadOffset + limit - 1);
+        .order('completed_at', { ascending: false });
 
-      const { data: challengeData, error: challengeError, count: challengeCount } = await Promise.race([
+      const { data: challengeData, error: challengeError } = await Promise.race([
         challengePromise,
         timeoutPromise
       ]) as any;
       
       const queryTime = performance.now() - startTime;
       console.log(`Query completed in ${queryTime.toFixed(0)}ms`);
-      
-      // Fetch lesson completions count
-      const { count: lessonCount } = await supabase
-        .from('lesson_completions')
-        .select('*', { count: 'exact', head: true })
-        .eq('user_id', userId || user?.id);
         
       if (!challengeError && challengeData) {
         // Clean up any corrupted JSON data and transform to portfolio format
@@ -131,17 +121,13 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
           };
        });
        
-        // Also fetch lesson completions to include reflections (only on first load)
-        let allPortfolioItems = cleanedData;
-        
-        if (loadOffset === 0) {
-          console.log('Fetching lesson completions...');
-          const { data: lessonData, error: lessonError } = await supabase
-            .from('lesson_completions')
-            .select('id, user_id, lesson_id, completed_at')
-            .eq('user_id', userId || user?.id)
-            .order('completed_at', { ascending: false })
-            .limit(50);
+        // Also fetch all lesson completions to include reflections
+        console.log('Fetching lesson completions...');
+        const { data: lessonData, error: lessonError } = await supabase
+          .from('lesson_completions')
+          .select('id, user_id, lesson_id, completed_at')
+          .eq('user_id', userId || user?.id)
+          .order('completed_at', { ascending: false });
         
         if (!lessonError && lessonData && lessonData.length > 0) {
           // For each lesson completion, fetch reflection questions
@@ -182,20 +168,17 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
           }));
           
           // Combine challenge completions and lesson completions
-          allPortfolioItems = [...cleanedData, ...lessonPortfolioItems];
+          const allPortfolioItems = [...cleanedData, ...lessonPortfolioItems];
+          
+          console.log('Fetched and cleaned portfolio items:', allPortfolioItems.length, 'items');
+          setPortfolioItems(allPortfolioItems);
+        } else {
+          // Just use challenge completions if no lessons
+          console.log('Fetched and cleaned portfolio items:', cleanedData.length, 'items');
+          setPortfolioItems(cleanedData);
         }
-        }
-        
-        console.log('Fetched and cleaned portfolio items:', allPortfolioItems.length, 'items');
-        setPortfolioItems(prev => loadOffset > 0 ? [...prev, ...allPortfolioItems] : allPortfolioItems);
-        
-        // Calculate hasMore based on combined total
-        const totalItems = (challengeCount || 0) + (lessonCount || 0);
-        const currentlyLoaded = loadOffset === 0 ? allPortfolioItems.length : portfolioItems.length + allPortfolioItems.length;
-        setHasMore(currentlyLoaded < totalItems);
-        console.log(`Pagination: loaded ${currentlyLoaded}/${totalItems}, hasMore: ${currentlyLoaded < totalItems}`);
         return;
-     }
+      }
      
      // Fallback to portfolios table
      console.log('Trying portfolios table...');
@@ -203,8 +186,7 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
        .from('portfolios')
        .select('*')
        .eq('user_id', userId || user?.id)
-       .order('created_at', { ascending: false })
-       .range(loadOffset, loadOffset + limit - 1);
+       .order('created_at', { ascending: false });
        
      const { data, error } = await Promise.race([
        portfolioPromise,
@@ -214,22 +196,21 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
      if (error) throw error;
      
      console.log('Fetched portfolio items from portfolios table:', data?.length || 0, 'items');
-     setPortfolioItems(prev => loadOffset > 0 ? [...prev, ...(data || [])] : (data || []));
+     setPortfolioItems(data || []);
    } catch (error) {
      console.error('Error fetching portfolio items:', error);
      
      if (error instanceof Error && error.message === 'Query timeout') {
        toast.error("Loading took too long", {
          description: "The database query timed out after 10 seconds. Try refreshing the page.",
-         action: {
-           label: "Retry",
-           onClick: () => {
-             setOffset(0);
-             fetchPortfolioItems(userId, 0, INITIAL_LOAD_LIMIT);
-           }
-         }
+          action: {
+            label: "Retry",
+            onClick: () => {
+              fetchPortfolioItems(userId);
+            }
+          }
        });
-       if (loadOffset === 0) setPortfolioItems([]);
+       setPortfolioItems([]);
      } else {
        // Final fallback - try to get basic data without problematic fields
        try {
@@ -277,8 +258,6 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
   // Effect to load portfolio items when user changes
   useEffect(() => {
     console.log('Portfolio hook effect triggered:', { sharedPortfolioToken, sharedUserId, userId: user?.id });
-    setOffset(0);
-    setHasMore(false);
     
     if (sharedPortfolioToken) {
       // Handle shared portfolio via token
@@ -288,40 +267,24 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
       const targetUserId = sharedUserId || user?.id;
       if (targetUserId) {
         console.log('Using user ID path:', targetUserId);
-        fetchPortfolioItems(targetUserId, 0, INITIAL_LOAD_LIMIT);
+        fetchPortfolioItems(targetUserId);
       } else {
         setLoading(false);
       }
     }
   }, [user?.id, sharedUserId, sharedPortfolioToken]);
 
-  // Load more function
-  const loadMore = useCallback(() => {
-    if (!loading && hasMore) {
-      const newOffset = offset + INITIAL_LOAD_LIMIT;
-      setOffset(newOffset);
-      
-      if (sharedPortfolioToken) {
-        fetchSharedPortfolio(newOffset, INITIAL_LOAD_LIMIT);
-      } else {
-        fetchPortfolioItems(sharedUserId || user?.id, newOffset, INITIAL_LOAD_LIMIT);
-      }
-    }
-  }, [loading, hasMore, offset, sharedUserId, user?.id, sharedPortfolioToken]);
-
   // Fetch shared portfolio by token
-  async function fetchSharedPortfolio(loadOffset = 0, limit = INITIAL_LOAD_LIMIT) {
+  async function fetchSharedPortfolio() {
     if (!sharedPortfolioToken) return;
     
     try {
       setLoading(true);
-      console.log(`Fetching shared portfolio with token: ${sharedPortfolioToken} (offset: ${loadOffset}, limit: ${limit})`);
+      console.log(`Fetching shared portfolio with token: ${sharedPortfolioToken}`);
       
       const { data, error } = await supabase
         .rpc('get_portfolio_by_share_token', { 
-          share_token_param: sharedPortfolioToken,
-          limit_param: limit,
-          offset_param: loadOffset
+          share_token_param: sharedPortfolioToken
         });
 
       console.log('Shared portfolio raw data:', data);
@@ -348,14 +311,11 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
       }
       
       if (!data || data.length === 0) {
-        if (loadOffset === 0) {
-          console.warn('No portfolio data returned from database');
-          setPortfolioItems([]);
-          toast.info("Portfolio Empty", {
-            description: "This portfolio has no items to display yet."
-          });
-        }
-        setHasMore(false);
+        console.warn('No portfolio data returned from database');
+        setPortfolioItems([]);
+        toast.info("Portfolio Empty", {
+          description: "This portfolio has no items to display yet."
+        });
         return;
       }
       
@@ -405,16 +365,11 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
       });
       
       console.log(`Successfully transformed ${transformedItems.length} portfolio items`);
-      setPortfolioItems(prev => loadOffset > 0 ? [...prev, ...transformedItems] : transformedItems);
+      setPortfolioItems(transformedItems);
       
-      // If we got less than the limit, we've reached the end
-      setHasMore(data.length === limit);
-      
-      if (loadOffset === 0) {
-        toast.success("Portfolio loaded", {
-          description: `Loaded ${transformedItems.length} portfolio items`
-        });
-      }
+      toast.success("Portfolio loaded", {
+        description: `Loaded ${transformedItems.length} portfolio items`
+      });
     } catch (error) {
       console.error('Unexpected error fetching shared portfolio:', error);
       setPortfolioItems([]);
@@ -739,8 +694,6 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
   return {
     portfolioItems,
     loading,
-    hasMore,
-    loadMore,
     addToPortfolio,
     toggleFeatured,
     deletePortfolioItem,
