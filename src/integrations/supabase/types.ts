@@ -322,51 +322,26 @@ export type Database = {
     Functions: {
       generate_share_token: { Args: never; Returns: string }
       get_current_user_role: { Args: never; Returns: string }
-      get_portfolio_by_share_token:
-        | {
-            Args: {
-              limit_param?: number
-              offset_param?: number
-              share_token_param: string
-            }
-            Returns: {
-              category: string
-              challenge_id: number
-              created_at: string
-              description: string
-              evidence_type: string
-              image_url: string
-              is_featured: boolean
-              lesson_id: number
-              portfolio_id: string
-              reflection: string
-              reflections: Json
-              submission_images: string[]
-              submission_text: string
-              title: string
-              user_id: string
-            }[]
-          }
-        | {
-            Args: { share_token_param: string }
-            Returns: {
-              category: string
-              challenge_id: number
-              created_at: string
-              description: string
-              evidence_type: string
-              image_url: string
-              is_featured: boolean
-              lesson_id: number
-              portfolio_id: string
-              reflection: string
-              reflections: Json
-              submission_images: string[]
-              submission_text: string
-              title: string
-              user_id: string
-            }[]
-          }
+      get_portfolio_by_share_token: {
+        Args: { share_token_param: string }
+        Returns: {
+          category: string
+          challenge_id: number
+          created_at: string
+          description: string
+          evidence_type: string
+          image_url: string
+          is_featured: boolean
+          lesson_id: number
+          portfolio_id: string
+          reflection: string
+          reflections: Json
+          submission_images: string[]
+          submission_text: string
+          title: string
+          user_id: string
+        }[]
+      }
       get_user_portfolio: {
         Args: { user_id_param: string }
         Returns: {

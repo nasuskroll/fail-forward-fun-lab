@@ -46,34 +46,54 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
 
       console.log('Fetching portfolio using optimized function for user:', targetUserId);
 
-      // Use the optimized database function to fetch all portfolio data in one query
+      // Fetch portfolio items (without reflections)
       const { data, error } = await supabase
         .rpc('get_user_portfolio', { user_id_param: targetUserId });
 
       const queryTime = performance.now() - startTime;
-      console.log(`Query completed in ${queryTime.toFixed(0)}ms`);
+      console.log(`Portfolio query completed in ${queryTime.toFixed(0)}ms`);
 
       if (error) throw error;
 
       console.log('Portfolio items fetched:', data?.length || 0);
 
+      // Fetch all reflections separately in a single query
+      const { data: reflectionsData, error: reflectionsError } = await supabase
+        .from('lesson_reflections')
+        .select('*')
+        .eq('user_id', targetUserId);
+
+      if (reflectionsError) {
+        console.error('Error fetching reflections:', reflectionsError);
+        // Don't throw - continue without reflections
+      }
+
+      // Group reflections by lesson_id
+      const reflectionsByLesson: Record<number, any[]> = {};
+      if (reflectionsData) {
+        reflectionsData.forEach(reflection => {
+          if (!reflectionsByLesson[reflection.lesson_id]) {
+            reflectionsByLesson[reflection.lesson_id] = [];
+          }
+          reflectionsByLesson[reflection.lesson_id].push({
+            question_id: reflection.question_id,
+            response: reflection.response,
+            submitted_at: reflection.submitted_at
+          });
+        });
+      }
+
       // Transform the data to match PortfolioItem interface
       const portfolioItems: PortfolioItem[] = data?.map((item: any) => {
-        // Parse reflections from jsonb if it's a lesson
+        // Get reflections for this lesson from our grouped data
         let reflection_questions: Record<string, string> = {};
-        if (item.reflections) {
-          try {
-            const reflectionsArray = item.reflections as any[];
-            if (Array.isArray(reflectionsArray)) {
-              reflectionsArray.forEach((ref: any) => {
-                if (ref.question_id && ref.response) {
-                  reflection_questions[ref.question_id] = ref.response;
-                }
-              });
+        if (item.category === 'lesson' && item.lesson_id) {
+          const lessonReflections = reflectionsByLesson[item.lesson_id] || [];
+          lessonReflections.forEach((ref: any) => {
+            if (ref.question_id && ref.response) {
+              reflection_questions[ref.question_id] = ref.response;
             }
-          } catch (parseError) {
-            console.error('Error parsing reflections:', parseError);
-          }
+          });
         }
 
         return {
@@ -150,6 +170,7 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
       setLoading(true);
       console.log(`Fetching shared portfolio with token: ${sharedPortfolioToken}`);
       
+      // Fetch portfolio items (without reflections)
       const { data, error } = await supabase
         .rpc('get_portfolio_by_share_token', { 
           share_token_param: sharedPortfolioToken
@@ -189,26 +210,49 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
       
       console.log(`Transforming ${data.length} portfolio items...`);
       
-      // Transform portfolio items - reflections are now included in the DB response
-      const transformedItems = data.map((portfolioItem) => {
-        // Parse reflections from the jsonb field returned by DB
-        let reflection_questions: Record<string, string> = {};
-        if (portfolioItem.reflections) {
-          try {
-            // reflections is already parsed as an array from jsonb
-            const reflectionsArray = portfolioItem.reflections as any[];
-            
-            if (Array.isArray(reflectionsArray)) {
-              reflectionsArray.forEach((ref: any) => {
-                if (ref.question_id && ref.response) {
-                  reflection_questions[ref.question_id] = ref.response;
-                }
-              });
-              console.log(`Parsed ${Object.keys(reflection_questions).length} reflections for lesson ${portfolioItem.lesson_id}`);
+      // Get the user_id from the first item to fetch reflections
+      const userId = data[0]?.user_id;
+      
+      // Fetch all reflections separately if we have a user_id
+      let reflectionsByLesson: Record<number, any[]> = {};
+      if (userId) {
+        const { data: reflectionsData, error: reflectionsError } = await supabase
+          .from('lesson_reflections')
+          .select('*')
+          .eq('user_id', userId);
+
+        if (reflectionsError) {
+          console.error('Error fetching reflections:', reflectionsError);
+          // Don't throw - continue without reflections
+        }
+
+        // Group reflections by lesson_id
+        if (reflectionsData) {
+          reflectionsData.forEach(reflection => {
+            if (!reflectionsByLesson[reflection.lesson_id]) {
+              reflectionsByLesson[reflection.lesson_id] = [];
             }
-          } catch (parseError) {
-            console.error('Error parsing reflections:', parseError);
-          }
+            reflectionsByLesson[reflection.lesson_id].push({
+              question_id: reflection.question_id,
+              response: reflection.response,
+              submitted_at: reflection.submitted_at
+            });
+          });
+        }
+      }
+      
+      // Transform portfolio items with reflections matched
+      const transformedItems = data.map((portfolioItem) => {
+        // Get reflections for this lesson from our grouped data
+        let reflection_questions: Record<string, string> = {};
+        if (portfolioItem.category === 'lesson' && portfolioItem.lesson_id) {
+          const lessonReflections = reflectionsByLesson[portfolioItem.lesson_id] || [];
+          lessonReflections.forEach((ref: any) => {
+            if (ref.question_id && ref.response) {
+              reflection_questions[ref.question_id] = ref.response;
+            }
+          });
+          console.log(`Matched ${Object.keys(reflection_questions).length} reflections for lesson ${portfolioItem.lesson_id}`);
         }
         
         return {
