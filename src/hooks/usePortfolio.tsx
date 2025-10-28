@@ -5,8 +5,6 @@ import { toast } from 'sonner';
 import { getLessonReflectionQuestions, getLessonTitle, getLessonCategory } from '@/hooks/useLessonReflectionQuestions';
 import { getChallengeTitle, getChallengeCategory } from '@/utils/challengeTitles';
 
-const QUERY_TIMEOUT_MS = 10000; // 10 second timeout
-
 export interface PortfolioItem {
   id: string;
   user_id: string;
@@ -32,228 +30,98 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
 
-  // Fetch all portfolio items at once - simple and reliable
+  // Fetch all portfolio items using optimized database function
   async function fetchPortfolioItems(userId?: string) {
     const startTime = performance.now();
     
     try {
       setLoading(true);
-      console.log('Fetching all portfolio items...');
+      const targetUserId = userId || user?.id;
       
-      // Create timeout promise
-      const timeoutPromise = new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('Query timeout')), QUERY_TIMEOUT_MS)
-      );
-      
-      // Fetch all challenge completions
-      const challengePromise = supabase
-        .from('challenge_completions')
-        .select('id, user_id, challenge_id, submission_text, evidence_type, completed_at, reflection, submission_images')
-        .eq('user_id', userId || user?.id)
-        .order('completed_at', { ascending: false });
-
-      const { data: challengeData, error: challengeError } = await Promise.race([
-        challengePromise,
-        timeoutPromise
-      ]) as any;
-      
-      const queryTime = performance.now() - startTime;
-      console.log(`Query completed in ${queryTime.toFixed(0)}ms`);
-        
-      if (!challengeError && challengeData) {
-        // Clean up any corrupted JSON data and transform to portfolio format
-        const cleanedData = challengeData.filter(item => {
-          // Filter out any items that might have corrupted data
-          try {
-            if (item.submission_images) {
-              JSON.stringify(item.submission_images);
-            }
-            return true;
-          } catch {
-            console.warn('Skipping item with corrupted data:', item.id);
-            return false;
-          }
-        }).map(item => {
-          let cleanedImages: string[] = [];
-          
-          try {
-            // Handle submission_images which might be corrupted JSON
-            if (item.submission_images) {
-              if (Array.isArray(item.submission_images)) {
-                cleanedImages = item.submission_images;
-               } else if (typeof item.submission_images === 'string') {
-                 try {
-                   cleanedImages = JSON.parse(item.submission_images);
-                 } catch {
-                   // If JSON parsing fails, check if it's a single URL
-                   const strValue = item.submission_images as string;
-                   if (strValue.startsWith('http') || strValue.startsWith('data:')) {
-                     cleanedImages = [strValue];
-                   } else {
-                     cleanedImages = [];
-                   }
-                 }
-               }
-           }
-         } catch (parseError) {
-           console.warn('Failed to parse submission_images for item:', item.id, parseError);
-           cleanedImages = [];
-         }
-
-          return {
-            id: item.id,
-            user_id: item.user_id,
-            title: getChallengeTitle(item.challenge_id),
-            description: item.submission_text || '',
-            image_url: cleanedImages[0] || undefined,
-            category: 'challenge',
-            challenge_id: item.challenge_id,
-            lesson_id: undefined,
-            is_featured: false,
-            created_at: item.completed_at,
-            updated_at: item.completed_at,
-            evidence_type: item.evidence_type,
-            submission_images: cleanedImages,
-            reflection: item.reflection,
-            submission_files: cleanedImages,
-            submission_text: item.submission_text,
-            reflection_questions: {}
-          };
-       });
-       
-        // Also fetch all lesson completions to include reflections
-        console.log('Fetching lesson completions...');
-        const { data: lessonData, error: lessonError } = await supabase
-          .from('lesson_completions')
-          .select('id, user_id, lesson_id, completed_at')
-          .eq('user_id', userId || user?.id)
-          .order('completed_at', { ascending: false });
-        
-        if (!lessonError && lessonData && lessonData.length > 0) {
-          // For each lesson completion, fetch reflection questions
-          const lessonPortfolioItems = await Promise.all(lessonData.map(async (lessonItem) => {
-            const { data: reflectionData, error: reflectionError } = await supabase
-              .from('lesson_reflections')
-              .select('question_id, response')
-              .eq('user_id', lessonItem.user_id)
-              .eq('lesson_id', lessonItem.lesson_id);
-              
-            const reflection_questions: Record<string, string> = {};
-            
-            if (!reflectionError && reflectionData) {
-              reflectionData.forEach(ref => {
-                reflection_questions[ref.question_id] = ref.response;
-              });
-            }
-            
-            return {
-              id: lessonItem.id,
-              user_id: lessonItem.user_id,
-              title: getLessonTitle(lessonItem.lesson_id),
-              description: 'Lesson reflection and learning outcomes',
-              image_url: undefined,
-              category: getLessonCategory(lessonItem.lesson_id),
-              challenge_id: undefined,
-              lesson_id: lessonItem.lesson_id,
-              is_featured: false,
-              created_at: lessonItem.completed_at,
-              updated_at: lessonItem.completed_at,
-              evidence_type: 'written',
-              submission_images: [],
-              reflection: '',
-              submission_files: [],
-              submission_text: '',
-              reflection_questions
-            };
-          }));
-          
-          // Combine challenge completions and lesson completions
-          const allPortfolioItems = [...cleanedData, ...lessonPortfolioItems];
-          
-          console.log('Fetched and cleaned portfolio items:', allPortfolioItems.length, 'items');
-          setPortfolioItems(allPortfolioItems);
-        } else {
-          // Just use challenge completions if no lessons
-          console.log('Fetched and cleaned portfolio items:', cleanedData.length, 'items');
-          setPortfolioItems(cleanedData);
-        }
+      if (!targetUserId) {
+        console.log('No user ID available');
+        setLoading(false);
         return;
       }
-     
-     // Fallback to portfolios table
-     console.log('Trying portfolios table...');
-     const portfolioPromise = supabase
-       .from('portfolios')
-       .select('*')
-       .eq('user_id', userId || user?.id)
-       .order('created_at', { ascending: false });
-       
-     const { data, error } = await Promise.race([
-       portfolioPromise,
-       timeoutPromise
-     ]) as any;
-       
-     if (error) throw error;
-     
-     console.log('Fetched portfolio items from portfolios table:', data?.length || 0, 'items');
-     setPortfolioItems(data || []);
-   } catch (error) {
-     console.error('Error fetching portfolio items:', error);
-     
-     if (error instanceof Error && error.message === 'Query timeout') {
-       toast.error("Loading took too long", {
-         description: "The database query timed out after 10 seconds. Try refreshing the page.",
+
+      console.log('Fetching portfolio using optimized function for user:', targetUserId);
+
+      // Use the optimized database function to fetch all portfolio data in one query
+      const { data, error } = await supabase
+        .rpc('get_user_portfolio', { user_id_param: targetUserId });
+
+      const queryTime = performance.now() - startTime;
+      console.log(`Query completed in ${queryTime.toFixed(0)}ms`);
+
+      if (error) throw error;
+
+      console.log('Portfolio items fetched:', data?.length || 0);
+
+      // Transform the data to match PortfolioItem interface
+      const portfolioItems: PortfolioItem[] = data?.map((item: any) => {
+        // Parse reflections from jsonb if it's a lesson
+        let reflection_questions: Record<string, string> = {};
+        if (item.reflections) {
+          try {
+            const reflectionsArray = item.reflections as any[];
+            if (Array.isArray(reflectionsArray)) {
+              reflectionsArray.forEach((ref: any) => {
+                if (ref.question_id && ref.response) {
+                  reflection_questions[ref.question_id] = ref.response;
+                }
+              });
+            }
+          } catch (parseError) {
+            console.error('Error parsing reflections:', parseError);
+          }
+        }
+
+        return {
+          id: item.portfolio_id,
+          user_id: item.user_id,
+          title: item.title,
+          description: item.description || '',
+          image_url: item.image_url || undefined,
+          category: item.category,
+          challenge_id: item.challenge_id || undefined,
+          lesson_id: item.lesson_id || undefined,
+          is_featured: item.is_featured,
+          created_at: item.created_at,
+          updated_at: item.created_at,
+          evidence_type: item.evidence_type || undefined,
+          submission_images: item.submission_images || [],
+          reflection: item.reflection || '',
+          submission_files: item.submission_images || [],
+          submission_text: item.submission_text || '',
+          reflection_questions,
+        };
+      }) || [];
+
+      console.log('Processed portfolio items:', portfolioItems.length);
+      setPortfolioItems(portfolioItems);
+    } catch (error) {
+      console.error('Error fetching portfolio:', error);
+      
+      if (error instanceof Error && error.message.includes('timeout')) {
+        toast.error("Loading took too long", {
+          description: "The database query timed out. Try refreshing the page.",
           action: {
             label: "Retry",
             onClick: () => {
               fetchPortfolioItems(userId);
             }
           }
-       });
-       setPortfolioItems([]);
-     } else {
-       // Final fallback - try to get basic data without problematic fields
-       try {
-         console.log('Trying minimal query fallback...');
-         const { data: fallbackData, error: fallbackError } = await supabase
-           .from('challenge_completions')
-           .select('id, user_id, challenge_id, submission_text, evidence_type, completed_at')
-           .eq('user_id', userId || user?.id)
-           .order('completed_at', { ascending: false })
-           .limit(20);
-           
-         if (fallbackError) throw fallbackError;
-         
-         const minimalItems = fallbackData?.map(item => ({
-           id: item.id,
-           user_id: item.user_id,
-           title: `Challenge ${item.challenge_id}`,
-           description: item.submission_text || '',
-           category: 'challenge',
-           challenge_id: item.challenge_id,
-           is_featured: false,
-           created_at: item.completed_at,
-           updated_at: item.completed_at,
-           evidence_type: item.evidence_type,
-           submission_images: [],
-           reflection: '',
-           submission_files: []
-         })) || [];
-         
-         console.log('Fallback fetched:', minimalItems.length, 'items');
-         setPortfolioItems(minimalItems);
-       } catch (fallbackError) {
-         console.error('All fetching methods failed:', fallbackError);
-         toast.error("Portfolio loading issue", {
-           description: "Try using 'Sync Missing Items' to rebuild your portfolio."
-         });
-         setPortfolioItems([]);
-       }
-     }
-   } finally {
-     setLoading(false);
-   }
- }
+        });
+      } else {
+        toast.error("Portfolio loading issue", {
+          description: "Failed to load portfolio. Please try again."
+        });
+      }
+      setPortfolioItems([]);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   // Effect to load portfolio items when user changes
   useEffect(() => {

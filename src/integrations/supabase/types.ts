@@ -367,6 +367,26 @@ export type Database = {
               user_id: string
             }[]
           }
+      get_user_portfolio: {
+        Args: { user_id_param: string }
+        Returns: {
+          category: string
+          challenge_id: number
+          created_at: string
+          description: string
+          evidence_type: string
+          image_url: string
+          is_featured: boolean
+          lesson_id: number
+          portfolio_id: string
+          reflection: string
+          reflections: Json
+          submission_images: string[]
+          submission_text: string
+          title: string
+          user_id: string
+        }[]
+      }
       increment_portfolio_share_views: {
         Args: { share_token_param: string }
         Returns: undefined
