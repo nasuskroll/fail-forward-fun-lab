@@ -53,9 +53,22 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
       const queryTime = performance.now() - startTime;
       console.log(`Portfolio query completed in ${queryTime.toFixed(0)}ms`);
 
-      if (error) throw error;
+      if (error) {
+        console.error('❌ RPC Error:', {
+          code: error.code,
+          message: error.message,
+          details: error.details,
+          hint: error.hint
+        });
+        throw error;
+      }
 
-      console.log('Portfolio items fetched:', data?.length || 0);
+      console.log('✅ Portfolio raw data:', {
+        count: data?.length || 0,
+        rawData: data,
+        dataType: typeof data,
+        isArray: Array.isArray(data)
+      });
 
       // Fetch all reflections separately in a single query
       const { data: reflectionsData, error: reflectionsError } = await supabase
@@ -84,43 +97,80 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
       }
 
       // Transform the data to match PortfolioItem interface
-      const portfolioItems: PortfolioItem[] = data?.map((item: any) => {
-        // Get reflections for this lesson from our grouped data
-        let reflection_questions: Record<string, string> = {};
-        if (item.category === 'lesson' && item.lesson_id) {
-          const lessonReflections = reflectionsByLesson[item.lesson_id] || [];
-          lessonReflections.forEach((ref: any) => {
-            if (ref.question_id && ref.response) {
-              reflection_questions[ref.question_id] = ref.response;
-            }
+      console.log('🔄 Starting data transformation...');
+      
+      let portfolioItems: PortfolioItem[] = [];
+      
+      try {
+        portfolioItems = data?.map((item: any, index: number) => {
+          console.log(`Transforming item ${index + 1}/${data.length}:`, {
+            portfolio_id: item.portfolio_id,
+            category: item.category,
+            title: item.title,
+            challenge_id: item.challenge_id,
+            lesson_id: item.lesson_id
           });
-        }
+          
+          // Get reflections for this lesson from our grouped data
+          let reflection_questions: Record<string, string> = {};
+          if (item.category === 'lesson' && item.lesson_id) {
+            const lessonReflections = reflectionsByLesson[item.lesson_id] || [];
+            lessonReflections.forEach((ref: any) => {
+              if (ref.question_id && ref.response) {
+                reflection_questions[ref.question_id] = ref.response;
+              }
+            });
+          }
 
-        return {
-          id: item.portfolio_id,
-          user_id: item.user_id,
-          title: item.title,
-          description: item.description || '',
-          image_url: item.image_url || undefined,
-          category: item.category,
-          challenge_id: item.challenge_id || undefined,
-          lesson_id: item.lesson_id || undefined,
-          is_featured: item.is_featured,
-          created_at: item.created_at,
-          updated_at: item.created_at,
-          evidence_type: item.evidence_type || undefined,
-          submission_images: item.submission_images || [],
-          reflection: item.reflection || '',
-          submission_files: item.submission_images || [],
-          submission_text: item.submission_text || '',
-          reflection_questions,
-        };
-      }) || [];
+          const transformedItem = {
+            id: item.portfolio_id,
+            user_id: item.user_id,
+            title: item.title,
+            description: item.description || '',
+            image_url: item.image_url || undefined,
+            category: item.category,
+            challenge_id: item.challenge_id || undefined,
+            lesson_id: item.lesson_id || undefined,
+            is_featured: item.is_featured,
+            created_at: item.created_at,
+            updated_at: item.created_at,
+            evidence_type: item.evidence_type || undefined,
+            submission_images: item.submission_images || [],
+            reflection: item.reflection || '',
+            submission_files: item.submission_images || [],
+            submission_text: item.submission_text || '',
+            reflection_questions,
+          };
+          
+          return transformedItem;
+        }) || [];
+        
+        console.log('✅ Transformation complete:', {
+          totalItems: portfolioItems.length,
+          sampleItem: portfolioItems[0]
+        });
+      } catch (transformError) {
+        console.error('❌ TRANSFORMATION ERROR:', {
+          error: transformError,
+          message: transformError instanceof Error ? transformError.message : 'Unknown error',
+          stack: transformError instanceof Error ? transformError.stack : undefined
+        });
+        throw transformError;
+      }
 
-      console.log('Processed portfolio items:', portfolioItems.length);
+      console.log('📦 Setting portfolio items in state:', portfolioItems.length);
       setPortfolioItems(portfolioItems);
+      console.log('✅ State updated successfully');
     } catch (error) {
-      console.error('Error fetching portfolio:', error);
+      console.error('❌ CATCH BLOCK ERROR:', {
+        error,
+        errorType: typeof error,
+        isErrorInstance: error instanceof Error,
+        errorMessage: error instanceof Error ? error.message : 'Unknown',
+        errorCode: (error as any)?.code,
+        errorStack: error instanceof Error ? error.stack : undefined,
+        fullError: JSON.stringify(error, null, 2)
+      });
       
       if (error instanceof Error && error.message.includes('timeout')) {
         toast.error("Loading took too long", {
