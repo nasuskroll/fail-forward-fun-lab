@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { toast } from 'sonner';
+import { useToast } from '@/hooks/use-toast';
 import { getLessonReflectionQuestions, getLessonTitle, getLessonCategory } from '@/hooks/useLessonReflectionQuestions';
 import { getChallengeTitle, getChallengeCategory } from '@/utils/challengeTitles';
 
@@ -29,174 +29,204 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([]);
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
+  const { toast } = useToast();
 
-  // Fetch all portfolio items using optimized database function
+  // Fetch portfolio items function - optimized for speed
   async function fetchPortfolioItems(userId?: string) {
-    const startTime = performance.now();
-    
     try {
       setLoading(true);
-      const targetUserId = userId || user?.id;
       
-      if (!targetUserId) {
-        console.log('No user ID available');
-        setLoading(false);
-        return;
-      }
-
-      console.log('Fetching portfolio using optimized function for user:', targetUserId);
-
-      // Fetch portfolio items (without reflections)
-      const { data, error } = await supabase
-        .rpc('get_user_portfolio', { user_id_param: targetUserId });
-
-      const queryTime = performance.now() - startTime;
-      console.log(`Portfolio query completed in ${queryTime.toFixed(0)}ms`);
-
-      if (error) {
-        console.error('❌ RPC Error:', {
-          code: error.code,
-          message: error.message,
-          details: error.details,
-          hint: error.hint
-        });
-        throw error;
-      }
-
-      console.log('✅ Portfolio raw data:', {
-        count: data?.length || 0,
-        rawData: data,
-        dataType: typeof data,
-        isArray: Array.isArray(data)
-      });
-
-      // Fetch all reflections separately in a single query
-      const { data: reflectionsData, error: reflectionsError } = await supabase
-        .from('lesson_reflections')
-        .select('*')
-        .eq('user_id', targetUserId);
-
-      if (reflectionsError) {
-        console.error('Error fetching reflections:', reflectionsError);
-        // Don't throw - continue without reflections
-      }
-
-      // Group reflections by lesson_id
-      const reflectionsByLesson: Record<number, any[]> = {};
-      if (reflectionsData) {
-        reflectionsData.forEach(reflection => {
-          if (!reflectionsByLesson[reflection.lesson_id]) {
-            reflectionsByLesson[reflection.lesson_id] = [];
-          }
-          reflectionsByLesson[reflection.lesson_id].push({
-            question_id: reflection.question_id,
-            response: reflection.response,
-            submitted_at: reflection.submitted_at
-          });
-        });
-      }
-
-      // Transform the data to match PortfolioItem interface
-      console.log('🔄 Starting data transformation...');
-      
-      let portfolioItems: PortfolioItem[] = [];
-      
-      try {
-        portfolioItems = data?.map((item: any, index: number) => {
-          console.log(`Transforming item ${index + 1}/${data.length}:`, {
-            portfolio_id: item.portfolio_id,
-            category: item.category,
-            title: item.title,
-            challenge_id: item.challenge_id,
-            lesson_id: item.lesson_id
-          });
-          
-          // Get reflections for this lesson from our grouped data
-          let reflection_questions: Record<string, string> = {};
-          if (item.category === 'lesson' && item.lesson_id) {
-            const lessonReflections = reflectionsByLesson[item.lesson_id] || [];
-            lessonReflections.forEach((ref: any) => {
-              if (ref.question_id && ref.response) {
-                reflection_questions[ref.question_id] = ref.response;
-              }
-            });
-          }
-
-          const transformedItem = {
-            id: item.portfolio_id,
-            user_id: item.user_id,
-            title: item.title,
-            description: item.description || '',
-            image_url: item.image_url || undefined,
-            category: item.category,
-            challenge_id: item.challenge_id || undefined,
-            lesson_id: item.lesson_id || undefined,
-            is_featured: item.is_featured,
-            created_at: item.created_at,
-            updated_at: item.created_at,
-            evidence_type: item.evidence_type || undefined,
-            submission_images: item.submission_images || [],
-            reflection: item.reflection || '',
-            submission_files: item.submission_images || [],
-            submission_text: item.submission_text || '',
-            reflection_questions,
-          };
-          
-          return transformedItem;
-        }) || [];
+      // Fast query with minimal data for better performance
+      console.log('Fetching challenge completions...');
+      const { data: challengeData, error: challengeError } = await supabase
+        .from('challenge_completions')
+        .select('id, user_id, challenge_id, submission_text, evidence_type, completed_at, reflection, submission_images')
+        .eq('user_id', userId || user?.id)
+        .order('completed_at', { ascending: false })
+        .limit(25);
         
-        console.log('✅ Transformation complete:', {
-          totalItems: portfolioItems.length,
-          sampleItem: portfolioItems[0]
-        });
-      } catch (transformError) {
-        console.error('❌ TRANSFORMATION ERROR:', {
-          error: transformError,
-          message: transformError instanceof Error ? transformError.message : 'Unknown error',
-          stack: transformError instanceof Error ? transformError.stack : undefined
-        });
-        throw transformError;
-      }
-
-      console.log('📦 Setting portfolio items in state:', portfolioItems.length);
-      setPortfolioItems(portfolioItems);
-      console.log('✅ State updated successfully');
-    } catch (error) {
-      console.error('❌ CATCH BLOCK ERROR:', {
-        error,
-        errorType: typeof error,
-        isErrorInstance: error instanceof Error,
-        errorMessage: error instanceof Error ? error.message : 'Unknown',
-        errorCode: (error as any)?.code,
-        errorStack: error instanceof Error ? error.stack : undefined,
-        fullError: JSON.stringify(error, null, 2)
-      });
-      
-      if (error instanceof Error && error.message.includes('timeout')) {
-        toast.error("Loading took too long", {
-          description: "The database query timed out. Try refreshing the page.",
-          action: {
-            label: "Retry",
-            onClick: () => {
-              fetchPortfolioItems(userId);
+      if (!challengeError && challengeData) {
+        // Clean up any corrupted JSON data and transform to portfolio format
+        const cleanedData = challengeData.filter(item => {
+          // Filter out any items that might have corrupted data
+          try {
+            if (item.submission_images) {
+              JSON.stringify(item.submission_images);
             }
+            return true;
+          } catch {
+            console.warn('Skipping item with corrupted data:', item.id);
+            return false;
           }
-        });
-      } else {
-        toast.error("Portfolio loading issue", {
-          description: "Failed to load portfolio. Please try again."
-        });
-      }
-      setPortfolioItems([]);
-    } finally {
-      setLoading(false);
-    }
-  }
+        }).map(item => {
+          let cleanedImages: string[] = [];
+          
+          try {
+            // Handle submission_images which might be corrupted JSON
+            if (item.submission_images) {
+              if (Array.isArray(item.submission_images)) {
+                cleanedImages = item.submission_images;
+               } else if (typeof item.submission_images === 'string') {
+                 try {
+                   cleanedImages = JSON.parse(item.submission_images);
+                 } catch {
+                   // If JSON parsing fails, check if it's a single URL
+                   const strValue = item.submission_images as string;
+                   if (strValue.startsWith('http') || strValue.startsWith('data:')) {
+                     cleanedImages = [strValue];
+                   } else {
+                     cleanedImages = [];
+                   }
+                 }
+               }
+           }
+         } catch (parseError) {
+           console.warn('Failed to parse submission_images for item:', item.id, parseError);
+           cleanedImages = [];
+         }
+
+          return {
+            id: item.id,
+            user_id: item.user_id,
+            title: getChallengeTitle(item.challenge_id),
+            description: item.submission_text || '',
+            image_url: cleanedImages[0] || undefined,
+            category: 'challenge',
+            challenge_id: item.challenge_id,
+            lesson_id: undefined,
+            is_featured: false,
+            created_at: item.completed_at,
+            updated_at: item.completed_at,
+            evidence_type: item.evidence_type,
+            submission_images: cleanedImages,
+            reflection: item.reflection,
+            submission_files: cleanedImages,
+            submission_text: item.submission_text,
+            reflection_questions: {}
+          };
+       });
+       
+        // Also fetch lesson completions to include reflections
+        console.log('Fetching lesson completions...');
+        const { data: lessonData, error: lessonError } = await supabase
+          .from('lesson_completions')
+          .select('id, user_id, lesson_id, completed_at')
+          .eq('user_id', userId || user?.id)
+          .order('completed_at', { ascending: false })
+          .limit(50);
+          
+        let allPortfolioItems = cleanedData;
+        
+        if (!lessonError && lessonData && lessonData.length > 0) {
+          // For each lesson completion, fetch reflection questions
+          const lessonPortfolioItems = await Promise.all(lessonData.map(async (lessonItem) => {
+            const { data: reflectionData, error: reflectionError } = await supabase
+              .from('lesson_reflections')
+              .select('question_id, response')
+              .eq('user_id', lessonItem.user_id)
+              .eq('lesson_id', lessonItem.lesson_id);
+              
+            const reflection_questions: Record<string, string> = {};
+            
+            if (!reflectionError && reflectionData) {
+              reflectionData.forEach(ref => {
+                reflection_questions[ref.question_id] = ref.response;
+              });
+            }
+            
+            return {
+              id: lessonItem.id,
+              user_id: lessonItem.user_id,
+              title: getLessonTitle(lessonItem.lesson_id),
+              description: 'Lesson reflection and learning outcomes',
+              image_url: undefined,
+              category: getLessonCategory(lessonItem.lesson_id),
+              challenge_id: undefined,
+              lesson_id: lessonItem.lesson_id,
+              is_featured: false,
+              created_at: lessonItem.completed_at,
+              updated_at: lessonItem.completed_at,
+              evidence_type: 'written',
+              submission_images: [],
+              reflection: '',
+              submission_files: [],
+              submission_text: '',
+              reflection_questions
+            };
+          }));
+          
+          // Combine challenge completions and lesson completions
+          allPortfolioItems = [...cleanedData, ...lessonPortfolioItems];
+        }
+        
+        console.log('Fetched and cleaned portfolio items:', allPortfolioItems.length, 'items');
+        setPortfolioItems(allPortfolioItems);
+        return;
+     }
+     
+     // Fallback to portfolios table
+     console.log('Trying portfolios table...');
+     const { data, error } = await supabase
+       .from('portfolios')
+       .select('*')
+       .eq('user_id', userId || user?.id)
+       .order('created_at', { ascending: false })
+       .limit(50);
+       
+     if (error) throw error;
+     
+     console.log('Fetched portfolio items from portfolios table:', data?.length || 0, 'items');
+     setPortfolioItems(data || []);
+   } catch (error) {
+     console.error('Error fetching portfolio items:', error);
+     
+     // Final fallback - try to get basic data without problematic fields
+     try {
+       console.log('Trying minimal query fallback...');
+       const { data: fallbackData, error: fallbackError } = await supabase
+         .from('challenge_completions')
+         .select('id, user_id, challenge_id, submission_text, evidence_type, completed_at')
+         .eq('user_id', userId || user?.id)
+         .order('completed_at', { ascending: false })
+         .limit(20);
+         
+       if (fallbackError) throw fallbackError;
+       
+       const minimalItems = fallbackData?.map(item => ({
+         id: item.id,
+         user_id: item.user_id,
+         title: `Challenge ${item.challenge_id}`,
+         description: item.submission_text || '',
+         category: 'challenge',
+         challenge_id: item.challenge_id,
+         is_featured: false,
+         created_at: item.completed_at,
+         updated_at: item.completed_at,
+         evidence_type: item.evidence_type,
+         submission_images: [],
+         reflection: '',
+         submission_files: []
+       })) || [];
+       
+       console.log('Fallback fetched:', minimalItems.length, 'items');
+       setPortfolioItems(minimalItems);
+     } catch (fallbackError) {
+       console.error('All fetching methods failed:', fallbackError);
+       toast({
+         title: "Portfolio loading issue",
+         description: "Try using 'Sync Missing Items' to rebuild your portfolio.",
+         variant: "destructive",
+       });
+       setPortfolioItems([]);
+     }
+   } finally {
+     setLoading(false);
+   }
+ }
 
   // Effect to load portfolio items when user changes
   useEffect(() => {
     console.log('Portfolio hook effect triggered:', { sharedPortfolioToken, sharedUserId, userId: user?.id });
-    
     if (sharedPortfolioToken) {
       // Handle shared portfolio via token
       console.log('Using shared portfolio token path');
@@ -218,126 +248,64 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
     
     try {
       setLoading(true);
-      console.log(`Fetching shared portfolio with token: ${sharedPortfolioToken}`);
-      
-      // Fetch portfolio items (without reflections)
+      console.log('Fetching shared portfolio with token:', sharedPortfolioToken);
       const { data, error } = await supabase
-        .rpc('get_portfolio_by_share_token', { 
-          share_token_param: sharedPortfolioToken
-        });
+        .rpc('get_portfolio_by_share_token', { share_token_param: sharedPortfolioToken });
 
-      console.log('Shared portfolio raw data:', data);
+      console.log('Shared portfolio data:', data);
       console.log('Shared portfolio error:', error);
       
-      if (error) {
-        console.error('Database error fetching shared portfolio:', error);
-        
-        // Provide specific error messages
-        if (error.message?.includes('timeout')) {
-          toast.error("Connection Timeout", {
-            description: "The portfolio is taking too long to load. Please try again."
-          });
-        } else if (error.code === 'PGRST116') {
-          toast.error("Invalid Link", {
-            description: "This portfolio share link is invalid or has expired."
-          });
-        } else {
-          toast.error("Error Loading Portfolio", {
-            description: error.message || "Failed to load shared portfolio"
-          });
-        }
-        return;
-      }
+      if (error) throw error;
       
-      if (!data || data.length === 0) {
-        console.warn('No portfolio data returned from database');
+      if (data && data.length > 0) {
+        // Transform ALL portfolio items, not just the first one
+        const transformedItems = await Promise.all(
+          data.map(async (portfolioItem) => {
+            // If it's a lesson portfolio item, fetch the reflections
+            let reflection_questions: Record<string, string> = {};
+            if (portfolioItem.lesson_id) {
+              const { data: reflectionData, error: reflectionError } = await supabase
+                .from('lesson_reflections')
+                .select('question_id, response')
+                .eq('user_id', portfolioItem.user_id)
+                .eq('lesson_id', portfolioItem.lesson_id);
+                
+              if (!reflectionError && reflectionData) {
+                reflectionData.forEach(ref => {
+                  reflection_questions[ref.question_id] = ref.response;
+                });
+              }
+            }
+            
+            return {
+              id: portfolioItem.portfolio_id,
+              user_id: portfolioItem.user_id,
+              title: portfolioItem.title,
+              description: portfolioItem.description,
+              image_url: portfolioItem.image_url,
+              category: portfolioItem.category,
+              challenge_id: portfolioItem.challenge_id,
+              lesson_id: portfolioItem.lesson_id,
+              is_featured: portfolioItem.is_featured,
+              created_at: portfolioItem.created_at,
+              updated_at: portfolioItem.created_at,
+              evidence_type: portfolioItem.evidence_type,
+              submission_images: portfolioItem.submission_images || [],
+              reflection: portfolioItem.reflection,
+              submission_files: portfolioItem.submission_images || [],
+              submission_text: portfolioItem.submission_text,
+              reflection_questions
+            };
+          })
+        );
+        
+        setPortfolioItems(transformedItems);
+      } else {
         setPortfolioItems([]);
-        toast.info("Portfolio Empty", {
-          description: "This portfolio has no items to display yet."
-        });
-        return;
       }
-      
-      console.log(`Transforming ${data.length} portfolio items...`);
-      
-      // Get the user_id from the first item to fetch reflections
-      const userId = data[0]?.user_id;
-      
-      // Fetch all reflections separately if we have a user_id
-      let reflectionsByLesson: Record<number, any[]> = {};
-      if (userId) {
-        const { data: reflectionsData, error: reflectionsError } = await supabase
-          .from('lesson_reflections')
-          .select('*')
-          .eq('user_id', userId);
-
-        if (reflectionsError) {
-          console.error('Error fetching reflections:', reflectionsError);
-          // Don't throw - continue without reflections
-        }
-
-        // Group reflections by lesson_id
-        if (reflectionsData) {
-          reflectionsData.forEach(reflection => {
-            if (!reflectionsByLesson[reflection.lesson_id]) {
-              reflectionsByLesson[reflection.lesson_id] = [];
-            }
-            reflectionsByLesson[reflection.lesson_id].push({
-              question_id: reflection.question_id,
-              response: reflection.response,
-              submitted_at: reflection.submitted_at
-            });
-          });
-        }
-      }
-      
-      // Transform portfolio items with reflections matched
-      const transformedItems = data.map((portfolioItem) => {
-        // Get reflections for this lesson from our grouped data
-        let reflection_questions: Record<string, string> = {};
-        if (portfolioItem.category === 'lesson' && portfolioItem.lesson_id) {
-          const lessonReflections = reflectionsByLesson[portfolioItem.lesson_id] || [];
-          lessonReflections.forEach((ref: any) => {
-            if (ref.question_id && ref.response) {
-              reflection_questions[ref.question_id] = ref.response;
-            }
-          });
-          console.log(`Matched ${Object.keys(reflection_questions).length} reflections for lesson ${portfolioItem.lesson_id}`);
-        }
-        
-        return {
-          id: portfolioItem.portfolio_id,
-          user_id: portfolioItem.user_id,
-          title: portfolioItem.title,
-          description: portfolioItem.description,
-          image_url: portfolioItem.image_url,
-          category: portfolioItem.category,
-          challenge_id: portfolioItem.challenge_id,
-          lesson_id: portfolioItem.lesson_id,
-          is_featured: portfolioItem.is_featured,
-          created_at: portfolioItem.created_at,
-          updated_at: portfolioItem.created_at,
-          evidence_type: portfolioItem.evidence_type,
-          submission_images: portfolioItem.submission_images || [],
-          reflection: portfolioItem.reflection,
-          submission_files: portfolioItem.submission_images || [],
-          submission_text: portfolioItem.submission_text,
-          reflection_questions
-        };
-      });
-      
-      console.log(`Successfully transformed ${transformedItems.length} portfolio items`);
-      setPortfolioItems(transformedItems);
-      
-      toast.success("Portfolio loaded", {
-        description: `Loaded ${transformedItems.length} portfolio items`
-      });
     } catch (error) {
-      console.error('Unexpected error fetching shared portfolio:', error);
+      console.error('Error fetching shared portfolio:', error);
       setPortfolioItems([]);
-      toast.error("Unexpected Error", {
-        description: "An unexpected error occurred. Please try refreshing the page."
-      });
     } finally {
       setLoading(false);
     }
@@ -354,10 +322,12 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
    evidenceType?: string,
    submissionImages?: string[],
    reflection?: string
-  ) {
+ ) {
    if (!user) {
-     toast.error("Authentication Required", {
-       description: "Please sign in to add to portfolio."
+     toast({
+       title: "Authentication Required",
+       description: "Please sign in to add to portfolio.",
+       variant: "destructive",
      });
      return false;
    }
@@ -414,16 +384,19 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
 
      if (error) throw error;
 
-     toast.success("Added to Portfolio! 📁", {
-       description: "Your work has been added to your portfolio."
+     toast({
+       title: "Added to Portfolio! 📁",
+       description: "Your work has been added to your portfolio.",
      });
      
      await fetchPortfolioItems();
      return true;
    } catch (error) {
      console.error('Error adding to portfolio:', error);
-     toast.error("Error", {
-       description: "Failed to add to portfolio. Please try again."
+     toast({
+       title: "Error",
+       description: "Failed to add to portfolio. Please try again.",
+       variant: "destructive",
      });
      return false;
    }
@@ -463,16 +436,19 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
 
      if (error) throw error;
 
-     toast.success("Removed from Portfolio", {
-       description: "Item has been removed from your portfolio."
+     toast({
+       title: "Removed from Portfolio",
+       description: "Item has been removed from your portfolio.",
      });
      
      await fetchPortfolioItems();
      return true;
    } catch (error) {
      console.error('Error deleting portfolio item:', error);
-     toast.error("Error", {
-       description: "Failed to remove item. Please try again."
+     toast({
+       title: "Error",
+       description: "Failed to remove item. Please try again.",
+       variant: "destructive",
      });
      return false;
    }
@@ -514,8 +490,10 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
      console.log('Found existing portfolio items:', existing?.length || 0, existing);
 
      if (!completions || completions.length === 0) {
-       toast.error("No Completions Found", {
-         description: "No challenge completions found to sync."
+       toast({
+         title: "No Completions Found",
+         description: "No challenge completions found to sync.",
+         variant: "destructive",
        });
        return;
      }
@@ -642,8 +620,9 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
         }
       }
 
-     toast.success("Portfolio Synced! 📁", {
-       description: `Updated ${updatedCount} existing items and added ${addedCount} new items to your portfolio.`
+     toast({
+       title: "Portfolio Synced! 📁",
+       description: `Updated ${updatedCount} existing items and added ${addedCount} new items to your portfolio.`,
      });
      
      // Refresh the portfolio after sync
@@ -653,13 +632,13 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
    }
  }
 
-  return {
-    portfolioItems,
-    loading,
-    addToPortfolio,
-    toggleFeatured,
-    deletePortfolioItem,
-    fetchPortfolioItems,
-    syncPortfolioFromChallenges,
-  };
+ return {
+   portfolioItems,
+   loading,
+   addToPortfolio,
+   toggleFeatured,
+   deletePortfolioItem,
+   fetchPortfolioItems,
+   syncPortfolioFromChallenges,
+ };
 };
