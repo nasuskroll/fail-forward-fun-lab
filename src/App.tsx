@@ -8,6 +8,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import { AuthPage } from "./components/Auth/AuthPage";
+import { PublicPortfolio } from "./pages/PublicPortfolio";
 import { SalesROILesson } from "./components/MiniLessons/SalesROILesson";
 import { SocialMediaLesson } from "./components/MiniLessons/SocialMediaLesson";
 import { NetworkingLesson } from "./components/MiniLessons/NetworkingLesson";
@@ -33,6 +34,7 @@ const AppWithCelebrations = () => {
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/auth" element={<AuthPage />} />
+          <Route path="/portfolio/:username" element={<PublicPortfolio />} />
           <Route path="/lessons/sales-roi" element={<SalesROILesson />} />
           <Route path="/lessons/social-media" element={<SocialMediaLesson />} />
           <Route path="/lessons/networking" element={<NetworkingLesson />} />

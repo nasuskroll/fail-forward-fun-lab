@@ -11,6 +11,7 @@ import { StudentPortfolio } from "@/components/Portfolio/StudentPortfolio";
 import { SimplifiedTeacherDashboard } from "@/components/Teacher/SimplifiedTeacherDashboard";
 import { EvidenceTracker } from "@/components/Progress/EvidenceTracker";
 import { UserProfile } from "@/components/Navigation/UserProfile";
+import { UsernameSettings } from "@/components/Portfolio/UsernameSettings";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePortfolioSharing } from "@/hooks/usePortfolioSharing";
 import { useLessonProgress } from "@/hooks/useLessonProgress";
@@ -245,7 +246,8 @@ const Index = () => {
                       Showcase your completed challenges and achievements
                     </p>
                   </div>
-                  <div className="max-w-md mx-auto mb-8">
+                  <div className="max-w-2xl mx-auto mb-8 space-y-6">
+                    <UsernameSettings />
                     <EvidenceTracker />
                   </div>
                   <StudentPortfolio sharedPortfolioToken={sharedPortfolioToken} />

@@ -72,9 +72,10 @@ const getLessonQuestion = (lessonId: number, questionId: string): string => {
 interface StudentPortfolioProps {
   sharedUserId?: string;
   sharedPortfolioToken?: string;
+  isPublicView?: boolean;
 }
 
-export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken }: StudentPortfolioProps) => {
+export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken, isPublicView = false }: StudentPortfolioProps) => {
   const { portfolioItems, loading, toggleFeatured, syncPortfolioFromChallenges } = usePortfolio(sharedUserId, sharedPortfolioToken);
   const { getGroupedReflections, loading: reflectionsLoading } = useLessonReflections();
   const { createPortfolioShare } = usePortfolioSharing();
@@ -85,7 +86,7 @@ export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken }: Student
   const { toast } = useToast();
   const { user } = useAuth();
 
-  const isSharedView = !!sharedUserId || !!sharedPortfolioToken;
+  const isSharedView = !!sharedUserId || !!sharedPortfolioToken || isPublicView;
   const isPortfolioComplete = portfolioItems.length >= 20;
 
   const getCategoryIcon = (category: string) => {
