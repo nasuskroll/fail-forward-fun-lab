@@ -81,8 +81,11 @@ export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken, isPublicV
   const { getGroupedReflections, loading: reflectionsLoading } = useLessonReflections();
   
   // Use publicPortfolioItems if provided (for public pages), otherwise use fetched items
-  const portfolioItems = publicPortfolioItems || fetchedItems;
-  const loading = publicPortfolioItems ? false : portfolioLoading;
+  // Handle case where publicPortfolioItems might be an empty array
+  const portfolioItems = (isPublicView && publicPortfolioItems !== undefined) 
+    ? publicPortfolioItems 
+    : fetchedItems;
+  const loading = (isPublicView && publicPortfolioItems !== undefined) ? false : portfolioLoading;
   const { createPortfolioShare } = usePortfolioSharing();
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [peerGalleryOpen, setPeerGalleryOpen] = useState(false);
