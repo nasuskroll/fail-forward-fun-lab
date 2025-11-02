@@ -8,7 +8,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 export const PublicPortfolio = () => {
   const { username } = useParams<{ username: string }>();
   const navigate = useNavigate();
-  const { profile, loading, error } = usePublicProfile(username);
+  const { profile, portfolioItems, loading, error } = usePublicProfile(username);
 
   if (loading) {
     return (
@@ -111,8 +111,14 @@ export const PublicPortfolio = () => {
           <p className="text-muted-foreground">@{profile.username}</p>
         </div>
         
-        <StudentPortfolio sharedUserId={profile.id} isPublicView={true} />
+        <StudentPortfolio 
+          sharedUserId={profile.id} 
+          isPublicView={true} 
+          publicPortfolioItems={portfolioItems}
+        />
       </div>
     </div>
   );
 };
+
+export default PublicPortfolio;

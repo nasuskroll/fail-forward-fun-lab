@@ -73,11 +73,16 @@ interface StudentPortfolioProps {
   sharedUserId?: string;
   sharedPortfolioToken?: string;
   isPublicView?: boolean;
+  publicPortfolioItems?: any[];
 }
 
-export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken, isPublicView = false }: StudentPortfolioProps) => {
-  const { portfolioItems, loading, toggleFeatured, syncPortfolioFromChallenges } = usePortfolio(sharedUserId, sharedPortfolioToken);
+export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken, isPublicView = false, publicPortfolioItems }: StudentPortfolioProps) => {
+  const { portfolioItems: fetchedItems, loading: portfolioLoading, toggleFeatured, syncPortfolioFromChallenges } = usePortfolio(sharedUserId, sharedPortfolioToken);
   const { getGroupedReflections, loading: reflectionsLoading } = useLessonReflections();
+  
+  // Use publicPortfolioItems if provided (for public pages), otherwise use fetched items
+  const portfolioItems = publicPortfolioItems || fetchedItems;
+  const loading = publicPortfolioItems ? false : portfolioLoading;
   const { createPortfolioShare } = usePortfolioSharing();
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [peerGalleryOpen, setPeerGalleryOpen] = useState(false);
