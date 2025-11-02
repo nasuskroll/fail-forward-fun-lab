@@ -169,18 +169,27 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
      }
      
      // Fallback to portfolios table
-     console.log('Trying portfolios table...');
-     const { data, error } = await supabase
+      console.log('Trying portfolios table...');
+       const { data, error } = await supabase
        .from('portfolios')
        .select('*')
        .eq('user_id', userId || user?.id)
        .order('created_at', { ascending: false })
        .limit(100);
        
-     if (error) throw error;
-     
-     console.log('Fetched portfolio items from portfolios table:', data?.length || 0, 'items');
-     setPortfolioItems(data || []);
+       // Filter out dummy portfolio items (created by share link generation)
+       const filteredData = data?.filter(item => {
+         // Keep lessons and valid challenges
+         return item.category === 'lesson' || (item.category === 'challenge' && item.challenge_id !== null);
+       }) || [];
+       
+      if (error) throw error;
+      
+      if (filteredData && filteredData.length > 0) {
+        console.log(`Fallback fetched: ${filteredData.length} items`);
+        setPortfolioItems(filteredData as PortfolioItem[]);
+        return;
+      }
    } catch (error) {
      console.error('Error fetching portfolio items:', error);
      

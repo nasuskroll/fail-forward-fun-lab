@@ -167,7 +167,7 @@ export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken, isPublicV
   return (
     <>
       <Tabs defaultValue="my-portfolio" className="w-full">
-        <TabsList className="grid w-full grid-cols-3 max-w-lg mx-auto mb-8">
+        <TabsList className={`grid w-full ${isPublicView ? 'grid-cols-2' : 'grid-cols-3'} max-w-lg mx-auto mb-8`}>
           <TabsTrigger value="my-portfolio" className="flex items-center gap-2">
             <Folder className="h-4 w-4" />
             Portfolio
@@ -176,10 +176,12 @@ export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken, isPublicV
             <BookOpen className="h-4 w-4" />
             Reflections
           </TabsTrigger>
-          <TabsTrigger value="peer-gallery" className="flex items-center gap-2">
-            <Users className="h-4 w-4" />
-            Peer Gallery
-          </TabsTrigger>
+          {!isPublicView && (
+            <TabsTrigger value="peer-gallery" className="flex items-center gap-2">
+              <Users className="h-4 w-4" />
+              Peer Gallery
+            </TabsTrigger>
+          )}
         </TabsList>
 
         <TabsContent value="my-portfolio">
@@ -596,62 +598,64 @@ Export completed: ${new Date().toLocaleString()}
           )}
         </TabsContent>
 
-        <TabsContent value="peer-gallery">
-          <div className="text-center mb-8">
-            <h3 className="text-2xl font-bold mb-4">Peer Gallery</h3>
-            <p className="text-muted-foreground">
-              Explore and discuss submissions from other students
-            </p>
-          </div>
-          <div className="space-y-6">
-            {/* Group portfolio items by challenge */}
-            {Object.entries(
-              portfolioItems.reduce((acc, item) => {
-                if (item.challenge_id) {
-                  const key = `challenge-${item.challenge_id}`;
-                  if (!acc[key]) acc[key] = [];
-                  acc[key].push(item);
-                }
-                return acc;
-              }, {} as Record<string, any[]>)
-            ).map(([challengeKey, items]) => {
-              const firstItem = items[0];
-              return (
-                <Card key={challengeKey} className="cursor-pointer hover:shadow-lg" 
-                      onClick={() => {
-                        setSelectedChallenge({ id: firstItem.challenge_id, title: firstItem.title });
-                        setPeerGalleryOpen(true);
-                      }}>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Users className="h-5 w-5" />
-                      {firstItem.title} - Community Gallery
-                    </CardTitle>
-                    <p className="text-sm text-muted-foreground">
-                      View and discuss submissions from other students
-                    </p>
-                  </CardHeader>
-                  <CardContent>
-                    <Button variant="outline" className="w-full">
-                      <Users className="h-4 w-4 mr-2" />
-                      View Peer Submissions
-                    </Button>
-                  </CardContent>
-                </Card>
-              );
-            })}
-            
-            {portfolioItems.filter(item => item.challenge_id).length === 0 && (
-              <div className="text-center py-12">
-                <Users className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                <h3 className="text-lg font-semibold mb-2">No Challenge Submissions Yet</h3>
-                <p className="text-muted-foreground">
-                  Complete some challenges to access the peer gallery!
-                </p>
-              </div>
-            )}
-          </div>
-        </TabsContent>
+        {!isPublicView && (
+          <TabsContent value="peer-gallery">
+            <div className="text-center mb-8">
+              <h3 className="text-2xl font-bold mb-4">Peer Gallery</h3>
+              <p className="text-muted-foreground">
+                Explore and discuss submissions from other students
+              </p>
+            </div>
+            <div className="space-y-6">
+              {/* Group portfolio items by challenge */}
+              {Object.entries(
+                portfolioItems.reduce((acc, item) => {
+                  if (item.challenge_id) {
+                    const key = `challenge-${item.challenge_id}`;
+                    if (!acc[key]) acc[key] = [];
+                    acc[key].push(item);
+                  }
+                  return acc;
+                }, {} as Record<string, any[]>)
+              ).map(([challengeKey, items]) => {
+                const firstItem = items[0];
+                return (
+                  <Card key={challengeKey} className="cursor-pointer hover:shadow-lg" 
+                        onClick={() => {
+                          setSelectedChallenge({ id: firstItem.challenge_id, title: firstItem.title });
+                          setPeerGalleryOpen(true);
+                        }}>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Users className="h-5 w-5" />
+                        {firstItem.title} - Community Gallery
+                      </CardTitle>
+                      <p className="text-sm text-muted-foreground">
+                        View and discuss submissions from other students
+                      </p>
+                    </CardHeader>
+                    <CardContent>
+                      <Button variant="outline" className="w-full">
+                        <Users className="h-4 w-4 mr-2" />
+                        View Peer Submissions
+                      </Button>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+              
+              {portfolioItems.filter(item => item.challenge_id).length === 0 && (
+                <div className="text-center py-12">
+                  <Users className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                  <h3 className="text-lg font-semibold mb-2">No Challenge Submissions Yet</h3>
+                  <p className="text-muted-foreground">
+                    Complete some challenges to access the peer gallery!
+                  </p>
+                </div>
+              )}
+            </div>
+          </TabsContent>
+        )}
       </Tabs>
 
       {/* Portfolio Detail Modal */}
