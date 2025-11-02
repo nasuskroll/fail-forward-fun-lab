@@ -126,6 +126,10 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
               .eq('user_id', lessonItem.user_id)
               .eq('lesson_id', lessonItem.lesson_id);
               
+            if (reflectionError) {
+              console.error('Error fetching reflections for lesson', lessonItem.lesson_id, reflectionError);
+            }
+              
             const reflection_questions: Record<string, string> = {};
             
             if (!reflectionError && reflectionData) {
