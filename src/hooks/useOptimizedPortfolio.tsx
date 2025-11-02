@@ -36,7 +36,7 @@ const fetchBasicPortfolioData = async (userId: string): Promise<PortfolioItem[]>
       .select('id, user_id, challenge_id, evidence_type, completed_at, submission_text, submission_images, reflection')
       .eq('user_id', userId)
       .order('completed_at', { ascending: false })
-      .limit(25);
+      .limit(100);
 
     if (challengeError) throw challengeError;
 
@@ -46,7 +46,7 @@ const fetchBasicPortfolioData = async (userId: string): Promise<PortfolioItem[]>
       .select('id, user_id, lesson_id, completed_at')
       .eq('user_id', userId)
       .order('completed_at', { ascending: false })
-      .limit(25);
+      .limit(100);
 
     if (lessonError) throw lessonError;
 

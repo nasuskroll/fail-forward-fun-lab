@@ -43,7 +43,7 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
         .select('id, user_id, challenge_id, submission_text, evidence_type, completed_at, reflection, submission_images')
         .eq('user_id', userId || user?.id)
         .order('completed_at', { ascending: false })
-        .limit(25);
+        .limit(100);
         
       if (!challengeError && challengeData) {
         // Clean up any corrupted JSON data and transform to portfolio format
@@ -113,7 +113,7 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
           .select('id, user_id, lesson_id, completed_at')
           .eq('user_id', userId || user?.id)
           .order('completed_at', { ascending: false })
-          .limit(50);
+          .limit(100);
           
         let allPortfolioItems = cleanedData;
         
@@ -175,7 +175,7 @@ export const usePortfolio = (sharedUserId?: string, sharedPortfolioToken?: strin
        .select('*')
        .eq('user_id', userId || user?.id)
        .order('created_at', { ascending: false })
-       .limit(50);
+       .limit(100);
        
      if (error) throw error;
      
