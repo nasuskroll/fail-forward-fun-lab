@@ -9,6 +9,14 @@ export const PublicPortfolio = () => {
   const { username } = useParams<{ username: string }>();
   const navigate = useNavigate();
   const { profile, portfolioItems, loading, error } = usePublicProfile(username);
+  
+  console.log('[PublicPortfolio] Debug:', { 
+    username, 
+    portfolioItemsCount: portfolioItems?.length, 
+    loading, 
+    error,
+    portfolioItems 
+  });
 
   if (loading) {
     return (
@@ -115,6 +123,7 @@ export const PublicPortfolio = () => {
           sharedUserId={profile.id} 
           isPublicView={true} 
           publicPortfolioItems={portfolioItems}
+          publicLoading={loading}
         />
       </div>
     </div>
