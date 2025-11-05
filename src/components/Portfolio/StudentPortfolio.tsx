@@ -96,6 +96,24 @@ export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken, isPublicV
   const isSharedView = !!sharedUserId || !!sharedPortfolioToken || isPublicView;
   const isPortfolioComplete = portfolioItems.length >= 20;
 
+  // Extract reflections from public portfolio data when in public view
+  const getPublicReflections = () => {
+    if (!isPublicView || !publicPortfolioItems) return {};
+    
+    const grouped: Record<number, Record<string, string>> = {};
+    
+    publicPortfolioItems.forEach(item => {
+      if (item.lesson_id && item.reflections) {
+        grouped[item.lesson_id] = item.reflections;
+      }
+    });
+    
+    return grouped;
+  };
+
+  // Use public reflections when in public view, otherwise use fetched reflections
+  const reflections = isPublicView ? getPublicReflections() : getGroupedReflections();
+
   const getCategoryIcon = (category: string) => {
     switch (category) {
       case 'challenge':
@@ -365,7 +383,7 @@ Export completed: ${new Date().toLocaleString()}
           
           return (
             <Card 
-              key={item.id}
+              key={item.portfolio_id || item.id}
               className={`cursor-pointer transition-all hover:shadow-lg ${
                 item.is_featured ? 'ring-2 ring-yellow-400' : ''
               }`}
@@ -542,28 +560,28 @@ Export completed: ${new Date().toLocaleString()}
           <div className="text-center mb-8">
             <h3 className="text-2xl font-bold mb-4">Mini Lesson Reflections</h3>
             <p className="text-muted-foreground">
-              Review your thoughtful responses from completed mini lessons
+              Review {isPublicView ? 'thoughtful responses' : 'your thoughtful responses'} from completed mini lessons
             </p>
           </div>
           
-          {reflectionsLoading ? (
+          {(isPublicView ? publicLoading : reflectionsLoading) ? (
             <div className="text-center p-8">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-              <p>Loading your reflections...</p>
+              <p>Loading reflections...</p>
             </div>
           ) : (
             <>
-              {Object.entries(getGroupedReflections()).length === 0 ? (
+              {Object.entries(reflections).length === 0 ? (
                 <div className="text-center py-12">
                   <BookOpen className="h-12 w-12 mx-auto mb-4 opacity-50" />
                   <h3 className="text-lg font-semibold mb-2">No Reflections Yet</h3>
                   <p className="text-muted-foreground">
-                    Complete mini lessons to see your reflection responses here!
+                    {isPublicView ? 'No lesson reflections available yet!' : 'Complete mini lessons to see your reflection responses here!'}
                   </p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-6">
-                  {Object.entries(getGroupedReflections()).map(([lessonId, responses]) => (
+                  {Object.entries(reflections).map(([lessonId, responses]) => (
                     <Card key={lessonId}>
                       <CardHeader>
                         <CardTitle className="flex items-center gap-2">
@@ -585,7 +603,7 @@ Export completed: ${new Date().toLocaleString()}
                                  </Badge>
                                </div>
                                <div className="bg-muted/50 rounded-lg p-4">
-                                 <h5 className="text-sm font-semibold mb-2">Your Response:</h5>
+                                 <h5 className="text-sm font-semibold mb-2">{isPublicView ? 'Response:' : 'Your Response:'}</h5>
                                  <p className="text-sm whitespace-pre-wrap leading-relaxed">{response}</p>
                                </div>
                              </div>
