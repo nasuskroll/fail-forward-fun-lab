@@ -28,7 +28,7 @@ export interface PublicPortfolioItem {
 
 export const usePublicProfile = (username?: string) => {
   const [profile, setProfile] = useState<PublicProfile | null>(null);
-  const [portfolioItems, setPortfolioItems] = useState<PublicPortfolioItem[]>([]);
+  const [portfolioItems, setPortfolioItems] = useState<PublicPortfolioItem[] | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -73,7 +73,7 @@ export const usePublicProfile = (username?: string) => {
         console.error('Error fetching public profile:', err);
         setError(err.message || 'Profile not found');
         setProfile(null);
-        setPortfolioItems([]);
+        setPortfolioItems(undefined);
       } finally {
         setLoading(false);
       }
