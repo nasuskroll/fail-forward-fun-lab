@@ -41,7 +41,7 @@ export const PublicPortfolio = () => {
     );
   }
 
-  if (error || !profile) {
+  if (!profile) {
     return (
       <div className="min-h-screen bg-background">
         <header className="border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-50">

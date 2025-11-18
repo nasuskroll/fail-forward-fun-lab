@@ -52,122 +52,129 @@ export const usePublicProfile = (username?: string) => {
         if (profileError) throw profileError;
         
         setProfile(profileData);
-        
-        // Create a timeout promise
-        const timeoutPromise = new Promise((_, reject) => {
-          setTimeout(() => reject(new Error('Portfolio fetch timeout')), 30000); // 30 second timeout
-        });
-        
-        // Fetch portfolio with reflections using the new function with explicit limit and timeout
-        const portfolioPromise = supabase
-          .rpc('get_public_portfolio_by_username', { username_param: username.toLowerCase() })
-          .limit(100);
-        
-        try {
-          const { data: portfolioData, error: portfolioError } = await Promise.race([
-            portfolioPromise,
-            timeoutPromise
-          ]) as any;
-
-          if (portfolioError) {
-            console.error('Error fetching portfolio:', portfolioError);
-            throw portfolioError;
-          } else if (portfolioData) {
-            console.log('Successfully fetched portfolio items:', portfolioData.length);
-            // Cast reflections from Json to Record<string, string>
-            const typedPortfolioData = portfolioData.map((item: any) => ({
-              ...item,
-              reflections: item.reflections as Record<string, string> | null
-            }));
-            setPortfolioItems(typedPortfolioData);
-          } else {
-            // If no data returned, set empty array
-            setPortfolioItems([]);
-          }
-        } catch (rpcError: any) {
-          console.error('RPC call failed, attempting fallback query:', rpcError);
-          
-          // Fallback: Fetch data directly from tables
-          const [challengesResult, lessonsResult] = await Promise.all([
-            supabase
-              .from('challenge_completions')
-              .select('*')
-              .eq('user_id', profileData.id)
-              .order('completed_at', { ascending: false }),
-            supabase
-              .from('lesson_completions')
-              .select('id, user_id, lesson_id, completed_at')
-              .eq('user_id', profileData.id)
-              .order('completed_at', { ascending: false })
-          ]);
-
-          if (challengesResult.error) throw challengesResult.error;
-          if (lessonsResult.error) throw lessonsResult.error;
-
-          // Fetch reflections for lessons
-          const lessonIds = lessonsResult.data?.map(l => l.lesson_id) || [];
-          let reflectionsData: any = {};
-          
-          if (lessonIds.length > 0) {
-            const { data: reflections } = await supabase
-              .from('lesson_reflections')
-              .select('lesson_id, question_id, response')
-              .eq('user_id', profileData.id)
-              .in('lesson_id', lessonIds);
-            
-            // Group reflections by lesson_id
-            reflections?.forEach(r => {
-              if (!reflectionsData[r.lesson_id]) {
-                reflectionsData[r.lesson_id] = {};
-              }
-              reflectionsData[r.lesson_id][r.question_id] = r.response;
-            });
-          }
-
-          // Combine and format data
-          const fallbackData = [
-            ...(challengesResult.data || []).map(cc => ({
-              portfolio_id: cc.id,
-              user_id: cc.user_id,
-              title: cc.challenge_category || `Challenge ${cc.challenge_id}`,
-              description: cc.submission_text,
-              image_url: cc.submission_images?.[0] || null,
-              category: cc.challenge_category || 'challenge',
-              evidence_type: cc.evidence_type,
-              submission_images: cc.submission_images,
-              submission_text: cc.submission_text,
-              reflection: cc.reflection,
-              created_at: cc.completed_at,
-              challenge_id: cc.challenge_id,
-              lesson_id: null,
-              is_featured: false,
-              reflections: null
-            })),
-            ...(lessonsResult.data || []).map(lc => ({
-              portfolio_id: lc.id,
-              user_id: lc.user_id,
-              title: `Lesson ${lc.lesson_id}`,
-              description: null,
-              image_url: null,
-              category: 'lesson',
-              evidence_type: null,
-              submission_images: null,
-              submission_text: null,
-              reflection: null,
-              created_at: lc.completed_at,
-              challenge_id: null,
-              lesson_id: lc.lesson_id,
-              is_featured: false,
-              reflections: reflectionsData[lc.lesson_id] || null
-            }))
-          ];
-
-          console.log('Fallback query successful, fetched items:', fallbackData.length);
-          setPortfolioItems(fallbackData);
-        }
-        
         setError(null);
+        
+        // Try to fetch portfolio items (but don't fail the whole page if this errors)
+        try {
+          // Create a timeout promise
+          const timeoutPromise = new Promise((_, reject) => {
+            setTimeout(() => reject(new Error('Portfolio fetch timeout')), 10000); // 10 second timeout
+          });
+          
+          // Fetch portfolio with reflections using the new function with explicit limit and timeout
+          const portfolioPromise = supabase
+            .rpc('get_public_portfolio_by_username', { username_param: username.toLowerCase() })
+            .limit(100);
+          
+          try {
+            const { data: portfolioData, error: portfolioError } = await Promise.race([
+              portfolioPromise,
+              timeoutPromise
+            ]) as any;
+
+            if (portfolioError) {
+              console.error('Error fetching portfolio:', portfolioError);
+              throw portfolioError;
+            } else if (portfolioData) {
+              console.log('Successfully fetched portfolio items:', portfolioData.length);
+              // Cast reflections from Json to Record<string, string>
+              const typedPortfolioData = portfolioData.map((item: any) => ({
+                ...item,
+                reflections: item.reflections as Record<string, string> | null
+              }));
+              setPortfolioItems(typedPortfolioData);
+            } else {
+              // If no data returned, set empty array
+              setPortfolioItems([]);
+            }
+          } catch (rpcError: any) {
+            console.error('RPC call failed, attempting fallback query:', rpcError);
+            
+            // Fallback: Fetch data directly from tables
+            const [challengesResult, lessonsResult] = await Promise.all([
+              supabase
+                .from('challenge_completions')
+                .select('*')
+                .eq('user_id', profileData.id)
+                .order('completed_at', { ascending: false }),
+              supabase
+                .from('lesson_completions')
+                .select('id, user_id, lesson_id, completed_at')
+                .eq('user_id', profileData.id)
+                .order('completed_at', { ascending: false })
+            ]);
+
+            if (challengesResult.error) throw challengesResult.error;
+            if (lessonsResult.error) throw lessonsResult.error;
+
+            // Fetch reflections for lessons
+            const lessonIds = lessonsResult.data?.map(l => l.lesson_id) || [];
+            let reflectionsData: any = {};
+            
+            if (lessonIds.length > 0) {
+              const { data: reflections } = await supabase
+                .from('lesson_reflections')
+                .select('lesson_id, question_id, response')
+                .eq('user_id', profileData.id)
+                .in('lesson_id', lessonIds);
+              
+              // Group reflections by lesson_id
+              reflections?.forEach(r => {
+                if (!reflectionsData[r.lesson_id]) {
+                  reflectionsData[r.lesson_id] = {};
+                }
+                reflectionsData[r.lesson_id][r.question_id] = r.response;
+              });
+            }
+
+            // Combine and format data
+            const fallbackData = [
+              ...(challengesResult.data || []).map(cc => ({
+                portfolio_id: cc.id,
+                user_id: cc.user_id,
+                title: cc.challenge_category || `Challenge ${cc.challenge_id}`,
+                description: cc.submission_text,
+                image_url: cc.submission_images?.[0] || null,
+                category: cc.challenge_category || 'challenge',
+                evidence_type: cc.evidence_type,
+                submission_images: cc.submission_images,
+                submission_text: cc.submission_text,
+                reflection: cc.reflection,
+                created_at: cc.completed_at,
+                challenge_id: cc.challenge_id,
+                lesson_id: null,
+                is_featured: false,
+                reflections: null
+              })),
+              ...(lessonsResult.data || []).map(lc => ({
+                portfolio_id: lc.id,
+                user_id: lc.user_id,
+                title: `Lesson ${lc.lesson_id}`,
+                description: null,
+                image_url: null,
+                category: 'lesson',
+                evidence_type: null,
+                submission_images: null,
+                submission_text: null,
+                reflection: null,
+                created_at: lc.completed_at,
+                challenge_id: null,
+                lesson_id: lc.lesson_id,
+                is_featured: false,
+                reflections: reflectionsData[lc.lesson_id] || null
+              }))
+            ];
+
+            console.log('Fallback query successful, fetched items:', fallbackData.length);
+            setPortfolioItems(fallbackData);
+          }
+        } catch (portfolioError: any) {
+          // Log portfolio fetch errors but don't fail the whole page
+          console.error('Failed to fetch portfolio items:', portfolioError);
+          setPortfolioItems([]); // Set empty array so page still renders
+        }
       } catch (err: any) {
+        // This only catches profile fetch errors
         console.error('Error fetching public profile:', err);
         setError(err.message || 'Profile not found');
         setProfile(null);
