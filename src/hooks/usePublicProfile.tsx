@@ -42,55 +42,65 @@ export const usePublicProfile = (username?: string) => {
       try {
         setLoading(true);
         
-        // Fetch profile
+        // Step 1: Fetch profile (if this fails, the whole function should fail)
+        console.log('Fetching profile for username:', username);
         const { data: profileData, error: profileError } = await supabase
           .from('profiles')
           .select('id, username, full_name, email')
           .eq('username', username.toLowerCase())
           .single();
 
-        if (profileError) throw profileError;
+        if (profileError) {
+          console.error('Profile fetch failed:', profileError);
+          throw profileError;
+        }
         
+        console.log('✓ Profile fetched successfully:', profileData.username);
         setProfile(profileData);
         setError(null);
         
-        // Try to fetch portfolio items (but don't fail the whole page if this errors)
+        // Step 2: Try to fetch portfolio items (don't fail if this errors)
+        console.log('Fetching portfolio items for user:', profileData.id);
+        
         try {
-          // Create a timeout promise
-          const timeoutPromise = new Promise((_, reject) => {
-            setTimeout(() => reject(new Error('Portfolio fetch timeout')), 10000); // 10 second timeout
-          });
+          // Use AbortController for proper timeout handling
+          const abortController = new AbortController();
+          const timeoutId = setTimeout(() => {
+            console.log('RPC timeout reached, aborting...');
+            abortController.abort();
+          }, 10000); // 10 second timeout
           
-          // Fetch portfolio with reflections using the new function with explicit limit and timeout
-          const portfolioPromise = supabase
-            .rpc('get_public_portfolio_by_username', { username_param: username.toLowerCase() })
+          const { data: portfolioData, error: portfolioError } = await supabase
+            .rpc('get_public_portfolio_by_username', { 
+              username_param: username.toLowerCase() 
+            })
+            .abortSignal(abortController.signal)
             .limit(100);
           
-          try {
-            const { data: portfolioData, error: portfolioError } = await Promise.race([
-              portfolioPromise,
-              timeoutPromise
-            ]) as any;
+          clearTimeout(timeoutId);
 
-            if (portfolioError) {
-              console.error('Error fetching portfolio:', portfolioError);
-              throw portfolioError;
-            } else if (portfolioData) {
-              console.log('Successfully fetched portfolio items:', portfolioData.length);
-              // Cast reflections from Json to Record<string, string>
-              const typedPortfolioData = portfolioData.map((item: any) => ({
-                ...item,
-                reflections: item.reflections as Record<string, string> | null
-              }));
-              setPortfolioItems(typedPortfolioData);
-            } else {
-              // If no data returned, set empty array
-              setPortfolioItems([]);
-            }
-          } catch (rpcError: any) {
-            console.error('RPC call failed, attempting fallback query:', rpcError);
-            
-            // Fallback: Fetch data directly from tables
+          if (portfolioError) {
+            console.error('RPC error:', portfolioError);
+            throw portfolioError;
+          }
+          
+          if (portfolioData && portfolioData.length > 0) {
+            console.log('✓ RPC successful, fetched', portfolioData.length, 'items');
+            // Cast reflections from Json to Record<string, string>
+            const typedPortfolioData = portfolioData.map((item: any) => ({
+              ...item,
+              reflections: item.reflections as Record<string, string> | null
+            }));
+            setPortfolioItems(typedPortfolioData);
+          } else {
+            console.log('RPC returned no data, setting empty array');
+            setPortfolioItems([]);
+          }
+        } catch (rpcError: any) {
+          // RPC failed or timed out, try fallback
+          console.log('RPC failed, attempting fallback query...');
+          
+          try {
             const [challengesResult, lessonsResult] = await Promise.all([
               supabase
                 .from('challenge_completions')
@@ -104,8 +114,14 @@ export const usePublicProfile = (username?: string) => {
                 .order('completed_at', { ascending: false })
             ]);
 
-            if (challengesResult.error) throw challengesResult.error;
-            if (lessonsResult.error) throw lessonsResult.error;
+            if (challengesResult.error) {
+              console.error('Challenges query error:', challengesResult.error);
+              throw challengesResult.error;
+            }
+            if (lessonsResult.error) {
+              console.error('Lessons query error:', lessonsResult.error);
+              throw lessonsResult.error;
+            }
 
             // Fetch reflections for lessons
             const lessonIds = lessonsResult.data?.map(l => l.lesson_id) || [];
@@ -165,21 +181,22 @@ export const usePublicProfile = (username?: string) => {
               }))
             ];
 
-            console.log('Fallback query successful, fetched items:', fallbackData.length);
+            console.log('✓ Fallback query successful, fetched', fallbackData.length, 'items');
             setPortfolioItems(fallbackData);
+          } catch (fallbackError: any) {
+            // Even fallback failed, but we still show the profile
+            console.error('Fallback query also failed:', fallbackError);
+            setPortfolioItems([]);
           }
-        } catch (portfolioError: any) {
-          // Log portfolio fetch errors but don't fail the whole page
-          console.error('Failed to fetch portfolio items:', portfolioError);
-          setPortfolioItems([]); // Set empty array so page still renders
         }
       } catch (err: any) {
         // This only catches profile fetch errors
-        console.error('Error fetching public profile:', err);
+        console.error('✗ Profile fetch error:', err);
         setError(err.message || 'Profile not found');
         setProfile(null);
         setPortfolioItems(undefined);
       } finally {
+        console.log('Setting loading to false');
         setLoading(false);
       }
     };
