@@ -31,6 +31,7 @@ export const usePublicProfile = (username?: string) => {
   const [portfolioItems, setPortfolioItems] = useState<PublicPortfolioItem[] | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [portfolioError, setPortfolioError] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -92,13 +93,16 @@ export const usePublicProfile = (username?: string) => {
               reflections: item.reflections as Record<string, string> | null
             }));
             setPortfolioItems(typedPortfolioData);
+            setPortfolioError(null);
           } else {
             console.log('RPC returned no data, setting empty array');
             setPortfolioItems([]);
+            setPortfolioError(null);
           }
         } catch (rpcError: any) {
           // RPC failed or timed out, try fallback
           console.log('RPC failed, attempting fallback query...');
+          setPortfolioError('Initial portfolio load failed, trying alternative method...');
           
           try {
             const [challengesResult, lessonsResult] = await Promise.all([
@@ -183,9 +187,11 @@ export const usePublicProfile = (username?: string) => {
 
             console.log('✓ Fallback query successful, fetched', fallbackData.length, 'items');
             setPortfolioItems(fallbackData);
+            setPortfolioError(null);
           } catch (fallbackError: any) {
-            // Even fallback failed, but we still show the profile
+            // Even fallback failed
             console.error('Fallback query also failed:', fallbackError);
+            setPortfolioError('Could not load portfolio items. This may be a permissions issue.');
             setPortfolioItems([]);
           }
         }
@@ -204,5 +210,5 @@ export const usePublicProfile = (username?: string) => {
     fetchProfile();
   }, [username]);
 
-  return { profile, portfolioItems, loading, error };
+  return { profile, portfolioItems, loading, error, portfolioError };
 };

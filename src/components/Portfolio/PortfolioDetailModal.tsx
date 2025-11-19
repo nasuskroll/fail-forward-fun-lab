@@ -190,17 +190,28 @@ export const PortfolioDetailModal = ({ isOpen, onClose, portfolio, showEvidenceB
                       <div className="text-sm font-medium mb-3">Files ({evidenceFiles.length}):</div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         {evidenceFiles.map((fileUrl, index) => {
-                          const isVideo = portfolio.evidence_type === 'video' || 
-                                         fileUrl.includes('.mp4') || 
-                                         fileUrl.includes('.mov') || 
-                                         fileUrl.includes('.avi') || 
-                                         fileUrl.includes('.webm') ||
-                                         fileUrl.startsWith('data:video/');
+                          // Normalize URL and evidence type for case-insensitive comparison
+                          const url = fileUrl || '';
+                          const lower = url.toLowerCase();
+                          const evidenceType = portfolio.evidence_type?.toLowerCase?.() || '';
+                          
+                          const isVideo = evidenceType === 'video' || 
+                                         lower.includes('.mp4') || 
+                                         lower.includes('.mov') || 
+                                         lower.includes('.avi') || 
+                                         lower.includes('.webm') ||
+                                         lower.startsWith('data:video/');
                                          
-                          const isDocument = fileUrl.includes('.pdf') || 
-                                            fileUrl.includes('.doc') || 
-                                            fileUrl.includes('.docx') ||
-                                            fileUrl.startsWith('data:application/');
+                          const isDocument = lower.includes('.pdf') || 
+                                            lower.includes('.doc') || 
+                                            lower.includes('.docx') ||
+                                            lower.startsWith('data:application/');
+                          
+                          const isImage = lower.startsWith('data:image/') || 
+                                        lower.includes('.jpg') ||
+                                        lower.includes('.jpeg') ||
+                                        lower.includes('.png') ||
+                                        lower.includes('.gif');
                           
                           if (isVideo) {
                             return (
@@ -229,16 +240,23 @@ export const PortfolioDetailModal = ({ isOpen, onClose, portfolio, showEvidenceB
                                 <span className="text-xs text-muted-foreground">Click to download</span>
                               </div>
                             );
+                          } else if (isImage) {
+                            return (
+                              <img 
+                                key={index}
+                                src={fileUrl} 
+                                alt={`Evidence ${index + 1}`}
+                                className="w-full h-48 object-cover rounded border cursor-pointer hover:opacity-90 transition-opacity"
+                                onClick={() => window.open(fileUrl, '_blank')}
+                              />
+                            );
+                          } else {
+                            return (
+                              <div key={index} className="w-full h-32 rounded border bg-muted/50 flex items-center justify-center">
+                                <Badge variant="outline" className="text-xs">Unsupported file type</Badge>
+                              </div>
+                            );
                           }
-                          return (
-                            <img 
-                              key={index}
-                              src={fileUrl} 
-                              alt={`Evidence ${index + 1}`}
-                              className="w-full h-48 object-cover rounded border cursor-pointer hover:opacity-90 transition-opacity"
-                              onClick={() => window.open(fileUrl, '_blank')}
-                            />
-                          );
                         })}
                       </div>
                     </div>

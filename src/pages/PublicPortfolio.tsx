@@ -8,7 +8,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 export const PublicPortfolio = () => {
   const { username } = useParams<{ username: string }>();
   const navigate = useNavigate();
-  const { profile, portfolioItems, loading, error } = usePublicProfile(username);
+  const { profile, portfolioItems, loading, error, portfolioError } = usePublicProfile(username);
 
   if (loading) {
     return (
@@ -106,6 +106,15 @@ export const PublicPortfolio = () => {
       </header>
       
       <div className="container mx-auto px-4 py-8">
+        {portfolioError && (
+          <Alert variant="destructive" className="mb-6">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>
+              We couldn't load this portfolio right now. Please try again later. ({portfolioError})
+            </AlertDescription>
+          </Alert>
+        )}
+        
         <div className="text-center mb-8">
           <h2 className="text-3xl font-bold mb-2">{profile.full_name}'s Portfolio</h2>
           <p className="text-muted-foreground">@{profile.username}</p>
