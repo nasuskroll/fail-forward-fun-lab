@@ -434,25 +434,29 @@ Export completed: ${new Date().toLocaleString()}
                       {item.submission_images.map((fileUrl, index) => {
                         console.log('Portfolio file:', fileUrl, 'Type:', item.evidence_type);
                         
+                        // Normalize URL and evidence type for case-insensitive comparison
+                        const url = fileUrl || '';
+                        const lower = url.toLowerCase();
+                        const evidenceType = item.evidence_type?.toLowerCase?.() || '';
+                        
                         // Detect file type more accurately - check extensions and data types
-                        const isVideo = item.evidence_type === 'video' || 
-                                       fileUrl.includes('.mp4') || 
-                                       fileUrl.includes('.mov') || 
-                                       fileUrl.includes('.avi') || 
-                                       fileUrl.includes('.webm') ||
-                                       fileUrl.startsWith('data:video/');
+                        const isVideo = evidenceType === 'video' || 
+                                       lower.includes('.mp4') || 
+                                       lower.includes('.mov') || 
+                                       lower.includes('.avi') || 
+                                       lower.includes('.webm') ||
+                                       lower.startsWith('data:video/');
                                        
-                        const isDocument = fileUrl.includes('.pdf') || 
-                                         fileUrl.includes('.doc') || 
-                                         fileUrl.includes('.docx') ||
-                                         fileUrl.startsWith('data:application/');
+                        const isDocument = lower.includes('.pdf') || 
+                                         lower.includes('.doc') || 
+                                         lower.includes('.docx') ||
+                                         lower.startsWith('data:application/');
                                          
-                        const isImage = fileUrl.startsWith('data:image/') || 
-                                      fileUrl.includes('.jpg') ||
-                                      fileUrl.includes('.jpeg') ||
-                                      fileUrl.includes('.png') ||
-                                      fileUrl.includes('.gif') ||
-                                      (!isVideo && !isDocument);
+                        const isImage = lower.startsWith('data:image/') || 
+                                      lower.includes('.jpg') ||
+                                      lower.includes('.jpeg') ||
+                                      lower.includes('.png') ||
+                                      lower.includes('.gif');
                         
                         if (isVideo) {
                           return (
@@ -491,12 +495,12 @@ Export completed: ${new Date().toLocaleString()}
                                <span className="text-[10px] text-blue-700 font-medium mt-1">DOC</span>
                             </div>
                           );
-                        }
-                        return (
-                          <div key={index} className="relative">
-                            <img 
-                              src={fileUrl} 
-                              alt={`Evidence ${index + 1}`}
+                        } else if (isImage) {
+                          return (
+                            <div key={index} className="relative">
+                              <img 
+                                src={fileUrl} 
+                                alt={`Evidence ${index + 1}`}
                               className="w-full h-16 object-cover rounded border"
                               onError={(e) => {
                                 console.log('Image failed to load:', fileUrl);
@@ -505,6 +509,13 @@ Export completed: ${new Date().toLocaleString()}
                             />
                           </div>
                         );
+                        } else {
+                          return (
+                            <div key={index} className="w-full h-16 rounded border bg-muted/50 flex items-center justify-center">
+                              <Badge variant="outline" className="text-xs">Unsupported file type</Badge>
+                            </div>
+                          );
+                        }
                       })}
                     </div>
                     {item.submission_images.length > 4 && (
