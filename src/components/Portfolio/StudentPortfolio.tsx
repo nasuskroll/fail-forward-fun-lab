@@ -8,6 +8,7 @@ import { usePortfolio } from "@/hooks/usePortfolio";
 import { useLessonReflections } from "@/hooks/useLessonReflections";
 import { ChallengePeerGallery } from "@/components/Challenges/ChallengePeerGallery";
 import { PortfolioDetailModal } from "./PortfolioDetailModal";
+import { PortfolioShareModal } from "./PortfolioShareModal";
 import { supabase } from "@/integrations/supabase/client";
 import { usePortfolioSharing } from "@/hooks/usePortfolioSharing";
 import { Folder, Star, Calendar, Trophy, BookOpen, Target, Users, Share, Link, Download, ExternalLink } from "lucide-react";
@@ -90,6 +91,7 @@ export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken, isPublicV
   const [peerGalleryOpen, setPeerGalleryOpen] = useState(false);
   const [selectedChallenge, setSelectedChallenge] = useState<any>(null);
   const [showEvidenceByDefault, setShowEvidenceByDefault] = useState(false);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
   const { toast } = useToast();
   const { user } = useAuth();
 
@@ -215,14 +217,24 @@ export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken, isPublicV
               </p>
             </div>
             {!isSharedView && (
-              <Button 
-                variant="outline" 
-                onClick={syncPortfolioFromChallenges}
-                className="text-sm"
-              >
-                <Folder className="h-4 w-4 mr-2" />
-                Sync Missing Items
-              </Button>
+              <div className="flex gap-2">
+                <Button 
+                  variant="outline" 
+                  onClick={() => setShareModalOpen(true)}
+                  className="text-sm"
+                >
+                  <Share className="h-4 w-4 mr-2" />
+                  Share
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={syncPortfolioFromChallenges}
+                  className="text-sm"
+                >
+                  <Folder className="h-4 w-4 mr-2" />
+                  Sync Missing Items
+                </Button>
+              </div>
             )}
           </div>
           {isPortfolioComplete && !isSharedView && (
@@ -231,7 +243,7 @@ export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken, isPublicV
                 <div>
                   <h3 className="text-lg font-bold text-green-800 mb-2">🎉 Portfolio Complete!</h3>
                   <p className="text-green-700">
-                    You've completed all 20 challenges! Your portfolio is ready to share with colleges and employers.
+                    You've completed all 20 challenges! Your portfolio is ready to share.
                   </p>
                 </div>
                 <div className="flex gap-2">
@@ -286,10 +298,11 @@ export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken, isPublicV
                       await createPortfolioShare(portfolioId);
                     }}
                   >
-                    <Link className="h-4 w-4 mr-2" />
-                    Copy Link
+                    <Download className="h-4 w-4 mr-2" />
+                    Export
                   </Button>
                   <Button
+                    variant="outline"
                     onClick={async () => {
                       // Create a comprehensive portfolio export
                       const userName = user?.user_metadata?.full_name || user?.email || "Student";
@@ -370,8 +383,8 @@ Export completed: ${new Date().toLocaleString()}
                       URL.revokeObjectURL(url);
                     }}
                   >
-                    <Download className="h-4 w-4 mr-2" />
-                    Export
+                    <ExternalLink className="h-4 w-4 mr-2" />
+                    View Full Export
                   </Button>
                 </div>
               </div>
@@ -710,6 +723,12 @@ Export completed: ${new Date().toLocaleString()}
           onOpenChange={setPeerGalleryOpen}
         />
       )}
+
+      {/* Portfolio Share Modal */}
+      <PortfolioShareModal
+        open={shareModalOpen}
+        onOpenChange={setShareModalOpen}
+      />
     </>
   );
 };

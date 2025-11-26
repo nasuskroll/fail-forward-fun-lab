@@ -49,6 +49,8 @@ interface SharedPortfolio {
   share_token: string;
   view_count: number;
   created_at: string;
+  teacher_collection?: string;
+  notes?: string;
   portfolio?: {
     title: string;
     description?: string;
@@ -69,6 +71,7 @@ export const SimplifiedTeacherDashboard = () => {
   const [selectedSubmission, setSelectedSubmission] = useState<StudentSubmission | null>(null);
   const [loading, setLoading] = useState(true);
   const [feedbackModal, setFeedbackModal] = useState(false);
+  const [showAllShares, setShowAllShares] = useState(false);
   const [feedbackForm, setFeedbackForm] = useState({
     grade: '',
     comments: '',
@@ -279,6 +282,23 @@ export const SimplifiedTeacherDashboard = () => {
     }
   ];
 
+  // Filter shared portfolios based on teacher email
+  const getFilteredPortfolios = () => {
+    if (showAllShares) {
+      return sharedPortfolios;
+    }
+    
+    // Get current teacher email
+    const teacherEmail = supabase.auth.getUser().then(({ data }) => data.user?.email);
+    
+    return sharedPortfolios.filter(share => 
+      !share.teacher_collection || 
+      share.teacher_collection.toLowerCase().includes(teacherEmail.toString().toLowerCase())
+    );
+  };
+
+  const filteredPortfolios = getFilteredPortfolios();
+
   return (
     <>
       <div className="space-y-6">
@@ -311,11 +331,20 @@ export const SimplifiedTeacherDashboard = () => {
           <TabsContent value="inbox" className="space-y-4">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-semibold">Shared Portfolio Inbox</h2>
-              <Badge variant="secondary">{sharedPortfolios.length} portfolios</Badge>
+              <div className="flex items-center gap-2">
+                <Badge variant="secondary">{filteredPortfolios.length} portfolios</Badge>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowAllShares(!showAllShares)}
+                >
+                  {showAllShares ? 'My Inbox' : 'View All'}
+                </Button>
+              </div>
             </div>
             
             <div className="grid gap-4">
-              {sharedPortfolios.map((share) => (
+              {filteredPortfolios.map((share) => (
                 <Card key={share.id} className="hover:shadow-md transition-shadow">
                   <CardContent className="p-4">
                     <div className="flex items-start gap-4">
@@ -334,6 +363,18 @@ export const SimplifiedTeacherDashboard = () => {
                         <p className="text-sm text-muted-foreground mb-2">
                           From: {share.profiles?.full_name || share.profiles?.email || 'Unknown Student'}
                         </p>
+                        
+                        {share.teacher_collection && (
+                          <p className="text-xs text-primary mb-2">
+                            Shared with: {share.teacher_collection}
+                          </p>
+                        )}
+                        
+                        {share.notes && (
+                          <p className="text-sm italic mb-2 p-2 bg-muted rounded">
+                            "{share.notes}"
+                          </p>
+                        )}
                         
                         {share.portfolio?.description && (
                           <p className="text-sm line-clamp-2 mb-2">{share.portfolio.description}</p>
@@ -374,13 +415,17 @@ export const SimplifiedTeacherDashboard = () => {
                 </Card>
               ))}
               
-              {sharedPortfolios.length === 0 && (
+              {filteredPortfolios.length === 0 && (
                 <Card>
                   <CardContent className="p-8 text-center">
                     <Inbox className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-                    <h3 className="text-lg font-medium mb-2">No Shared Portfolios Yet</h3>
+                    <h3 className="text-lg font-medium mb-2">
+                      {showAllShares ? 'No Shared Portfolios Yet' : 'No Portfolios Shared With You'}
+                    </h3>
                     <p className="text-muted-foreground">
-                      Students haven't shared any portfolios with you yet. When they do, they'll appear here.
+                      {showAllShares 
+                        ? "Students haven't shared any portfolios yet. When they do, they'll appear here."
+                        : "No students have shared portfolios with your email yet. Toggle 'View All' to see all shares."}
                     </p>
                   </CardContent>
                 </Card>

@@ -3,20 +3,27 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
-import { Link2, Check, AlertCircle, Loader2 } from 'lucide-react';
+import { usePortfolioSharing } from '@/hooks/usePortfolioSharing';
+import { Link2, Check, AlertCircle, Loader2, Share2 } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Separator } from '@/components/ui/separator';
 
 export const UsernameSettings = () => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { createPortfolioShare } = usePortfolioSharing();
   const [username, setUsername] = useState('');
   const [currentUsername, setCurrentUsername] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(false);
   const [available, setAvailable] = useState<boolean | null>(null);
+  const [teacherEmail, setTeacherEmail] = useState('');
+  const [notes, setNotes] = useState('');
+  const [sharingWithTeacher, setSharingWithTeacher] = useState(false);
 
   useEffect(() => {
     const fetchCurrentUsername = async () => {
@@ -108,6 +115,47 @@ export const UsernameSettings = () => {
     ? `${window.location.origin}/portfolio/${username}`
     : 'Set a username to get your portfolio URL';
 
+  const handleShareWithTeacher = async () => {
+    if (!teacherEmail.trim() || !user) return;
+
+    setSharingWithTeacher(true);
+    try {
+      // Get or create a portfolio entry
+      const { data: existingPortfolio } = await supabase
+        .from('portfolios')
+        .select('id')
+        .eq('user_id', user.id)
+        .limit(1)
+        .maybeSingle();
+
+      let portfolioId = existingPortfolio?.id;
+
+      if (!portfolioId) {
+        const { data: newPortfolio } = await supabase
+          .from('portfolios')
+          .insert({
+            user_id: user.id,
+            title: 'My Portfolio',
+            category: 'challenge',
+          })
+          .select('id')
+          .single();
+        
+        portfolioId = newPortfolio?.id;
+      }
+
+      if (portfolioId) {
+        await createPortfolioShare(portfolioId, teacherEmail, notes || undefined);
+        setTeacherEmail('');
+        setNotes('');
+      }
+    } catch (error) {
+      console.error('Error sharing with teacher:', error);
+    } finally {
+      setSharingWithTeacher(false);
+    }
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -154,32 +202,77 @@ export const UsernameSettings = () => {
         </div>
 
         {currentUsername && (
-          <Alert>
-            <Link2 className="h-4 w-4" />
-            <AlertDescription>
-              <div className="space-y-2">
-                <div className="font-medium">Your Portfolio URL:</div>
-                <div className="flex items-center gap-2">
-                  <code className="flex-1 p-2 bg-muted rounded text-sm break-all">
-                    {portfolioUrl}
-                  </code>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      navigator.clipboard.writeText(portfolioUrl);
-                      toast({
-                        title: "Copied!",
-                        description: "Portfolio URL copied to clipboard",
-                      });
-                    }}
-                  >
-                    Copy
-                  </Button>
+          <>
+            <Alert>
+              <Link2 className="h-4 w-4" />
+              <AlertDescription>
+                <div className="space-y-2">
+                  <div className="font-medium">Your Portfolio URL:</div>
+                  <div className="flex items-center gap-2">
+                    <code className="flex-1 p-2 bg-muted rounded text-sm break-all">
+                      {portfolioUrl}
+                    </code>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        navigator.clipboard.writeText(portfolioUrl);
+                        toast({
+                          title: "Copied!",
+                          description: "Portfolio URL copied to clipboard",
+                        });
+                      }}
+                    >
+                      Copy
+                    </Button>
+                  </div>
                 </div>
+              </AlertDescription>
+            </Alert>
+
+            <Separator />
+
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <Share2 className="h-4 w-4" />
+                <h3 className="text-sm font-semibold">Share with a Teacher</h3>
               </div>
-            </AlertDescription>
-          </Alert>
+              <p className="text-xs text-muted-foreground">
+                Notify a teacher that you've shared your portfolio
+              </p>
+              
+              <div className="space-y-3">
+                <div>
+                  <Label htmlFor="teacher-email">Teacher's Email</Label>
+                  <Input
+                    id="teacher-email"
+                    type="email"
+                    placeholder="teacher@school.edu"
+                    value={teacherEmail}
+                    onChange={(e) => setTeacherEmail(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="teacher-notes">Message (Optional)</Label>
+                  <Textarea
+                    id="teacher-notes"
+                    placeholder="Add a note for your teacher..."
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    rows={2}
+                  />
+                </div>
+                <Button
+                  onClick={handleShareWithTeacher}
+                  disabled={sharingWithTeacher || !teacherEmail.trim()}
+                  className="w-full"
+                  size="sm"
+                >
+                  {sharingWithTeacher ? 'Sharing...' : 'Share & Copy Link'}
+                </Button>
+              </div>
+            </div>
+          </>
         )}
 
         {available === false && username !== currentUsername && (
