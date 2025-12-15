@@ -10,8 +10,7 @@ import { ChallengePeerGallery } from "@/components/Challenges/ChallengePeerGalle
 import { PortfolioDetailModal } from "./PortfolioDetailModal";
 import { PortfolioShareModal } from "./PortfolioShareModal";
 import { supabase } from "@/integrations/supabase/client";
-import { usePortfolioSharing } from "@/hooks/usePortfolioSharing";
-import { Folder, Star, Calendar, Trophy, BookOpen, Target, Users, Share, Link, Download, ExternalLink } from "lucide-react";
+import { Folder, Star, Calendar, Trophy, BookOpen, Target, Users, Share, Download, ExternalLink } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
@@ -86,7 +85,6 @@ export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken, isPublicV
   const portfolioItems = isPublicView ? (publicPortfolioItems ?? fetchedItems) : fetchedItems;
   const loading = isPublicView ? publicLoading : portfolioLoading;
   
-  const { createPortfolioShare } = usePortfolioSharing();
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [peerGalleryOpen, setPeerGalleryOpen] = useState(false);
   const [selectedChallenge, setSelectedChallenge] = useState<any>(null);
@@ -247,59 +245,12 @@ export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken, isPublicV
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  <Button 
+                  <Button
                     variant="outline"
-                    onClick={async () => {
-                      if (!user) {
-                        toast({
-                          title: "Error",
-                          description: "You must be logged in to share your portfolio",
-                          variant: "destructive",
-                        });
-                        return;
-                      }
-                      
-                      // Find or create a portfolio entry to share
-                      const { data: existingPortfolio, error: fetchError } = await supabase
-                        .from('portfolios')
-                        .select('id')
-                        .eq('user_id', user.id)
-                        .limit(1)
-                        .maybeSingle();
-                      
-                      let portfolioId: string;
-                      
-                      if (existingPortfolio) {
-                        portfolioId = existingPortfolio.id;
-                      } else {
-                        // Create a default portfolio entry for sharing
-                        const { data: newPortfolio, error: createError } = await supabase
-                          .from('portfolios')
-                          .insert({
-                            user_id: user.id,
-                            title: 'My Portfolio',
-                            category: 'challenge',
-                          })
-                          .select('id')
-                          .single();
-                        
-                        if (createError || !newPortfolio) {
-                          toast({
-                            title: "Error",
-                            description: "Failed to create portfolio entry",
-                            variant: "destructive",
-                          });
-                          return;
-                        }
-                        
-                        portfolioId = newPortfolio.id;
-                      }
-                      
-                      await createPortfolioShare(portfolioId);
-                    }}
+                    onClick={() => setShareModalOpen(true)}
                   >
-                    <Download className="h-4 w-4 mr-2" />
-                    Export
+                    <Share className="h-4 w-4 mr-2" />
+                    Share Portfolio
                   </Button>
                   <Button
                     variant="outline"
@@ -383,8 +334,8 @@ Export completed: ${new Date().toLocaleString()}
                       URL.revokeObjectURL(url);
                     }}
                   >
-                    <ExternalLink className="h-4 w-4 mr-2" />
-                    View Full Export
+                    <Download className="h-4 w-4 mr-2" />
+                    Download Portfolio
                   </Button>
                 </div>
               </div>
