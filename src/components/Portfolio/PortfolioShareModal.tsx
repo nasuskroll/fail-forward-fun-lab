@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { usePortfolioSharing } from '@/hooks/usePortfolioSharing';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Link2, Check, User, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
-import { Separator } from '@/components/ui/separator';
+import { Link2, Check, ChevronDown, ChevronUp, ExternalLink, AlertCircle } from 'lucide-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 interface PortfolioShareModalProps {
   open: boolean;
@@ -14,13 +13,11 @@ interface PortfolioShareModalProps {
   portfolioId?: string;
 }
 
-export const PortfolioShareModal = ({ open, onOpenChange, portfolioId }: PortfolioShareModalProps) => {
+export const PortfolioShareModal = ({ open, onOpenChange }: PortfolioShareModalProps) => {
   const [username, setUsername] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [publicCopied, setPublicCopied] = useState(false);
   const [canvasOpen, setCanvasOpen] = useState(false);
   const [classroomOpen, setClassroomOpen] = useState(false);
-  const { createPortfolioShare, loading } = usePortfolioSharing();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -42,59 +39,28 @@ export const PortfolioShareModal = ({ open, onOpenChange, portfolioId }: Portfol
     if (open) {
       fetchUsername();
       setCopied(false);
-      setPublicCopied(false);
     }
   }, [open]);
 
-  const handleCopyShareLink = async () => {
-    if (!portfolioId) {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+  const portfolioUrl = username ? `${window.location.origin}/portfolio/${username}` : null;
 
-      const { data: existingPortfolio } = await supabase
-        .from('portfolios')
-        .select('id')
-        .eq('user_id', user.id)
-        .limit(1)
-        .maybeSingle();
-
-      const id = existingPortfolio?.id || (await supabase
-        .from('portfolios')
-        .insert({
-          user_id: user.id,
-          title: 'My Portfolio',
-          category: 'challenge',
-        })
-        .select('id')
-        .single()).data?.id;
-
-      if (!id) return;
-      await createPortfolioShare(id);
-    } else {
-      await createPortfolioShare(portfolioId);
-    }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 3000);
-  };
-
-  const copyPublicUrl = () => {
-    if (!username) {
+  const handleCopyLink = () => {
+    if (!portfolioUrl) {
       toast({
-        title: "No Username Set",
-        description: "Please set a username in your profile to create a public URL.",
+        title: "Username Required",
+        description: "Please set a username in your portfolio settings first.",
         variant: "destructive",
       });
       return;
     }
 
-    const url = `${window.location.origin}/portfolio/${username}`;
-    navigator.clipboard.writeText(url);
-    setPublicCopied(true);
+    navigator.clipboard.writeText(portfolioUrl);
+    setCopied(true);
     toast({
-      title: "Public URL Copied!",
-      description: "Your permanent portfolio URL has been copied.",
+      title: "Link Copied!",
+      description: "Paste this link into your Canvas assignment or share it with your teacher.",
     });
-    setTimeout(() => setPublicCopied(false), 3000);
+    setTimeout(() => setCopied(false), 3000);
   };
 
   return (
@@ -111,11 +77,26 @@ export const PortfolioShareModal = ({ open, onOpenChange, portfolioId }: Portfol
         </DialogHeader>
 
         <div className="space-y-5 py-2">
+          {/* No username warning */}
+          {!username && (
+            <Alert>
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>
+                Set a username in your portfolio settings to enable sharing.
+              </AlertDescription>
+            </Alert>
+          )}
+
           {/* Primary Action - Copy Link */}
           <div className="space-y-3">
+            {portfolioUrl && (
+              <div className="px-3 py-2 bg-muted/30 rounded-md text-sm break-all text-center">
+                {portfolioUrl}
+              </div>
+            )}
             <Button
-              onClick={handleCopyShareLink}
-              disabled={loading}
+              onClick={handleCopyLink}
+              disabled={!username}
               className="w-full h-12 text-base"
               size="lg"
             >
@@ -176,26 +157,6 @@ export const PortfolioShareModal = ({ open, onOpenChange, portfolioId }: Portfol
                 </ol>
               </CollapsibleContent>
             </Collapsible>
-          </div>
-
-          <Separator />
-
-          {/* Public URL Section */}
-          <div className="space-y-2">
-            <p className="text-xs text-muted-foreground">Or share your permanent public URL:</p>
-            <div className="flex gap-2">
-              <div className="flex-1 px-3 py-2 bg-muted/30 rounded-md text-sm truncate">
-                {username ? `${window.location.host}/portfolio/${username}` : 'Set a username to enable'}
-              </div>
-              <Button
-                onClick={copyPublicUrl}
-                disabled={!username}
-                variant="outline"
-                size="sm"
-              >
-                {publicCopied ? <Check className="h-4 w-4" /> : <User className="h-4 w-4" />}
-              </Button>
-            </div>
           </div>
         </div>
       </DialogContent>
