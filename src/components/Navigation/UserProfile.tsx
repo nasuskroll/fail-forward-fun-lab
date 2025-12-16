@@ -4,7 +4,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 import { 
   DropdownMenu, 
   DropdownMenuContent, 
@@ -15,7 +15,6 @@ import {
 import { 
   User, 
   Trophy, 
-  Target, 
   Settings, 
   LogOut, 
   Star,
@@ -208,72 +207,40 @@ export const UserProfile = ({ isAuthenticated, onSignIn, onSignOut }: UserProfil
                 </Button>
               </div>
             </CardHeader>
-            <CardContent>
-              <Tabs defaultValue="overview" className="w-full">
-                <TabsList className="grid w-full grid-cols-3">
-                  <TabsTrigger value="overview">Overview</TabsTrigger>
-                  <TabsTrigger value="challenges">Challenges</TabsTrigger>
-                  <TabsTrigger value="badges">Badges</TabsTrigger>
-                </TabsList>
-                
-                <TabsContent value="overview" className="space-y-4">
-                  <div className="text-center space-y-4">
-                    <Avatar className="h-20 w-20 mx-auto">
-                      <AvatarFallback className="text-2xl">{initials}</AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <h3 className="text-xl font-semibold">{displayName}</h3>
-                      <p className="text-muted-foreground">{displayEmail}</p>
-                      <Badge variant="secondary" className="mt-2">
-                        Level {level}
-                      </Badge>
-                    </div>
-                  </div>
+            <CardContent className="space-y-6">
+              <div className="text-center space-y-4">
+                <Avatar className="h-20 w-20 mx-auto">
+                  <AvatarFallback className="text-2xl">{initials}</AvatarFallback>
+                </Avatar>
+                <div>
+                  <h3 className="text-xl font-semibold">{displayName}</h3>
+                  <p className="text-muted-foreground">{displayEmail}</p>
+                  <Badge variant="secondary" className="mt-2">
+                    Level {level}
+                  </Badge>
+                </div>
+              </div>
 
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4 text-center">
-                      <Card className="p-4">
-                        <Trophy className="h-8 w-8 mx-auto mb-2 text-warning" />
-                        <div className="text-2xl font-bold">{completedChallenges}</div>
-                        <div className="text-sm text-muted-foreground">Challenges</div>
-                      </Card>
-                      <Card className="p-4">
-                        <Award className="h-8 w-8 mx-auto mb-2 text-primary" />
-                        <div className="text-2xl font-bold">{badges}</div>
-                        <div className="text-sm text-muted-foreground">Badges</div>
-                      </Card>
-                    </div>
+              <div className="grid grid-cols-2 gap-4 text-center">
+                <Card className="p-4">
+                  <Trophy className="h-8 w-8 mx-auto mb-2 text-warning" />
+                  <div className="text-2xl font-bold">{completedChallenges}</div>
+                  <div className="text-sm text-muted-foreground">Challenges</div>
+                </Card>
+                <Card className="p-4">
+                  <Award className="h-8 w-8 mx-auto mb-2 text-primary" />
+                  <div className="text-2xl font-bold">{badges}</div>
+                  <div className="text-sm text-muted-foreground">Badges</div>
+                </Card>
+              </div>
 
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-sm">
-                        <span>Challenge Completion</span>
-                        <span>{completionRate.toFixed(0)}%</span>
-                      </div>
-                      <Progress value={completionRate} />
-                    </div>
-                  </div>
-                </TabsContent>
-                
-                <TabsContent value="challenges">
-                  <div className="text-center py-8">
-                    <Target className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-                    <h3 className="text-lg font-semibold mb-2">Challenge History</h3>
-                    <p className="text-muted-foreground">
-                      Your completed challenges will appear here
-                    </p>
-                  </div>
-                </TabsContent>
-                
-                <TabsContent value="badges">
-                  <div className="text-center py-8">
-                    <Award className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-                    <h3 className="text-lg font-semibold mb-2">Badge Collection</h3>
-                    <p className="text-muted-foreground">
-                      Your earned badges will appear here
-                    </p>
-                  </div>
-                </TabsContent>
-              </Tabs>
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span>Challenge Completion</span>
+                  <span>{completionRate.toFixed(0)}%</span>
+                </div>
+                <Progress value={completionRate} />
+              </div>
             </CardContent>
           </Card>
         </div>
