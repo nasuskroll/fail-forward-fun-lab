@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +23,9 @@ import {
   Award
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
+import { useOptimizedUserData } from "@/hooks/useOptimizedUserData";
+import { supabase } from "@/integrations/supabase/client";
 
 interface UserProfileProps {
   isAuthenticated: boolean;
@@ -30,25 +33,32 @@ interface UserProfileProps {
   onSignOut: () => void;
 }
 
-// Mock user data
-const mockUser = {
-  name: "Alex Johnson",
-  email: "alex@example.com",
-  avatar: "",
-  level: 5,
-  xp: 2350,
-  xpToNextLevel: 2500,
-  totalChallenges: 15,
-  completedChallenges: 12,
-  badges: 8,
-  streak: 7,
-  joinedAt: "2024-01-01"
-};
-
 export const UserProfile = ({ isAuthenticated, onSignIn, onSignOut }: UserProfileProps) => {
   const [showFullProfile, setShowFullProfile] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [profile, setProfile] = useState<{ full_name: string | null } | null>(null);
   const { toast } = useToast();
+  const { user } = useAuth();
+  const { completedChallenges: completedChallengesData, completedLessons: completedLessonsData } = useOptimizedUserData();
+
+  // Fetch profile data
+  useEffect(() => {
+    const fetchProfile = async () => {
+      if (!user?.id) return;
+      
+      const { data: profileData } = await supabase
+        .from('profiles')
+        .select('full_name')
+        .eq('id', user.id)
+        .maybeSingle();
+      
+      if (profileData) {
+        setProfile(profileData);
+      }
+    };
+
+    fetchProfile();
+  }, [user?.id]);
 
   const handleSignOut = async () => {
     setIsSigningOut(true);
@@ -80,8 +90,28 @@ export const UserProfile = ({ isAuthenticated, onSignIn, onSignOut }: UserProfil
     );
   }
 
-  const xpProgress = (mockUser.xp / mockUser.xpToNextLevel) * 100;
-  const completionRate = (mockUser.completedChallenges / mockUser.totalChallenges) * 100;
+  // Calculate real stats from user data
+  const completedChallenges = completedChallengesData?.length || 0;
+  const completedLessons = completedLessonsData?.length || 0;
+  const totalCompletions = completedChallenges + completedLessons;
+  
+  // Calculate level (1 level per 5 completions)
+  const level = Math.floor(totalCompletions / 5) + 1;
+  const xp = totalCompletions * 100;
+  const xpToNextLevel = level * 500;
+  const xpProgress = Math.min((xp / xpToNextLevel) * 100, 100);
+  
+  // Calculate badges (1 badge per 3 completions)
+  const badges = Math.floor(totalCompletions / 3);
+  
+  // Get display name and email
+  const displayName = profile?.full_name || user?.email?.split('@')[0] || 'User';
+  const displayEmail = user?.email || '';
+  const initials = displayName.charAt(0).toUpperCase();
+
+  // Calculate completion rate (assuming 20 total challenges as a baseline)
+  const totalChallenges = 20;
+  const completionRate = Math.min((completedChallenges / totalChallenges) * 100, 100);
 
   return (
     <>
@@ -89,8 +119,7 @@ export const UserProfile = ({ isAuthenticated, onSignIn, onSignOut }: UserProfil
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="relative h-10 w-10 rounded-full">
             <Avatar className="h-10 w-10">
-              <AvatarImage src={mockUser.avatar} alt={mockUser.name} />
-              <AvatarFallback>{mockUser.name[0]}</AvatarFallback>
+              <AvatarFallback>{initials}</AvatarFallback>
             </Avatar>
           </Button>
         </DropdownMenuTrigger>
@@ -98,12 +127,11 @@ export const UserProfile = ({ isAuthenticated, onSignIn, onSignOut }: UserProfil
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <Avatar className="h-12 w-12">
-                <AvatarImage src={mockUser.avatar} alt={mockUser.name} />
-                <AvatarFallback>{mockUser.name[0]}</AvatarFallback>
+                <AvatarFallback>{initials}</AvatarFallback>
               </Avatar>
               <div>
-                <h4 className="font-semibold">{mockUser.name}</h4>
-                <p className="text-sm text-muted-foreground">{mockUser.email}</p>
+                <h4 className="font-semibold">{displayName}</h4>
+                <p className="text-sm text-muted-foreground">{displayEmail}</p>
               </div>
             </div>
 
@@ -111,10 +139,10 @@ export const UserProfile = ({ isAuthenticated, onSignIn, onSignOut }: UserProfil
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Star className="h-4 w-4 text-warning" />
-                  <span className="text-sm font-medium">Level {mockUser.level}</span>
+                  <span className="text-sm font-medium">Level {level}</span>
                 </div>
                 <span className="text-sm text-muted-foreground">
-                  {mockUser.xp}/{mockUser.xpToNextLevel} XP
+                  {xp}/{xpToNextLevel} XP
                 </span>
               </div>
               <Progress value={xpProgress} className="h-2" />
@@ -122,18 +150,18 @@ export const UserProfile = ({ isAuthenticated, onSignIn, onSignOut }: UserProfil
 
             <div className="grid grid-cols-2 gap-4 text-center">
               <div>
-                <div className="text-2xl font-bold text-primary">{mockUser.completedChallenges}</div>
+                <div className="text-2xl font-bold text-primary">{completedChallenges}</div>
                 <div className="text-xs text-muted-foreground">Completed</div>
               </div>
               <div>
-                <div className="text-2xl font-bold text-warning">{mockUser.badges}</div>
+                <div className="text-2xl font-bold text-warning">{badges}</div>
                 <div className="text-xs text-muted-foreground">Badges</div>
               </div>
             </div>
 
             <div className="flex items-center gap-2 justify-center">
               <Flame className="h-4 w-4 text-orange-500" />
-              <span className="text-sm font-medium">{mockUser.streak} day streak</span>
+              <span className="text-sm font-medium">{completedLessons} lessons completed</span>
             </div>
           </div>
 
@@ -191,14 +219,13 @@ export const UserProfile = ({ isAuthenticated, onSignIn, onSignOut }: UserProfil
                 <TabsContent value="overview" className="space-y-4">
                   <div className="text-center space-y-4">
                     <Avatar className="h-20 w-20 mx-auto">
-                      <AvatarImage src={mockUser.avatar} alt={mockUser.name} />
-                      <AvatarFallback className="text-2xl">{mockUser.name[0]}</AvatarFallback>
+                      <AvatarFallback className="text-2xl">{initials}</AvatarFallback>
                     </Avatar>
                     <div>
-                      <h3 className="text-xl font-semibold">{mockUser.name}</h3>
-                      <p className="text-muted-foreground">{mockUser.email}</p>
+                      <h3 className="text-xl font-semibold">{displayName}</h3>
+                      <p className="text-muted-foreground">{displayEmail}</p>
                       <Badge variant="secondary" className="mt-2">
-                        Level {mockUser.level}
+                        Level {level}
                       </Badge>
                     </div>
                   </div>
@@ -207,12 +234,12 @@ export const UserProfile = ({ isAuthenticated, onSignIn, onSignOut }: UserProfil
                     <div className="grid grid-cols-2 gap-4 text-center">
                       <Card className="p-4">
                         <Trophy className="h-8 w-8 mx-auto mb-2 text-warning" />
-                        <div className="text-2xl font-bold">{mockUser.completedChallenges}</div>
+                        <div className="text-2xl font-bold">{completedChallenges}</div>
                         <div className="text-sm text-muted-foreground">Challenges</div>
                       </Card>
                       <Card className="p-4">
                         <Award className="h-8 w-8 mx-auto mb-2 text-primary" />
-                        <div className="text-2xl font-bold">{mockUser.badges}</div>
+                        <div className="text-2xl font-bold">{badges}</div>
                         <div className="text-sm text-muted-foreground">Badges</div>
                       </Card>
                     </div>
