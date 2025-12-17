@@ -352,8 +352,12 @@ Export completed: ${new Date().toLocaleString()}
                 item.is_featured ? 'ring-2 ring-yellow-400' : ''
               }`}
               onClick={() => {
+                // For lesson items, map reflections to reflection_questions and use proper title
+                const isLesson = !!item.lesson_id;
                 setSelectedItem({
                   ...item,
+                  title: isLesson ? getLessonTitle(item.lesson_id) : item.title,
+                  reflection_questions: item.reflections || item.reflection_questions,
                   user_name: user?.user_metadata?.full_name || user?.email || "Unknown User",
                   user_avatar: user?.user_metadata?.avatar_url
                 });
@@ -372,7 +376,9 @@ Export completed: ${new Date().toLocaleString()}
                     <Star className="h-5 w-5 text-yellow-500 fill-yellow-500" />
                   )}
                 </div>
-                <CardTitle className="text-lg">{item.title}</CardTitle>
+                <CardTitle className="text-lg">
+                  {item.lesson_id ? getLessonTitle(item.lesson_id) : item.title}
+                </CardTitle>
                 {item.description && (
                   <p className="text-sm text-muted-foreground line-clamp-2">
                     {item.description}
@@ -498,14 +504,35 @@ Export completed: ${new Date().toLocaleString()}
                   </div>
                 )}
                 
+                {/* Show reflection preview for lesson items */}
+                {item.lesson_id && item.reflections && Object.keys(item.reflections).length > 0 && (
+                  <div className="mb-3 bg-muted/30 p-2 rounded">
+                    <p className="text-xs text-muted-foreground mb-1">
+                      <span className="font-medium">📝 {Object.keys(item.reflections).length} reflection responses</span>
+                    </p>
+                    {(() => {
+                      const firstKey = Object.keys(item.reflections)[0];
+                      const firstAnswer = item.reflections[firstKey];
+                      return firstAnswer ? (
+                        <p className="text-xs text-muted-foreground line-clamp-2 italic">
+                          "{firstAnswer}"
+                        </p>
+                      ) : null;
+                    })()}
+                  </div>
+                )}
+                
                 {item.evidence_type && (
                   <div className="mb-2">
                     <span 
                       className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-muted cursor-pointer hover:bg-muted/80 transition-colors"
                       onClick={(e) => {
                         e.stopPropagation();
+                        const isLesson = !!item.lesson_id;
                         setSelectedItem({
                           ...item,
+                          title: isLesson ? getLessonTitle(item.lesson_id) : item.title,
+                          reflection_questions: item.reflections || item.reflection_questions,
                           user_name: user?.user_metadata?.full_name || user?.email || "Unknown User",
                           user_avatar: user?.user_metadata?.avatar_url
                         });
