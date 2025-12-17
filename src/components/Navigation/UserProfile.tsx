@@ -1,10 +1,8 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-
 import { 
   DropdownMenu, 
   DropdownMenuContent, 
@@ -17,9 +15,8 @@ import {
   Trophy, 
   Settings, 
   LogOut, 
-  Star,
-  Flame,
-  Award
+  BookOpen,
+  CheckCircle2
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
@@ -31,6 +28,10 @@ interface UserProfileProps {
   onSignIn: () => void;
   onSignOut: () => void;
 }
+
+// Real totals based on the app's actual content
+const TOTAL_CHALLENGES = 20;
+const TOTAL_LESSONS = 4;
 
 export const UserProfile = ({ isAuthenticated, onSignIn, onSignOut }: UserProfileProps) => {
   const [showFullProfile, setShowFullProfile] = useState(false);
@@ -92,25 +93,15 @@ export const UserProfile = ({ isAuthenticated, onSignIn, onSignOut }: UserProfil
   // Calculate real stats from user data
   const completedChallenges = completedChallengesData?.length || 0;
   const completedLessons = completedLessonsData?.length || 0;
-  const totalCompletions = completedChallenges + completedLessons;
   
-  // Calculate level (1 level per 5 completions)
-  const level = Math.floor(totalCompletions / 5) + 1;
-  const xp = totalCompletions * 100;
-  const xpToNextLevel = level * 500;
-  const xpProgress = Math.min((xp / xpToNextLevel) * 100, 100);
+  // Calculate real progress percentages
+  const challengeProgress = Math.min((completedChallenges / TOTAL_CHALLENGES) * 100, 100);
+  const lessonProgress = Math.min((completedLessons / TOTAL_LESSONS) * 100, 100);
+  const overallProgress = Math.min(((completedChallenges + completedLessons) / (TOTAL_CHALLENGES + TOTAL_LESSONS)) * 100, 100);
   
-  // Calculate badges (1 badge per 3 completions)
-  const badges = Math.floor(totalCompletions / 3);
-  
-  // Get display name and email
+  // Get display name
   const displayName = profile?.full_name || user?.email?.split('@')[0] || 'User';
-  const displayEmail = user?.email || '';
   const initials = displayName.charAt(0).toUpperCase();
-
-  // Calculate completion rate (assuming 20 total challenges as a baseline)
-  const totalChallenges = 20;
-  const completionRate = Math.min((completedChallenges / totalChallenges) * 100, 100);
 
   return (
     <>
@@ -122,7 +113,7 @@ export const UserProfile = ({ isAuthenticated, onSignIn, onSignOut }: UserProfil
             </Avatar>
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-80 p-4" align="end">
+        <DropdownMenuContent className="w-72 p-4" align="end">
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <Avatar className="h-12 w-12">
@@ -130,37 +121,32 @@ export const UserProfile = ({ isAuthenticated, onSignIn, onSignOut }: UserProfil
               </Avatar>
               <div>
                 <h4 className="font-semibold">{displayName}</h4>
-                <p className="text-sm text-muted-foreground">{displayEmail}</p>
+                <p className="text-sm text-muted-foreground">{Math.round(overallProgress)}% complete</p>
               </div>
             </div>
 
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Star className="h-4 w-4 text-warning" />
-                  <span className="text-sm font-medium">Level {level}</span>
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-sm">
+                  <div className="flex items-center gap-2">
+                    <Trophy className="h-4 w-4 text-primary" />
+                    <span>Challenges</span>
+                  </div>
+                  <span className="text-muted-foreground">{completedChallenges}/{TOTAL_CHALLENGES}</span>
                 </div>
-                <span className="text-sm text-muted-foreground">
-                  {xp}/{xpToNextLevel} XP
-                </span>
+                <Progress value={challengeProgress} className="h-2" />
               </div>
-              <Progress value={xpProgress} className="h-2" />
-            </div>
 
-            <div className="grid grid-cols-2 gap-4 text-center">
-              <div>
-                <div className="text-2xl font-bold text-primary">{completedChallenges}</div>
-                <div className="text-xs text-muted-foreground">Completed</div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-sm">
+                  <div className="flex items-center gap-2">
+                    <BookOpen className="h-4 w-4 text-primary" />
+                    <span>Lessons</span>
+                  </div>
+                  <span className="text-muted-foreground">{completedLessons}/{TOTAL_LESSONS}</span>
+                </div>
+                <Progress value={lessonProgress} className="h-2" />
               </div>
-              <div>
-                <div className="text-2xl font-bold text-warning">{badges}</div>
-                <div className="text-xs text-muted-foreground">Badges</div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 justify-center">
-              <Flame className="h-4 w-4 text-orange-500" />
-              <span className="text-sm font-medium">{completedLessons} lessons completed</span>
             </div>
           </div>
 
@@ -184,7 +170,7 @@ export const UserProfile = ({ isAuthenticated, onSignIn, onSignOut }: UserProfil
           <DropdownMenuItem 
             onClick={handleSignOut}
             disabled={isSigningOut}
-            className="cursor-pointer text-red-600"
+            className="cursor-pointer text-destructive"
           >
             <LogOut className="mr-2 h-4 w-4" />
             {isSigningOut ? "Signing Out..." : "Sign Out"}
@@ -194,10 +180,10 @@ export const UserProfile = ({ isAuthenticated, onSignIn, onSignOut }: UserProfil
 
       {showFullProfile && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+          <Card className="w-full max-w-md">
             <CardHeader>
               <div className="flex items-center justify-between">
-                <CardTitle>Profile</CardTitle>
+                <CardTitle>Your Progress</CardTitle>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -208,39 +194,49 @@ export const UserProfile = ({ isAuthenticated, onSignIn, onSignOut }: UserProfil
               </div>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="text-center space-y-4">
-                <Avatar className="h-20 w-20 mx-auto">
-                  <AvatarFallback className="text-2xl">{initials}</AvatarFallback>
+              <div className="flex items-center gap-4">
+                <Avatar className="h-16 w-16">
+                  <AvatarFallback className="text-xl">{initials}</AvatarFallback>
                 </Avatar>
                 <div>
-                  <h3 className="text-xl font-semibold">{displayName}</h3>
-                  <p className="text-muted-foreground">{displayEmail}</p>
-                  <Badge variant="secondary" className="mt-2">
-                    Level {level}
-                  </Badge>
+                  <h3 className="text-lg font-semibold">{displayName}</h3>
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <CheckCircle2 className="h-4 w-4" />
+                    <span className="text-sm">{Math.round(overallProgress)}% overall completion</span>
+                  </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 text-center">
-                <Card className="p-4">
-                  <Trophy className="h-8 w-8 mx-auto mb-2 text-warning" />
-                  <div className="text-2xl font-bold">{completedChallenges}</div>
-                  <div className="text-sm text-muted-foreground">Challenges</div>
-                </Card>
-                <Card className="p-4">
-                  <Award className="h-8 w-8 mx-auto mb-2 text-primary" />
-                  <div className="text-2xl font-bold">{badges}</div>
-                  <div className="text-sm text-muted-foreground">Badges</div>
-                </Card>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Trophy className="h-5 w-5 text-primary" />
+                      <span className="font-medium">Challenges</span>
+                    </div>
+                    <span className="text-sm text-muted-foreground">{completedChallenges} of {TOTAL_CHALLENGES}</span>
+                  </div>
+                  <Progress value={challengeProgress} className="h-3" />
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <BookOpen className="h-5 w-5 text-primary" />
+                      <span className="font-medium">Lessons</span>
+                    </div>
+                    <span className="text-sm text-muted-foreground">{completedLessons} of {TOTAL_LESSONS}</span>
+                  </div>
+                  <Progress value={lessonProgress} className="h-3" />
+                </div>
               </div>
 
-              <div className="space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span>Challenge Completion</span>
-                  <span>{completionRate.toFixed(0)}%</span>
+              {overallProgress >= 100 && (
+                <div className="text-center p-4 bg-primary/10 rounded-lg">
+                  <p className="font-medium text-primary">🎉 Congratulations!</p>
+                  <p className="text-sm text-muted-foreground">You've completed all challenges and lessons!</p>
                 </div>
-                <Progress value={completionRate} />
-              </div>
+              )}
             </CardContent>
           </Card>
         </div>
