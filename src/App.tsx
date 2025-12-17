@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { UserDataProvider } from "@/contexts/UserDataContext";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import { AuthPage } from "./components/Auth/AuthPage";
@@ -74,11 +75,13 @@ const AppWithCelebrations = () => {
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
-      <CelebrationProvider>
-        <TooltipProvider>
-          <AppWithCelebrations />
-        </TooltipProvider>
-      </CelebrationProvider>
+      <UserDataProvider>
+        <CelebrationProvider>
+          <TooltipProvider>
+            <AppWithCelebrations />
+          </TooltipProvider>
+        </CelebrationProvider>
+      </UserDataProvider>
     </AuthProvider>
   </QueryClientProvider>
 );
