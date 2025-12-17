@@ -143,7 +143,7 @@ export const StudentPortfolio = ({ sharedUserId, sharedPortfolioToken, isPublicV
         return 'primary';
       case 'Networking & Negotiation':
       case 'Networking':
-        return 'secondary';
+        return 'primary';
       case 'Creativity & Problem-Solving':
       case 'Creativity':
         return 'warning';
