@@ -91,8 +91,8 @@ interface Submission {
   evidence_type: string;
   completed_at: string;
   profiles?: {
-    display_name?: string;
-    first_name?: string;
+    full_name?: string;
+    username?: string;
   };
 }
 
@@ -101,6 +101,10 @@ interface Comment {
   user_id: string;
   comment_text: string;
   created_at: string;
+  profiles?: {
+    full_name?: string;
+    username?: string;
+  };
 }
 
 interface ChallengePeerGalleryProps {
@@ -150,32 +154,69 @@ export const ChallengePeerGallery = ({
     setLoadingComments(true);
     const { data } = await supabase
       .from('challenge_comments')
-      .select('*')
+      .select(`
+        id,
+        user_id,
+        comment_text,
+        created_at,
+        profiles:user_id (
+          full_name,
+          username
+        )
+      `)
       .eq('challenge_completion_id', selectedSubmission.id)
       .order('created_at', { ascending: true });
     
-    setComments(data || []);
+    setComments((data || []) as Comment[]);
     setLoadingComments(false);
   };
 
   const getInitials = (submission: Submission) => {
-    if (submission.profiles?.first_name) {
-      return submission.profiles.first_name.substring(0, 2).toUpperCase();
+    if (submission.profiles?.full_name) {
+      const names = submission.profiles.full_name.split(' ');
+      if (names.length >= 2) {
+        return (names[0][0] + names[1][0]).toUpperCase();
+      }
+      return submission.profiles.full_name.substring(0, 2).toUpperCase();
     }
-    if (submission.profiles?.display_name) {
-      return submission.profiles.display_name.substring(0, 2).toUpperCase();
+    if (submission.profiles?.username) {
+      return submission.profiles.username.substring(0, 2).toUpperCase();
     }
-    return submission.user_id.substring(0, 2).toUpperCase();
+    return "??";
   };
 
   const getDisplayName = (submission: Submission) => {
-    if (submission.profiles?.first_name) {
-      return submission.profiles.first_name;
+    if (submission.profiles?.full_name) {
+      return submission.profiles.full_name;
     }
-    if (submission.profiles?.display_name) {
-      return submission.profiles.display_name;
+    if (submission.profiles?.username) {
+      return submission.profiles.username;
     }
-    return `Student ${submission.user_id.substring(0, 8)}`;
+    return "Anonymous Student";
+  };
+
+  const getCommentInitials = (comment: Comment) => {
+    if (comment.profiles?.full_name) {
+      const names = comment.profiles.full_name.split(' ');
+      if (names.length >= 2) {
+        return (names[0][0] + names[1][0]).toUpperCase();
+      }
+      return comment.profiles.full_name.substring(0, 2).toUpperCase();
+    }
+    if (comment.profiles?.username) {
+      return comment.profiles.username.substring(0, 2).toUpperCase();
+    }
+    return "??";
+  };
+
+  const getCommentDisplayName = (comment: Comment) => {
+    if (comment.profiles?.full_name) {
+      return comment.profiles.full_name;
+    }
+    if (comment.profiles?.username) {
+      return comment.profiles.username;
+    }
+    return "Anonymous Student";
   };
 
   const handleAddComment = async () => {
@@ -365,11 +406,11 @@ export const ChallengePeerGallery = ({
                           <div className="flex items-center gap-2 mb-1">
                             <Avatar className="h-6 w-6">
                               <AvatarFallback className="text-xs">
-                                {comment.user_id.substring(0, 2).toUpperCase()}
+                                {getCommentInitials(comment)}
                               </AvatarFallback>
                             </Avatar>
                             <span className="text-sm font-medium">
-                              Student {comment.user_id.substring(0, 8)}
+                              {getCommentDisplayName(comment)}
                             </span>
                             <span className="text-xs text-muted-foreground">
                               {formatDistanceToNow(new Date(comment.created_at), { addSuffix: true })}
