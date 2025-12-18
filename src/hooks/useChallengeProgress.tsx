@@ -323,6 +323,7 @@ export const useChallengeProgress = () => {
     }
 
     try {
+      // Fetch submissions first
       const { data, error } = await supabase
         .from('challenge_completions')
         .select(`
@@ -332,17 +333,26 @@ export const useChallengeProgress = () => {
           submission_images,
           reflection,
           evidence_type,
-          completed_at,
-          profiles:user_id (
-            full_name,
-            username
-          )
+          completed_at
         `)
         .eq('challenge_id', challengeId)
         .order('completed_at', { ascending: false });
 
       if (error) throw error;
-      return data || [];
+      if (!data || data.length === 0) return [];
+
+      // Get unique user IDs and fetch profiles separately
+      const userIds = [...new Set(data.map(s => s.user_id))];
+      const { data: profiles } = await supabase
+        .from('profiles')
+        .select('id, full_name, username')
+        .in('id', userIds);
+
+      // Merge profile data into submissions
+      return data.map(submission => ({
+        ...submission,
+        profiles: profiles?.find(p => p.id === submission.user_id)
+      }));
     } catch (error) {
       console.error('Error fetching challenge submissions:', error);
       return [];
