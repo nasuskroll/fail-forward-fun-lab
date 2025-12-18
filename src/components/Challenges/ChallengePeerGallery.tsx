@@ -152,22 +152,34 @@ export const ChallengePeerGallery = ({
     if (!selectedSubmission) return;
     
     setLoadingComments(true);
-    const { data } = await supabase
+    
+    // Fetch comments first
+    const { data: commentsData } = await supabase
       .from('challenge_comments')
-      .select(`
-        id,
-        user_id,
-        comment_text,
-        created_at,
-        profiles:user_id (
-          full_name,
-          username
-        )
-      `)
+      .select('id, user_id, comment_text, created_at')
       .eq('challenge_completion_id', selectedSubmission.id)
       .order('created_at', { ascending: true });
     
-    setComments((data || []) as Comment[]);
+    if (!commentsData || commentsData.length === 0) {
+      setComments([]);
+      setLoadingComments(false);
+      return;
+    }
+
+    // Fetch commenter profiles separately
+    const commenterIds = [...new Set(commentsData.map(c => c.user_id))];
+    const { data: commenterProfiles } = await supabase
+      .from('profiles')
+      .select('id, full_name, username')
+      .in('id', commenterIds);
+
+    // Merge profile data into comments
+    const commentsWithProfiles = commentsData.map(comment => ({
+      ...comment,
+      profiles: commenterProfiles?.find(p => p.id === comment.user_id)
+    }));
+    
+    setComments(commentsWithProfiles as Comment[]);
     setLoadingComments(false);
   };
 
