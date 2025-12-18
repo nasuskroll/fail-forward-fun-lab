@@ -38,7 +38,7 @@ interface StudentSubmission {
   completed_at: string;
   profiles?: {
     full_name?: string;
-    email?: string;
+    username?: string;
   };
 }
 
@@ -60,7 +60,7 @@ interface SharedPortfolio {
   };
   profiles?: {
     full_name?: string;
-    email?: string;
+    username?: string;
   };
 }
 
@@ -135,7 +135,7 @@ export const SimplifiedTeacherDashboard = () => {
       
       const { data: profilesData } = await supabase
         .from('profiles')
-        .select('id, full_name, email')
+        .select('id, full_name, username')
         .in('id', uniqueUserIds);
 
       const profilesMap = (profilesData || []).reduce((acc, profile) => {
@@ -361,7 +361,7 @@ export const SimplifiedTeacherDashboard = () => {
                         </div>
                         
                         <p className="text-sm text-muted-foreground mb-2">
-                          From: {share.profiles?.full_name || share.profiles?.email || 'Unknown Student'}
+                          From: {share.profiles?.full_name || share.profiles?.username || 'Anonymous Student'}
                         </p>
                         
                         {share.teacher_collection && (
@@ -458,7 +458,7 @@ export const SimplifiedTeacherDashboard = () => {
                         </div>
                         
                         <p className="text-sm text-muted-foreground mb-2">
-                          Student: {submission.profiles?.full_name || submission.profiles?.email || 'Unknown'}
+                          Student: {submission.profiles?.full_name || submission.profiles?.username || 'Anonymous Student'}
                         </p>
                         
                         {submission.submission_text && (
@@ -641,7 +641,7 @@ export const SimplifiedTeacherDashboard = () => {
               <div className="bg-muted p-4 rounded">
                 <h4 className="font-medium mb-2">{getSubmissionTitle(selectedSubmission)}</h4>
                 <p className="text-sm text-muted-foreground mb-2">
-                  Student: {selectedSubmission.profiles?.full_name || selectedSubmission.profiles?.email || 'Unknown'}
+                  Student: {selectedSubmission.profiles?.full_name || selectedSubmission.profiles?.username || 'Anonymous Student'}
                 </p>
                 {selectedSubmission.submission_text && (
                   <p className="text-sm">{selectedSubmission.submission_text}</p>
