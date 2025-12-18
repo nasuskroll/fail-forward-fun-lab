@@ -331,7 +331,12 @@ export const useChallengeProgress = () => {
           submission_text,
           submission_images,
           reflection,
-          completed_at
+          evidence_type,
+          completed_at,
+          profiles:user_id (
+            full_name,
+            username
+          )
         `)
         .eq('challenge_id', challengeId)
         .order('completed_at', { ascending: false });
