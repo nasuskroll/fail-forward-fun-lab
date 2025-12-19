@@ -224,6 +224,7 @@ export type Database = {
           email: string | null
           full_name: string | null
           id: string
+          onboarding_completed: boolean | null
           role: string | null
           updated_at: string
           username: string | null
@@ -233,6 +234,7 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id: string
+          onboarding_completed?: boolean | null
           role?: string | null
           updated_at?: string
           username?: string | null
@@ -242,6 +244,7 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id?: string
+          onboarding_completed?: boolean | null
           role?: string | null
           updated_at?: string
           username?: string | null
