@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { StudentPortfolio } from "@/components/Portfolio/StudentPortfolio";
 import { SimplifiedTeacherDashboard } from "@/components/Teacher/SimplifiedTeacherDashboard";
 import { EvidenceTracker } from "@/components/Progress/EvidenceTracker";
 import { UserProfile } from "@/components/Navigation/UserProfile";
+import { WelcomeModal } from "@/components/Onboarding/WelcomeModal";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePortfolioSharing } from "@/hooks/usePortfolioSharing";
 import { useLessonProgress } from "@/hooks/useLessonProgress";
@@ -18,7 +19,6 @@ import { useChallengeProgress } from "@/hooks/useChallengeProgress";
 import { supabase } from "@/integrations/supabase/client";
 import { CelebrationModal } from "@/components/CelebrationModal";
 import { useCelebration } from "@/hooks/useCelebration";
-import { useEffect } from "react";
 import { 
   BookOpen, 
   Trophy, 
@@ -51,6 +51,8 @@ const Index = () => {
   const { celebrationState, stopCelebration } = useCelebration();
   const [isSharedView, setIsSharedView] = useState(false);
   const [sharedPortfolioToken, setSharedPortfolioToken] = useState<string | null>(null);
+  const [showWelcomeModal, setShowWelcomeModal] = useState(false);
+  const [onboardingChecked, setOnboardingChecked] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -61,12 +63,12 @@ const Index = () => {
       setActiveTab('portfolio');
     }
 
-    const fetchUserRole = async () => {
+    const fetchUserProfile = async () => {
       if (user) {
         try {
           const { data } = await supabase
             .from('profiles')
-            .select('role')
+            .select('role, onboarding_completed')
             .eq('id', user.id)
             .single();
           
@@ -77,13 +79,20 @@ const Index = () => {
               setActiveTab('teacher');
             }
           }
+          
+          // Check if onboarding needs to be shown
+          if (data && !data.onboarding_completed) {
+            setShowWelcomeModal(true);
+          }
+          setOnboardingChecked(true);
         } catch (error) {
-          console.error('Error fetching user role:', error);
+          console.error('Error fetching user profile:', error);
+          setOnboardingChecked(true);
         }
       }
     };
 
-    fetchUserRole();
+    fetchUserProfile();
   }, [user]);
 
   // Listen for celebration triggers
@@ -106,6 +115,20 @@ const Index = () => {
   const handleCloseCelebration = () => {
     setShowCelebration(false);
     stopCelebration();
+  };
+
+  const handleCompleteOnboarding = async () => {
+    setShowWelcomeModal(false);
+    if (user) {
+      try {
+        await supabase
+          .from('profiles')
+          .update({ onboarding_completed: true })
+          .eq('id', user.id);
+      } catch (error) {
+        console.error('Error updating onboarding status:', error);
+      }
+    }
   };
 
   const totalLessons = 4;
@@ -286,6 +309,14 @@ const Index = () => {
         description="You've successfully completed another challenge. Keep failing forward!"
         challengeId={lastCompletedChallenge || undefined}
       />
+
+      {/* Welcome Modal for first-time users */}
+      {user && onboardingChecked && (
+        <WelcomeModal
+          open={showWelcomeModal}
+          onComplete={handleCompleteOnboarding}
+        />
+      )}
     </div>
   );
 };
