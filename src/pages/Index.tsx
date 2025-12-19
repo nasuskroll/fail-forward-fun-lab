@@ -19,6 +19,7 @@ import { useChallengeProgress } from "@/hooks/useChallengeProgress";
 import { supabase } from "@/integrations/supabase/client";
 import { CelebrationModal } from "@/components/CelebrationModal";
 import { useCelebration } from "@/hooks/useCelebration";
+import { GettingStartedSection } from "@/components/Onboarding/GettingStartedSection";
 import { 
   BookOpen, 
   Trophy, 
@@ -196,17 +197,22 @@ const Index = () => {
             </p>
             
             {user && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                {stats.map((stat, index) => (
-                  <Card key={index} className="bg-card/50 border-border/50">
-                    <CardContent className="p-6 text-center">
-                      <stat.icon className={`h-8 w-8 mx-auto mb-3 ${stat.color}`} />
-                      <div className="text-2xl font-bold mb-1">{stat.value}</div>
-                      <div className="text-sm text-muted-foreground">{stat.label}</div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
+              <>
+                <div className="max-w-3xl mx-auto mb-8">
+                  <GettingStartedSection />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                  {stats.map((stat, index) => (
+                    <Card key={index} className="bg-card/50 border-border/50">
+                      <CardContent className="p-6 text-center">
+                        <stat.icon className={`h-8 w-8 mx-auto mb-3 ${stat.color}`} />
+                        <div className="text-2xl font-bold mb-1">{stat.value}</div>
+                        <div className="text-sm text-muted-foreground">{stat.label}</div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </>
             )}
           </div>
         </div>
