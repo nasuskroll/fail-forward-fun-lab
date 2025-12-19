@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { InteractiveBadge } from "./InteractiveBadge";
-import { GettingStartedSection } from "@/components/Onboarding/GettingStartedSection";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLessonProgress } from "@/hooks/useLessonProgress";
 import { 
@@ -127,9 +126,6 @@ export const MiniLessonsSection = ({ onViewChallenges }: MiniLessonsSectionProps
 
   return (
     <div className="space-y-8">
-      {/* Getting Started Section */}
-      <GettingStartedSection />
-
       {/* Header */}
       <div className="text-center">
         <div className="flex items-center justify-center gap-2 mb-4">
