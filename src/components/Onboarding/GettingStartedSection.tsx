@@ -25,13 +25,13 @@ export function GettingStartedSection() {
     <Card className="mb-6 border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
       <Collapsible open={isOpen} onOpenChange={handleToggle}>
         <CardHeader className="pb-2">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-center relative">
             <div className="flex items-center gap-2">
               <HelpCircle className="h-5 w-5 text-primary" />
               <CardTitle className="text-lg">Getting Started with Fail Forward™</CardTitle>
             </div>
             <CollapsibleTrigger asChild>
-              <Button variant="ghost" size="sm">
+              <Button variant="ghost" size="sm" className="absolute right-0">
                 {isOpen ? (
                   <ChevronUp className="h-4 w-4" />
                 ) : (
