@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { CheckCircle, Save, Send, BookOpen } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLessonProgress } from "@/hooks/useLessonProgress";
+import { useStudentDemo } from "@/contexts/StudentDemoContext";
 
 interface ReflectionQuestion {
   id: string;
@@ -33,6 +34,7 @@ export const LessonReflection = ({
   const [loadingReflections, setLoadingReflections] = useState(true);
   const { toast } = useToast();
   const { saveReflection, getReflections, isLessonComplete } = useLessonProgress();
+  const isDemo = useStudentDemo();
 
   // Check if lesson is already complete
   const lessonAlreadyComplete = isLessonComplete(lessonId);
@@ -141,6 +143,23 @@ export const LessonReflection = ({
       <Card>
         <CardContent className="p-8 text-center">
           <p className="text-muted-foreground">Loading your reflections...</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (isDemo) {
+    return (
+      <Card>
+        <CardHeader><CardTitle>Sample Lesson Reflections</CardTitle></CardHeader>
+        <CardContent className="space-y-5">
+          <p className="text-muted-foreground">Fictional sample responses. This demo is read-only.</p>
+          {questions.map(question => (
+            <div key={question.id}>
+              <h3 className="font-semibold mb-2">{question.question}</h3>
+              <p className="text-muted-foreground">{responses[question.id] || "Not completed yet in this sample."}</p>
+            </div>
+          ))}
         </CardContent>
       </Card>
     );

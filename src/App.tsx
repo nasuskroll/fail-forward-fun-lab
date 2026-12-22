@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { UserDataProvider } from "@/contexts/UserDataContext";
 import Index from "./pages/Index";
+import DemoStudent from "./pages/DemoStudent";
 import NotFound from "./pages/NotFound";
 import { AuthPage } from "./components/Auth/AuthPage";
 import { PublicPortfolio } from "./pages/PublicPortfolio";
@@ -35,6 +36,7 @@ const AppWithCelebrations = () => {
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/auth" element={<AuthPage />} />
+          <Route path="/demo/*" element={<DemoStudent />} />
           <Route path="/portfolio/:username" element={<PublicPortfolio />} />
           <Route path="/lessons/sales-roi" element={<SalesROILesson />} />
           <Route path="/lessons/social-media" element={<SocialMediaLesson />} />

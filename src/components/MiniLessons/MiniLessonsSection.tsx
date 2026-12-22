@@ -1,3 +1,4 @@
+import { miniLessons } from "@/lib/courseCatalog";
 
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -21,44 +22,7 @@ import {
   LogIn
 } from "lucide-react";
 
-const miniLessons = [
-  {
-    id: 1,
-    title: "Sales & ROI Fundamentals",
-    description: "Learn the basics of selling and measuring returns on investment",
-    icon: Target,
-    duration: "15 min",
-    color: "primary",
-    topics: ["ROI Thinking", "Small Profits Add Up", "Selling is Helping", "Speed Matters"]
-  },
-  {
-    id: 2,
-    title: "Social Media Marketing",
-    description: "Master digital marketing strategies and viral content creation",
-    icon: Zap,
-    duration: "20 min",
-    color: "secondary",
-    topics: ["Emotional Triggers", "Social Currency", "Practical Value", "Timing & Context"]
-  },
-  {
-    id: 3,
-    title: "Networking & Negotiation",
-    description: "Build connections and negotiate effectively in any situation",
-    icon: Users,
-    duration: "18 min",
-    color: "success",
-    topics: ["People Want to Help", "Fear is Normal", "Specific Requests Work", "No Means Not Now"]
-  },
-  {
-    id: 4,
-    title: "Creativity & Problem-Solving",
-    description: "Think outside the box and solve problems innovatively",
-    icon: Heart,
-    duration: "12 min",
-    color: "warning",
-    topics: ["Paradox of Choice", "Forced Innovation", "Resource Efficiency", "Creative Momentum"]
-  }
-];
+
 
 interface MiniLessonsSectionProps {
   onViewChallenges?: () => void;

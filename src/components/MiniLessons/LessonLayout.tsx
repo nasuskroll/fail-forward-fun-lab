@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { ArrowLeft, Clock, Target, BookOpen } from "lucide-react";
+import { useStudentDemo } from "@/contexts/StudentDemoContext";
 
 interface LessonLayoutProps {
   title: string;
@@ -27,6 +28,7 @@ export const LessonLayout = ({
   icon: IconComponent
 }: LessonLayoutProps) => {
   const navigate = useNavigate();
+  const isDemo = useStudentDemo();
 
   return (
     <div className="min-h-screen bg-background">
@@ -38,7 +40,7 @@ export const LessonLayout = ({
               <Button 
                 variant="ghost" 
                 size="sm" 
-                onClick={() => navigate("/?tab=lessons")}
+                onClick={() => navigate(isDemo ? "/demo?tab=lessons" : "/?tab=lessons")}
                 className="hover:bg-muted"
               >
                 <ArrowLeft className="h-4 w-4 mr-2" />

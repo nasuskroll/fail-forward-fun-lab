@@ -2,15 +2,19 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { useOptimizedUserData } from '@/hooks/useOptimizedUserData';
+import { useStudentDemo } from '@/contexts/StudentDemoContext';
+import { demoCompletedLessons, demoReflections } from '@/lib/studentDemo';
 
 export const useLessonProgress = () => {
   const { completedLessons, loading, refreshData } = useOptimizedUserData();
   const { user } = useAuth();
   const { toast } = useToast();
+  const isDemo = useStudentDemo();
 
   // Remove redundant data fetching since it's handled by useOptimizedUserData
 
   const markLessonComplete = async (lessonId: number) => {
+    if (isDemo) return false;
     if (!user) {
       toast({
         title: "Authentication Required",
@@ -51,6 +55,7 @@ export const useLessonProgress = () => {
   };
 
   const saveReflection = async (lessonId: number, questionId: string, response: string) => {
+    if (isDemo) return false;
     if (!user) return false;
 
     try {
@@ -73,6 +78,7 @@ export const useLessonProgress = () => {
   };
 
   const getReflections = async (lessonId: number) => {
+    if (isDemo) return demoReflections[lessonId] || {};
     if (!user) return {};
 
     try {
@@ -97,11 +103,11 @@ export const useLessonProgress = () => {
   };
 
   return {
-    completedLessons,
-    loading,
+    completedLessons: isDemo ? demoCompletedLessons : completedLessons,
+    loading: isDemo ? false : loading,
     markLessonComplete,
     saveReflection,
     getReflections,
-    isLessonComplete: (lessonId: number) => completedLessons.includes(lessonId),
+    isLessonComplete: (lessonId: number) => (isDemo ? demoCompletedLessons : completedLessons).includes(lessonId),
   };
 };

@@ -235,6 +235,12 @@ export const AuthPage = () => {
             </Card>
           </TabsContent>
         </Tabs>
+        <div className="mt-6 text-center space-y-2">
+          <Button variant="outline" className="w-full" onClick={() => navigate('/demo')}>
+            Explore Sample Student
+          </Button>
+          <p className="text-sm text-muted-foreground">No account needed. Browse sample progress, challenges, and student work.</p>
+        </div>
       </div>
     </div>
   );

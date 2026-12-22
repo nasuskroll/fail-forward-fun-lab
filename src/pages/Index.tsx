@@ -301,6 +301,10 @@ const Index = () => {
                 Get Started
                 <ArrowRight className="h-4 w-4" />
               </Button>
+              <div className="mt-4 space-y-2">
+                <Button variant="outline" size="lg" onClick={() => navigate('/demo')}>Explore Sample Student</Button>
+                <p className="text-sm text-muted-foreground">See completed lessons and sample submissions. No sign-in needed.</p>
+              </div>
             </div>
           </div>
         )}
