@@ -103,11 +103,8 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       if (lessonError) throw lessonError;
 
       // Single query to get user role
-      const { data: profileData, error: profileError } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user.id)
-        .single();
+      const { data: userRole, error: profileError } = await supabase
+        .rpc('get_current_user_role');
 
       if (profileError) throw profileError;
 
@@ -168,7 +165,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         completedLessons: lessonData?.map(item => item.lesson_id) || [],
         evidenceStats,
         challengeTypeStats: categoryCounts,
-        userRole: profileData?.role || null,
+        userRole: userRole || null,
         challengeDetails: challengeData || []
       };
 

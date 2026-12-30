@@ -50,9 +50,11 @@ export const SocialMediaLesson = () => {
   };
 
   const handleReflectionSubmit = async (responses: Record<string, string>) => {
+    const completed = await markLessonComplete(lessonId);
+    if (!completed) return false;
     setIsSubmitted(true);
     markSectionComplete(4);
-    await markLessonComplete(lessonId);
+    return true;
   };
 
   const resources = [

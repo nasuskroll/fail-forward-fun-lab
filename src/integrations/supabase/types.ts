@@ -439,6 +439,10 @@ export type Database = {
         Args: { share_token_param: string }
         Returns: undefined
       }
+      lesson_reflections_complete: {
+        Args: { _lesson_id: number; _user_id: string }
+        Returns: boolean
+      }
       user_has_completed_challenge: {
         Args: { challenge_id_param: number }
         Returns: boolean

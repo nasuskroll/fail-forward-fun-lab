@@ -69,14 +69,16 @@ const Index = () => {
         try {
           const { data } = await supabase
             .from('profiles')
-            .select('role, onboarding_completed')
+            .select('onboarding_completed')
             .eq('id', user.id)
             .single();
           
-          if (data?.role) {
-            setUserRole(data.role);
+          const { data: role, error: roleError } = await supabase.rpc('get_current_user_role');
+          if (roleError) throw roleError;
+          if (role) {
+            setUserRole(role);
             // Set default tab based on role (but not if we're in shared view)
-            if (!portfolioParam && (data.role === 'teacher' || data.role === 'admin')) {
+            if (!portfolioParam && (role === 'teacher' || role === 'admin')) {
               setActiveTab('teacher');
             }
           }

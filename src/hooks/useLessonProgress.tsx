@@ -25,14 +25,11 @@ export const useLessonProgress = () => {
     }
 
     try {
-      const { error } = await supabase
-        .from('lesson_completions')
-        .upsert({
-          user_id: user.id,
-          lesson_id: lessonId,
-        });
+      const { data, error } = await supabase
+        .rpc('complete_lesson', { lesson_id_param: lessonId });
 
       if (error) throw error;
+      if (data !== true) throw new Error('Lesson completion was not verified');
 
       // Refresh user data to update completed lessons
       refreshData();

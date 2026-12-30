@@ -19,7 +19,7 @@ interface ReflectionQuestion {
 interface LessonReflectionProps {
   questions: ReflectionQuestion[];
   lessonId: number;
-  onSubmit: (responses: Record<string, string>) => void;
+  onSubmit: (responses: Record<string, string>) => Promise<boolean>;
   isSubmitted?: boolean;
 }
 
@@ -68,7 +68,8 @@ export const LessonReflection = ({
         saveReflection(lessonId, questionId, response)
       );
       
-      await Promise.all(savePromises);
+      const saved = await Promise.all(savePromises);
+      if (saved.some(result => !result)) throw new Error('Reflection could not be saved');
       
       toast({
         title: "Progress Saved",
@@ -107,12 +108,11 @@ export const LessonReflection = ({
         saveReflection(lessonId, questionId, response)
       );
       
-      await Promise.all(savePromises);
+      const saved = await Promise.all(savePromises);
+      if (saved.some(result => !result)) throw new Error('Reflection could not be saved');
       
-      // Simulate submission delay for UX
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      onSubmit(responses);
+      const completed = await onSubmit(responses);
+      if (!completed) throw new Error('Lesson completion was not verified');
       
       toast({
         title: "Reflection Submitted! 🎉",
